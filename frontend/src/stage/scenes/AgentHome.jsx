@@ -1244,7 +1244,7 @@ export default function AgentHome() {
     <aside className="agh-prep-history" aria-label="近期问卦">
       <header className="agh-prep-history__head">
         <strong>近問</strong>
-        <Link to="/archive?tab=records" className="agh-prep-history__more">全部</Link>
+        <Link to="/dossier?tab=records" className="agh-prep-history__more">全部</Link>
       </header>
       <div className="agh-prep-history__track" role="list">
         {prepHistory.length === 0 ? (
@@ -1353,7 +1353,7 @@ export default function AgentHome() {
                 <button type="button" className="agh-home-hero__cta" onClick={startFreeChat}>
                   開始問卦
                 </button>
-                <Link to="/archive?tab=records" className="agh-home-hero__cta agh-home-hero__cta--ghost">
+                <Link to="/dossier?tab=records" className="agh-home-hero__cta agh-home-hero__cta--ghost">
                   近期問卦
                 </Link>
               </div>

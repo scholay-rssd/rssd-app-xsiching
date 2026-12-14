@@ -41,7 +41,7 @@ function sceneLoader(load) {
 const SCENE_LOADERS = {
   '/codex': sceneLoader(() => import('./scenes/Codex.jsx')),
   '/almanac': sceneLoader(() => import('./scenes/Almanac.jsx')),
-  '/archive': sceneLoader(() => import('./scenes/Archive.jsx')),
+  '/dossier': sceneLoader(() => import('./scenes/Archive.jsx')),
   // 账号与安全不在顶栏，是从登录弹窗/档案页走进来的一处；同样切一份，进去才拉
   '/account': sceneLoader(() => import('./scenes/Account.jsx')),
 }
@@ -146,7 +146,7 @@ function buildScenes() {
   return {
     '/codex': lazy(SCENE_LOADERS['/codex']),
     '/almanac': lazy(SCENE_LOADERS['/almanac']),
-    '/archive': lazy(SCENE_LOADERS['/archive']),
+    '/dossier': lazy(SCENE_LOADERS['/dossier']),
     '/account': lazy(SCENE_LOADERS['/account']),
   }
 }
@@ -241,7 +241,7 @@ export default function Stage() {
         className={isAgentHome ? 'stage-root stage-root--agent' : 'stage-root'}
       >
         {/* APP 包：内容区底边让出标签栏（见 stage-nav.css 的 .st-tabbar） */}
-        <div className={import.meta.env.VITE_LOCAL_MODE === '1' ? 'stage-phone stage-phone--tabbar' : 'stage-phone'}>
+        <div className={import.meta.env.VITE_LOCAL_MODE === '1' && import.meta.env.VITE_SITE_MODE !== '1' ? 'stage-phone stage-phone--tabbar' : 'stage-phone'}>
           <StageNav onWarm={warmScene} />
           <div className="stage-phone__body">
             {/* 出错与等待都只圈住场景本体：顶栏与手机壳照旧常驻，出事了还能从顶栏走去别处。
@@ -261,13 +261,13 @@ export default function Stage() {
   )
 }
 
-// 舞台路由：大殿(/) / 卦历(/archive) / 图鉴(/codex) / 黄历(/almanac) / 账号(/account)。
+// 舞台路由：大殿(/) / 卦历(/dossier) / 图鉴(/codex) / 黄历(/almanac) / 账号(/account)。
 // Root.jsx 只需 {stageRoutes()} 一行接入。
 export function stageRoutes() {
   return (
     <Route path="/" element={<Stage />}>
       <Route index element={<AgentHome />} />
-      <Route path="archive" element={<SceneShell path="/archive" />} />
+      <Route path="dossier" element={<SceneShell path="/dossier" />} />
       <Route path="codex" element={<SceneShell path="/codex" />} />
       <Route path="almanac" element={<SceneShell path="/almanac" />} />
       <Route path="account" element={<SceneShell path="/account" />} />

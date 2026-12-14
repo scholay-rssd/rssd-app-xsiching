@@ -7,6 +7,7 @@ import {
   BookOpenText,
   CalendarDays,
   KeyRound,
+  LibraryBig,
   MessageSquareText,
 } from 'lucide-react'
 import { useAuth } from '../../core/auth.jsx'
@@ -19,8 +20,11 @@ const NAV_ITEMS = [
   { to: '/', label: '問卦', icon: MessageSquareText, end: true },
   { to: '/codex', label: '國學', icon: BookOpenText },
   { to: '/almanac', label: '黃曆', icon: CalendarDays },
-  { to: '/archive', label: '檔案', icon: Archive },
+  { to: '/dossier', label: '檔案', icon: Archive },
 ]
+
+// 网站版：站上的文章（引擎生成的页面，不属于这个应用）。普通链接，整页跳转过去。
+const LIBRARY_HREF = '/archive'
 
 export default function StageNav({ onWarm }) {
   const { ready } = useAuth()
@@ -101,7 +105,8 @@ export default function StageNav({ onWarm }) {
   // APP 包（本地模式）：手机 APP 的惯例布局——顶栏只留字标与两颗小工具，
   // 四个主入口挪到拇指够得着的底部标签栏。标签栏不能放进 header：header 带
   // backdrop-filter，会成为 fixed/absolute 子元素的包含块。网页版构建里这一支被裁掉。
-  if (import.meta.env.VITE_LOCAL_MODE === '1') {
+  // 网站版虽然也是 Agent 在页面里跑，界面仍是网页的布局，不走这一支。
+  if (import.meta.env.VITE_LOCAL_MODE === '1' && import.meta.env.VITE_SITE_MODE !== '1') {
     return (
       <>
         <header className="st-nav st-nav--local" role="banner">
@@ -132,6 +137,12 @@ export default function StageNav({ onWarm }) {
       <nav className="st-nav-links" aria-label="主要導航">
         {hanziToggle}
         {renderLinks('st-nav-item')}
+        {import.meta.env.VITE_SITE_MODE === '1' && (
+          <a className="st-nav-item" href={LIBRARY_HREF} aria-label="文庫" title="文庫">
+            <span className="st-nav-icon" aria-hidden="true"><LibraryBig size={18} /></span>
+            <span className="st-nav-label">文庫</span>
+          </a>
+        )}
       </nav>
     </header>
   )

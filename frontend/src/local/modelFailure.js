@@ -67,6 +67,19 @@ const MINIAPP_TEXT = {
   miniapp_body_too_large: '这一问附带的内容太大了，换一张小一点的图再试。',
 }
 
+// 网站版：本站 /api/ai 的错误码（RSSD Center 的站点 AI 服务）
+const SITE_TEXT = {
+  ai_daily_limit: '今天的次数用完了，明天再来。',
+  ai_sign_in_required: '这里要登录之后才能问。',
+  ai_rate_limited: '问得太快了，歇一口气再问。',
+  ai_busy: '现在问的人比较多，稍等片刻再问。',
+  ai_site_budget: '道观今天的额度用完了，请晚些时候再来。',
+  ai_request_too_large: '这一问附带的内容太大了，换一张小一点的图，或者新开一卦再问。',
+  ai_session_required: '页面放得太久了，刷新一下再问。',
+  ai_upstream_unreachable: '模型服务暂时连不上，请稍后再试。',
+  service_unavailable: '道观的 AI 服务还没有开张，请稍后再来。',
+}
+
 // 厂商的错误码：阿里云百炼 compatible-mode 与 DeepSeek 都是 OpenAI 风格的 { error: { code | type } }
 const BAD_KEY_CODES = new Set(['invalid_api_key', 'InvalidApiKey', 'authentication_error'])
 const NO_BALANCE_CODES = new Set(['Arrearage', 'insufficient_quota', 'insufficient_balance'])
@@ -76,9 +89,15 @@ const NO_MODEL_CODES = new Set(['model_not_found', 'ModelNotFound', 'invalid_mod
  * 把失败记录翻译成对缘主说的话；认不出返回 null（由调用方给通用说法）。
  * miniapp：微应用里没填密钥是走道观代付，说法里要给「清除密钥」的出路。
  */
-export function describeModelFailure(failure, { miniapp = false } = {}) {
+export function describeModelFailure(failure, { miniapp = false, site = false } = {}) {
   if (!failure) return null
   const { status, code } = failure
+  if (site) {
+    // 访客没有密钥可查，不能落到下面那些「检查你的密钥」的说法上
+    if (code && SITE_TEXT[code]) return SITE_TEXT[code]
+    if (code === 'transport' || status === 0) return '连不上道观的服务，请检查网络后再试。'
+    return '道观的模型暂时开不了口，请稍后再试。'
+  }
   if (miniapp && code && MINIAPP_TEXT[code]) return MINIAPP_TEXT[code]
   if (code === 'transport' || status === 0) {
     return miniapp ? '连不上道观的转发服务，请稍后再试。' : '连不上模型服务，请检查网络后再试。'

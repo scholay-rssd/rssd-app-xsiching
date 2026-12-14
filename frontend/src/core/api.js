@@ -1,5 +1,4 @@
 // 沉浸舞台共享后端 API 客户端。dev 经 vite 代理 /api→:8000；prod 同源。
-import { adminFetch } from './adminSession.js'
 import {
   acceptAuthenticatedSession,
   getToken,
@@ -14,14 +13,6 @@ const BASE = import.meta.env.VITE_API_BASE || ''
 // 兼容旧调用方；实现已迁到内存 access token + HttpOnly 设备会话。
 export { getToken, setToken }
 
-// 后台接口自动走后台那套凭证，**按路径判，不靠调用方记得**。
-//
-// 这是有意的：管理员令牌与缘主令牌现在是两套互不通用的东西
-// （后端在四层上隔开了，见 routers/admin_auth.py），拿错一个就是 403。
-// 让 25 个后台调用各自记得传对参数，迟早有人忘；而新加的那个后台接口
-// 多半就是忘的那个。按路径分发之后，这件事没有忘的余地。
-const isAdminPath = (path) => path.startsWith('/api/admin')
-
 async function req(path, { method = 'GET', body, auth = true } = {}) {
   const headers = { 'content-type': 'application/json' }
   const init = {
@@ -29,9 +20,7 @@ async function req(path, { method = 'GET', body, auth = true } = {}) {
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   }
-  const res = isAdminPath(path)
-    ? await adminFetch(path, init)
-    : await sessionFetch(BASE + path, init, { auth })
+  const res = await sessionFetch(BASE + path, init, { auth })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
     const error = new Error(userMessage(data, '暫時無法完成這項操作，請稍後再試。'))
@@ -135,37 +124,6 @@ export const api = {
   memoryConsent: () => req('/api/me/memory/consent'),
   cultivation: () => req('/api/cultivation/me'),
   signin: () => req('/api/cultivation/signin', { method: 'POST' }),
-  getWechat: () => req('/api/admin/wechat'),
-  setWechat: (cfg) => req('/api/admin/wechat', { method: 'PUT', body: cfg }),
-  getSms: () => req('/api/admin/sms'),
-  setSms: (cfg) => req('/api/admin/sms', { method: 'PUT', body: cfg }),
-  adminMe: () => req('/api/admin/me'),
-  adminOverview: () => req('/api/admin/overview'),
-  adminDashboard: (params) => req('/api/admin/dashboard' + query(params)),
-  adminUsers: (params) => req('/api/admin/users' + query(params)),
-  updateAdminUser: (id, patch) => req(`/api/admin/users/${id}`, { method: 'PATCH', body: patch }),
-  adminAgentTurns: (params) => req('/api/admin/agent-turns' + query(params)),
-  adminAgentTurn: (id) => req(`/api/admin/agent-turns/${encodeURIComponent(id)}`),
-  adminAgentSessions: (params) => req('/api/admin/agent-sessions' + query(params)),
-  adminAgentSession: (id) => req(`/api/admin/agent-sessions/${id}`),
-  adminAgentRuns: (params) => req('/api/admin/agent-runs' + query(params)),
-  adminAgentRun: (id) => req(`/api/admin/agent-runs/${id}`),
-  adminCastings: (params) => req('/api/admin/castings' + query(params)),
-  adminCasting: (id) => req(`/api/admin/castings/${id}`),
-  adminStats: () => req('/api/admin/stats'),
-  getHarness: () => req('/api/admin/harness'),
-  setHarness: (cfg) => req('/api/admin/harness', { method: 'PUT', body: cfg }),
-  probeHarness: () => req('/api/admin/harness/probe', { method: 'POST' }),
-  getEmbeddings: () => req('/api/admin/embeddings'),
-  setEmbeddings: (cfg) => req('/api/admin/embeddings', { method: 'PUT', body: cfg }),
-  kbStats: () => req('/api/admin/kb/stats'),
-  kbReindex: () => req('/api/admin/kb/reindex', { method: 'POST' }),
-  kbDocuments: () => req('/api/admin/kb/documents'),
-  kbDocument: (source) => req(`/api/admin/kb/documents/${encodeURIComponent(source)}`),
-  kbStructured: () => req('/api/admin/kb/structured'),
-  kbStructuredDetail: (name) => req(`/api/admin/kb/structured/${encodeURIComponent(name)}`),
-  kbChunks: (params) => req('/api/admin/kb/chunks' + query(params)),
-
   // —— 账号与安全（账号中心页专用）——
   // 账号接口已与后端对齐；404 兼容仅用于滚动发布期间的新前端/旧后端组合。
   accountIdentities: () => req('/api/account/identities'),

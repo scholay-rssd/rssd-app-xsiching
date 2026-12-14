@@ -65,7 +65,7 @@ export function Card({ card, onVisionUse, onOpenChart }) {
             {summary.key_findings.slice(0, 3).map((item, index) => <li key={index}>{item}</li>)}
           </ul>
         )}
-        <Link to="/archive?tab=records">去问卦记录查看与续问</Link>
+        <Link to="/dossier?tab=records">去问卦记录查看与续问</Link>
       </section>
     )
   }

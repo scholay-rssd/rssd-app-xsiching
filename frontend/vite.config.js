@@ -9,7 +9,11 @@ import { miniappCssAssets } from './miniapp/vite-plugin.js'
 // 打成平台要求的单个 IIFE app.js + app.css。本地模式的一切（Agent 在前端跑、
 // /api/* 由本机应答）对它同样成立，所以 MINIAPP 蕴含 LOCAL。
 const MINIAPP = process.env.VITE_MINIAPP === '1'
-const LOCAL = MINIAPP || process.env.VITE_LOCAL_MODE === '1'
+// 网站版（xsiching.com 的首页，见 src/site/modelBridge.js）：没有自己的后端，Agent 同样在浏览器里跑，
+// 只是模型请求走本站的 /api/ai，不用访客自己填密钥。所以 SITE 也蕴含 LOCAL；
+// 界面仍是网页的布局，不是手机 APP 的布局。
+const SITE = !MINIAPP && process.env.VITE_SITE_MODE === '1'
+const LOCAL = MINIAPP || SITE || process.env.VITE_LOCAL_MODE === '1'
 const MINIAPP_JSX = '@xj-miniapp'
 
 // 品牌名的唯一事实源是仓库根的 brand.json（改名只改那一个文件）。用 import.meta.url 定位
@@ -96,7 +100,7 @@ export default defineConfig({
           // APP 包：禁双指缩放（原生 APP 不该被捏小捏大）；网页版保留系统缩放能力
           .replace(
             'width=device-width, initial-scale=1.0,',
-            LOCAL
+            LOCAL && !SITE
               ? 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no,'
               : 'width=device-width, initial-scale=1.0,',
           ),
@@ -109,6 +113,16 @@ export default defineConfig({
     'import.meta.env.VITE_LOCAL_MODE': JSON.stringify(LOCAL ? '1' : ''),
     // 微应用开关同理：网页版与 APP 构建里恒为 ''，微应用的平台垫片整块裁掉。
     'import.meta.env.VITE_MINIAPP': JSON.stringify(MINIAPP ? '1' : ''),
+    // 网站版开关：另两个构建里恒为 ''。
+    'import.meta.env.VITE_SITE_MODE': JSON.stringify(SITE ? '1' : ''),
+    // 公开分发的包里不许烘进本机调试用的模型密钥（网站版和微应用都是）
+    ...(SITE
+      ? {
+          'import.meta.env.VITE_LOCAL_DEV_API_KEY': '""',
+          'import.meta.env.VITE_LOCAL_DEV_BASE_URL': '""',
+          'import.meta.env.VITE_LOCAL_DEV_MODEL': '""',
+        }
+      : {}),
     // 库模式（下面的 build.lib）不替换 process.env.*，React 会因此连开发版一起打进来、
     // 运行时还选中开发版。微应用构建显式钉成 production。
     ...(MINIAPP ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {}),
@@ -167,10 +181,11 @@ export default defineConfig({
         },
       }
     : undefined,
-  // dev：把 /api 代理到后端，免 CORS。prod 经 Caddy 同源。
+  // dev：把 /api 代理到本机 8000 端口。网站版只有 /api/ai/* 会真的发出去（其余由页面自己应答），
+  // 用 VITE_SITE_API 指向 rssd 的本地假服务（scripts/rssd-site-services-mock.mjs）。
   // 本地模式会从仓库根引入 agent/、backend/skills/、docs/ 下的文件，dev 服务器要放行。
   server: {
-    proxy: { '/api': 'http://localhost:8000' },
+    proxy: { '/api': process.env.VITE_SITE_API || 'http://localhost:8000' },
     fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
   },
 })
