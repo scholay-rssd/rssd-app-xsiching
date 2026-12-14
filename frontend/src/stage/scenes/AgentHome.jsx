@@ -1526,6 +1526,9 @@ export default function AgentHome() {
                   <div className="agh-thread__heading">
                     <div className="agh-thread__heading-main">
                       <small>內容僅供參考；醫療、法律、財務等問題，請諮詢相應專業人士。</small>
+                      {import.meta.env.VITE_SITE_MODE === '1' && (
+                        <small>你發送的內容會交給第三方模型服務生成回答；問卦記錄只存在這個瀏覽器裡。</small>
+                      )}
                     </div>
                   </div>
                   {messages.map((message, index) => (
