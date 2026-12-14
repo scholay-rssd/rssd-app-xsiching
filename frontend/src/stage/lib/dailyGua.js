@@ -1,6 +1,6 @@
 // 日期键 + 今日展示签辅助。
 //
-// 取签仅供「今日首次」弹窗的揭示动效——同一天恒同卦，展示卦画与简短卦辞。
+// 取签仅供「今日首次」弹窗的揭示动效——每天随机抽一卦，当天在这台设备上不变，展示卦画与简短卦辞。
 // 这是首页展示签，不是本卷正盘。真正的问事排盘仍由对话 Agent 工具生成，
 // 不得把这里的结果写进 prompt 或对话账本。
 
@@ -27,7 +27,7 @@ export async function loadGuaCodex() {
   return codexCache
 }
 
-/** 今日黄历；取不到返回 null（取签会退化成只按日期，仍然同日恒同卦）。 */
+/** 今日黄历；取不到返回 null（只影响签上显示的日干支，不影响抽签）。 */
 export async function fetchHuangliToday() {
   try {
     const res = await fetch(`${BASE}/api/huangli/today`)
@@ -37,27 +37,43 @@ export async function fetchHuangliToday() {
   }
 }
 
-function hashStr(s) {
-  let h = 0
-  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) >>> 0
-  return h
+/** 0..n-1 里随机取一个整数；优先用系统随机源，取模前丢掉会造成偏差的尾段。 */
+export function randomIndex(n) {
+  const crypto = globalThis.crypto
+  if (!crypto?.getRandomValues) return Math.floor(Math.random() * n)
+  const limit = Math.floor(0x100000000 / n) * n
+  const box = new Uint32Array(1)
+  do crypto.getRandomValues(box)
+  while (box[0] >= limit)
+  return box[0] % n
 }
 
-// hashStr 的低位几乎只由末尾几个字符决定，直接对 64 取模时一年里有二十来卦从不出现。
-// 取模前再搅一遍（murmur3 的收尾），让每一位都受整串影响。
-function mix(h) {
-  h ^= h >>> 16
-  h = Math.imul(h, 0x85ebca6b)
-  h ^= h >>> 13
-  h = Math.imul(h, 0xc2b2ae35)
-  h ^= h >>> 16
-  return h >>> 0
+const drawKey = (iso) => `st:daily-gua:draw:${iso}`
+
+function readDraw(iso) {
+  try {
+    return localStorage.getItem(drawKey(iso)) || ''
+  } catch {
+    return ''
+  }
 }
 
-/** 日期 + 日干支做确定性 hash：同日恒同卦。 */
-export function pickDailyGua(list, iso, dayGanzhi = '') {
+function writeDraw(iso, name) {
+  try {
+    localStorage.setItem(drawKey(iso), name)
+  } catch {
+    /* 隐私模式下记不住：本次打开仍是这一卦，刷新后会重抽 */
+  }
+}
+
+/**
+ * 今日一签：从卦录里随机抽一卦，每卦机会均等。
+ * 抽到的卦按日期记在这台设备上，当天再打开还是它；换一天、换一台设备各抽各的。
+ * `remembered` 是这一天已记下的卦名（没有就传空），`pick` 是取随机下标的函数。
+ */
+export function drawDailyGua(list, remembered = '', pick = randomIndex) {
   if (!Array.isArray(list) || !list.length) return null
-  return list[mix(hashStr(`${iso}#${dayGanzhi || ''}`)) % list.length]
+  return list.find((gua) => gua.name === remembered) || list[pick(list.length)]
 }
 
 // 三画卦 → 自下而上爻列（1=阳 0=阴）
@@ -82,8 +98,9 @@ export function firstClause(s = '') {
 /** 为今日首次弹窗取一卦：失败时抛错，由 UI 兜底。 */
 export async function resolveDailyGuaReveal(iso = todayKey()) {
   const [list, huangli] = await Promise.all([loadGuaCodex(), fetchHuangliToday()])
-  const gua = pickDailyGua(list, iso, huangli?.dayGanzhi || '')
+  const gua = drawDailyGua(list, readDraw(iso))
   if (!gua) throw new Error('今日卦象未能生成')
+  writeDraw(iso, gua.name)
   return {
     gua,
     lines: guaLines(gua),

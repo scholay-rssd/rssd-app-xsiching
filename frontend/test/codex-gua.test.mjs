@@ -4,7 +4,7 @@ import process from 'node:process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { firstClause, guaLines, pickDailyGua } from '../src/stage/lib/dailyGua.js'
+import { drawDailyGua, firstClause, guaLines, randomIndex } from '../src/stage/lib/dailyGua.js'
 
 // 随包的图鉴数据：网站版、手机 APP 和微应用的 /api/codex/<册> 读的就是它
 const books = JSON.parse(readFileSync(new URL('../src/local/codex-data.json', import.meta.url), 'utf8'))
@@ -41,15 +41,19 @@ test('the sixty-four hexagrams carry what the pages read', () => {
   assert.ok(firstClause(named.屯.guaci).endsWith('。'))
 })
 
-test('the daily draw changes from day to day and stays the same within a day', () => {
-  const drawn = []
-  for (let day = 0; day < 365; day += 1) {
-    const date = new Date(2027, 0, 1 + day)
-    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    drawn.push(pickDailyGua(flat, iso, '').name)
-    assert.equal(pickDailyGua(flat, iso, '').name, drawn.at(-1))
+test('the daily draw is random over all sixty-four and stays put once drawn', () => {
+  // 系统随机源：抽 6400 次，六十四卦都出现，且没有哪一卦多得离谱（期望每卦 100 次）
+  const counts = new Map()
+  for (let i = 0; i < 6400; i += 1) {
+    const name = drawDailyGua(flat).name
+    counts.set(name, (counts.get(name) || 0) + 1)
   }
-  assert.ok(new Set(drawn).size >= 60, `only ${new Set(drawn).size} hexagrams in a year`)
-  const repeats = drawn.filter((name, index) => index > 0 && name === drawn[index - 1]).length
-  assert.ok(repeats <= 15, `${repeats} days repeat the day before`)
+  assert.equal(counts.size, 64)
+  assert.ok(Math.max(...counts.values()) < 170 && Math.min(...counts.values()) > 45, 'draws are far from even')
+  for (let i = 0; i < 1000; i += 1) assert.ok(randomIndex(64) < 64)
+  // 下标由传入的函数决定；当天已记下的卦优先，记下的卦名不在卦录里就重抽
+  assert.equal(drawDailyGua(flat, '', () => 2).name, flat[2].name)
+  assert.equal(drawDailyGua(flat, '屯', () => 40).name, '屯')
+  assert.equal(drawDailyGua(flat, '没有这一卦', () => 40).name, flat[40].name)
+  assert.equal(drawDailyGua([], '乾'), null)
 })

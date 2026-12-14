@@ -13,7 +13,7 @@ import {
 import {
   firstClause,
   guaLines,
-  pickDailyGua,
+  drawDailyGua,
   todayKey,
 } from '../src/stage/lib/dailyGua.js'
 
@@ -43,10 +43,10 @@ const thread = source('stage/lib/thread.js')
 
 test('日期工具提供今日键，取签仅供首次弹窗揭示', () => {
   assert.match(dailyGua, /export function todayKey/)
-  assert.match(dailyGua, /export function pickDailyGua/)
+  assert.match(dailyGua, /export function drawDailyGua/)
   assert.match(dailyGua, /export async function resolveDailyGuaReveal/)
   assert.match(dailyGua, /不得把这里的结果写进 prompt/)
-  assert.equal(pickDailyGua([{ name: '乾' }, { name: '坤' }], '2026-08-04', '庚寅')?.name, pickDailyGua([{ name: '乾' }, { name: '坤' }], '2026-08-04', '庚寅')?.name)
+  assert.equal(drawDailyGua([{ name: '乾' }, { name: '坤' }], '坤')?.name, '坤')
   assert.deepEqual(guaLines({ lower: '震', upper: '巽' }), [1, 0, 0, 0, 1, 1])
   assert.equal(firstClause('利有攸往，利涉大川。次句。'), '利有攸往，利涉大川。')
   assert.match(todayKey(new Date('2026-08-04T12:00:00+08:00')), /^\d{4}-\d{2}-\d{2}$/)
@@ -58,7 +58,7 @@ test('生产入口没有把客户端每日卦写进对话或黄历旁路', () =>
     'TodayHexagram',
     'WIDGET_HUANGLI',
     'CLIENT_RITUALS',
-    'pickDailyGua',
+    'drawDailyGua',
     'loadGuaCodex',
     '/gua-codex.json',
   ]) {
@@ -72,7 +72,7 @@ test('生产入口没有把客户端每日卦写进对话或黄历旁路', () =>
   assert.match(home, /僅作今日提示，不會保存到問卦記錄/)
   assert.match(reveal, /今日一籤/)
   assert.match(reveal, /僅作今日提示，不會保存到問卦記錄/)
-  assert.doesNotMatch(home, /resolveDailyGuaReveal|pickDailyGua|loadGuaCodex/)
+  assert.doesNotMatch(home, /resolveDailyGuaReveal|drawDailyGua|loadGuaCodex/)
 })
 
 test('首页术数入口把自然语言 prompt 直接交给 Agent', () => {
