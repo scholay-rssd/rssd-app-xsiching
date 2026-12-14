@@ -272,6 +272,8 @@ export function stageRoutes() {
       <Route path="codex" element={<SceneShell path="/codex" />} />
       <Route path="almanac" element={<SceneShell path="/almanac" />} />
       <Route path="account" element={<SceneShell path="/account" />} />
+      {/* 网站版：客户端应用（输入法、手机应用）把用户送到这里登录并确认，见 scenes/SiteAccount.jsx */}
+      {import.meta.env.VITE_SITE_MODE === '1' && <Route path="account/authorize" element={<SceneShell path="/account" />} />}
     </Route>
   )
 }
