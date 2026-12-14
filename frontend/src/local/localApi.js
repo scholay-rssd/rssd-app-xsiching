@@ -471,8 +471,8 @@ export function installLocalApi() {
     // 只接管本 APP 自己的 /api/*；发往千问等外部地址的请求原样放行。
     // 不比 origin：capacitor:// 这类自定义协议在部分 WebKit 上 origin 是 "null"。
     const sameApp = relative || (url.protocol === window.location.protocol && url.host === window.location.host)
-    // 网站版：/api/ai/* 是本站真实的接口（站点转给 RSSD Center），不由页面应答
-    if (SITE && sameApp && url.pathname.startsWith('/api/ai/')) return runtime.originalFetch(input, init)
+    // 网站版：/api/ai/* 和 /api/account/* 是本站真实的接口（站点转给 RSSD Center），不由页面应答
+    if (SITE && sameApp && (url.pathname.startsWith('/api/ai/') || url.pathname.startsWith('/api/account/'))) return runtime.originalFetch(input, init)
     if (!sameApp || !url.pathname.startsWith('/api/')) {
       // 网站版：Agent 发往模型的对话请求改走本站的 /api/ai（见 site/modelBridge.js）
       if (SITE && isModelChatUrl(url)) return runtime.siteModelFetch(input, init)

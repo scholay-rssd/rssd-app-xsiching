@@ -1,0 +1,110 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createAccountClient } from '../src/site/account.js'
+
+// 一个照 docs/app-sites.md 应答的小服务端：一个账号，访客 cookie 用一个开关代替。
+function server({ off = false, registration = true } = {}) {
+  const calls = []
+  const state = { accounts: new Map(), signedIn: null, csrf: 'csrf-1', sessionLost: false }
+  const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  const refuse = (status, code, message) => reply(status, { error: { code, message } })
+  const fetchImpl = async (url, init = {}) => {
+    const route = String(url).replace('/api/account/', ''), body = init.body ? JSON.parse(init.body) : null
+    calls.push([init.method || 'GET', route, body, init.headers?.['x-rssd-csrf']])
+    if (off) return refuse(403, 'service_unavailable', 'Service unavailable')
+    if (route === 'session') {
+      if (state.sessionLost) { state.sessionLost = false; state.csrf = 'csrf-2' }
+      return reply(200, { csrf: state.csrf, signedIn: Boolean(state.signedIn), account: state.signedIn ? { email: state.signedIn } : null, registration })
+    }
+    if (init.headers['x-rssd-csrf'] !== state.csrf || state.sessionLost) return refuse(403, 'account_session_required', '请刷新页面后重试')
+    if (route === 'register') {
+      if (state.accounts.has(body.email)) return refuse(409, 'account_email_taken', '这个邮箱已经注册，请直接登录')
+      state.accounts.set(body.email, body.password); state.signedIn = body.email
+      return reply(201, { signedIn: true, account: { email: body.email } })
+    }
+    if (route === 'sign-in') {
+      if (state.accounts.get(body.email) !== body.password) return refuse(401, 'account_sign_in_failed', '邮箱或密码不正确')
+      state.signedIn = body.email
+      return reply(201, { signedIn: true, account: { email: body.email } })
+    }
+    if (route === 'sign-out') { state.signedIn = null; return reply(201, { signedIn: false, account: null }) }
+    if (route === 'password') {
+      if (state.accounts.get(state.signedIn) !== body.current) return refuse(403, 'account_wrong_password', '当前密码不正确')
+      state.accounts.set(state.signedIn, body.password)
+      return reply(201, { signedIn: true, account: { email: state.signedIn } })
+    }
+    if (route === 'password/reset') {
+      if (body.code !== 'rssd_reset_ok') return refuse(403, 'account_reset_code_invalid', '重置码无效或已过期')
+      state.accounts.set('reader@mail.example', body.password); state.signedIn = null
+      return reply(201, { signedIn: false, account: null })
+    }
+    return refuse(404, 'not_found', 'Not found')
+  }
+  return { fetchImpl, calls, state }
+}
+
+test('注册后即为已登录，退出、再登录，状态随之变化并通知界面', async () => {
+  const { fetchImpl, calls } = server(), account = createAccountClient(fetchImpl)
+  let notified = 0
+  account.subscribe(() => { notified += 1 })
+  assert.equal(account.getState().status, 'loading')
+  assert.deepEqual(await account.load(), { status: 'ready', signedIn: false, email: null, registration: true })
+  await account.register('reader@mail.example', 'long enough')
+  assert.deepEqual(account.getState(), { status: 'ready', signedIn: true, email: 'reader@mail.example', registration: true })
+  // 每个改动都带着会话给的 CSRF 值
+  assert.deepEqual(calls.at(-1), ['POST', 'register', { email: 'reader@mail.example', password: 'long enough' }, 'csrf-1'])
+  await account.signOut()
+  assert.equal(account.getState().signedIn, false)
+  await account.signIn('reader@mail.example', 'long enough')
+  assert.equal(account.getState().email, 'reader@mail.example')
+  assert.equal(notified, 4)
+  // 会话只取一次
+  assert.equal(calls.filter(([, route]) => route === 'session').length, 1)
+})
+
+test('服务端拒绝时，把它的说法和代码原样交给界面，状态不变', async () => {
+  const { fetchImpl } = server(), account = createAccountClient(fetchImpl)
+  await account.register('reader@mail.example', 'long enough')
+  await account.signOut()
+  await assert.rejects(account.signIn('reader@mail.example', 'wrong'), (error) => {
+    assert.equal(error.code, 'account_sign_in_failed'); assert.equal(error.message, '邮箱或密码不正确'); assert.equal(error.status, 401)
+    return true
+  })
+  assert.equal(account.getState().signedIn, false)
+  await assert.rejects(account.register('reader@mail.example', 'long enough'), { code: 'account_email_taken' })
+  await account.signIn('reader@mail.example', 'long enough')
+  await assert.rejects(account.changePassword('wrong', 'another one'), { code: 'account_wrong_password' })
+  assert.equal(account.getState().signedIn, true)
+  await account.changePassword('long enough', 'another one')
+  assert.equal(account.getState().signedIn, true)
+  await assert.rejects(account.resetPassword('rssd_reset_no', 'a third one'), { code: 'account_reset_code_invalid' })
+  await account.resetPassword('rssd_reset_ok', 'a third one')
+  assert.deepEqual(account.getState(), { status: 'ready', signedIn: false, email: null, registration: true })
+})
+
+test('访客 cookie 失效时重新取一次会话再发，只重来一次', async () => {
+  const { fetchImpl, calls, state } = server(), account = createAccountClient(fetchImpl)
+  await account.register('reader@mail.example', 'long enough')
+  await account.signOut()
+  state.sessionLost = true
+  await account.signIn('reader@mail.example', 'long enough')
+  assert.equal(account.getState().signedIn, true)
+  assert.deepEqual(calls.slice(-3).map(([method, route, , csrf]) => [method, route, csrf]),
+    [['POST', 'sign-in', 'csrf-1'], ['GET', 'session', undefined], ['POST', 'sign-in', 'csrf-2']])
+})
+
+test('本站没开账号服务、或暂时连不上，各有各的状态，都不算已登录', async () => {
+  const off = createAccountClient(server({ off: true }).fetchImpl)
+  assert.equal((await off.load()).status, 'off')
+  await assert.rejects(off.signIn('reader@mail.example', 'long enough'), { code: 'account_unavailable' })
+  // 站点还没配转发：静态服务器答 404 的 HTML
+  const missing = createAccountClient(async () => new Response('<html>404</html>', { status: 404, headers: { 'content-type': 'text/html' } }))
+  assert.equal((await missing.load()).status, 'off')
+  let down = true
+  const flaky = createAccountClient(async (url, init) => { if (down) throw new TypeError('fetch failed'); return server().fetchImpl(url, init) })
+  assert.equal((await flaky.load()).status, 'error')
+  down = false
+  assert.equal((await flaky.reload()).status, 'ready')
+  // 关闭注册的站点照实告诉界面
+  assert.equal((await createAccountClient(server({ registration: false }).fetchImpl).load()).registration, false)
+})
