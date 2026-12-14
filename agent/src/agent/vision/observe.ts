@@ -817,7 +817,10 @@ export function parseVisionAnalyzeRequest(
   if (imageBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(imageBase64)) {
     throw new VisionError(422, "invalid_image_base64", "imageBase64 is not valid base64");
   }
-  const bytes = Buffer.from(imageBase64, "base64");
+  // 这个模块也在浏览器里跑（网站版与 APP 的本地模式），那里没有 Buffer。
+  const bytes: Uint8Array = typeof Buffer !== "undefined"
+    ? Buffer.from(imageBase64, "base64")
+    : Uint8Array.from(atob(imageBase64), (char) => char.charCodeAt(0));
   if (bytes.length === 0 || bytes.length > VISION_MAX_IMAGE_BYTES) {
     throw new VisionError(bytes.length > VISION_MAX_IMAGE_BYTES ? 413 : 422,
       bytes.length > VISION_MAX_IMAGE_BYTES ? "image_too_large" : "image_required",

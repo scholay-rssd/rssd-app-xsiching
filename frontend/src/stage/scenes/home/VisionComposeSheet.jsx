@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, FileImage, ImagePlus, ShieldCheck, X } from 'lucide-react'
+import { Camera, FileImage, ImagePlus, X } from 'lucide-react'
 import { api } from '../../../core/api.js'
+import { JadeModal, useModal } from '../../components/overlays.jsx'
 import { compressImageFile } from '../../lib/compressImage.js'
 import {
   presentationRecord as visionPresentation,
@@ -49,6 +50,10 @@ export function visionContinuation(card) {
  * purpose 使用 Agent capability 给出的可读标题；真正提交的 purpose 枚举与
  * consent_version 仍由调用方一并交给后端校验。换图时调用方必须把 checked 重置。
  */
+/**
+ * 图片处理说明的同意项：一行——勾选框、「我已阅读并同意」、一个打开说明全文的链接。
+ * 从前整段说明排在勾选框旁边，窄屏上被挤成每行两三个字的一竖条。
+ */
 export function VisionConsentControl({
   checked,
   onChange,
@@ -58,22 +63,44 @@ export function VisionConsentControl({
   className = '',
   disabled = false,
 }) {
+  const terms = useModal('vision-terms')
+  const purpose = purposeTitle || '圖像觀察'
   return (
-    <label className={className || 'agh-vision-sheet__consent'}>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span>
-        <ShieldCheck size={15} aria-hidden="true" />
-        我同意將這張圖片用於「{purposeTitle || '圖像觀察'}」，並發送給第三方 AI 圖像分析服務。
-        {imageStored && retentionDays > 0
-          ? `圖片將在本站保存 ${retentionDays} 天，可隨時在「帳號與安全」中刪除。`
-          : '圖片不會保存，只用於本次分析。'}
-      </span>
-    </label>
+    <div className={`agh-vision-consent ${className || 'agh-vision-sheet__consent'}`}>
+      <label className="agh-vision-consent__check">
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span>我已閱讀並同意</span>
+      </label>
+      <button type="button" className="agh-vision-consent__link" onClick={terms.open}>
+        圖片處理說明
+      </button>
+      <JadeModal modal={terms} title="圖片處理說明" className="agh-vision-terms" plain>
+        <ul className="agh-vision-terms__list">
+          <li>這張圖片只用於本次「{purpose}」。</li>
+          <li>圖片會發送給第三方 AI 圖像分析服務，由它給出觀察結果。</li>
+          <li>
+            {imageStored && retentionDays > 0
+              ? `圖片將在本站保存 ${retentionDays} 天，可隨時在「帳號與安全」中刪除。`
+              : '圖片不會保存，只用於本次分析。'}
+          </li>
+          <li>請只上傳本人的，或已徵得當事人同意的圖片。</li>
+          <li>解讀屬傳統民俗的趣味參詳，不作醫療、法律或重大決定的依據。</li>
+        </ul>
+        <button
+          type="button"
+          className="agh-vision-terms__agree"
+          disabled={disabled}
+          onClick={() => { onChange(true); terms.close() }}
+        >
+          同意並繼續
+        </button>
+      </JadeModal>
+    </div>
   )
 }
 

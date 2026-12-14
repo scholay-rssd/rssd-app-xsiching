@@ -4654,31 +4654,96 @@
 }
 
 .agh-vision-sheet__consent {
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  align-items: start;
-  gap: 8px;
   margin: 0 14px 12px;
-  color: rgba(244, 236, 220, 0.52);
 }
 
-.agh-vision-sheet__consent input {
-  margin-top: 3px;
+/* 图片处理说明的同意项：一行，说明全文在弹窗里（VisionConsentControl） */
+.agh-vision-consent {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  color: rgba(244, 236, 220, 0.7);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.agh-vision-consent__check {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.agh-vision-consent__check input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   accent-color: var(--agh-gold);
 }
 
-.agh-vision-sheet__consent span {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 10px;
-  line-height: 1.65;
+.agh-vision-consent__check:has(input:disabled) {
+  cursor: default;
+  opacity: 0.62;
 }
 
-.agh-vision-sheet__consent svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
+.agh-vision-consent__link {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 6px 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
   color: var(--agh-gold);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.agh-vision-terms.st-jade {
+  width: min(420px, calc(var(--stage-phone-max) - 32px), calc(100vw - 28px));
+  border: 1px solid var(--agh-line);
+  border-radius: 14px;
+  background: var(--st-ground);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  color: rgba(244, 236, 220, 0.86);
+  overflow: hidden;
+}
+
+.agh-vision-terms__list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: normal;
+}
+
+.agh-vision-terms__agree {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--agh-gold);
+  border-radius: 999px;
+  background: var(--agh-gold);
+  color: #17140f;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.agh-vision-terms__agree:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .agh-vision-sheet__status,
@@ -4815,34 +4880,6 @@
   width: 1px;
   height: 1px;
   opacity: 0;
-}
-
-.agh-vision-consent {
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  align-items: start;
-  gap: 8px;
-  margin: 0 14px 12px;
-  color: rgba(244, 236, 220, 0.52);
-}
-
-.agh-vision-consent input {
-  margin-top: 3px;
-  accent-color: var(--agh-gold);
-}
-
-.agh-vision-consent span {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 10px;
-  line-height: 1.65;
-}
-
-.agh-vision-consent svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-  color: var(--agh-gold);
 }
 
 .agh-vision-submit {
@@ -5656,39 +5693,7 @@
 }
 
 .agh-prep-dock__consent {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  align-items: start;
-  gap: 6px;
   margin: 0;
-  color: rgba(244, 236, 220, 0.56);
-  cursor: pointer;
-}
-
-.agh-prep-dock__consent input {
-  width: 15px;
-  height: 15px;
-  margin: 1px 0 0;
-  accent-color: var(--agh-gold);
-}
-
-.agh-prep-dock__consent span {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  font-size: 9.5px;
-  line-height: 1.45;
-}
-
-.agh-prep-dock__consent svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-  color: var(--agh-gold);
-}
-
-.agh-prep-dock__consent:has(input:disabled) {
-  cursor: default;
-  opacity: 0.62;
 }
 
 .agh-prep-dock__field .agh-prep-dock__pick,
@@ -5766,6 +5771,64 @@
   color: #e7a07a;
   font-family: var(--font-kai, var(--font-sans));
   font-size: 12px;
+}
+
+/* 图观的准备栏：上面一行是取图框 + 标题和补充说明，下面一行是同意项 + 发送。
+   从前三样东西横排成一行，手机宽度下中间那一栏只剩一百三十来像素：补充说明的提示语被截掉一半，
+   同意项被挤成一竖条。发送键和同意项挪到底下一行，补充说明就能占满取图框右边的整个宽度。
+   __body 用 display: contents 让标题、输入框、同意项、报错直接成为这张网格的格子。 */
+.agh-root--prep .agh-prep-dock.agh-prep-dock--vision {
+  height: auto;
+  min-height: var(--agh-dock-panel-h);
+  max-height: none;
+}
+
+.agh-prep-dock.agh-prep-dock--vision {
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(52px, 1fr) auto auto;
+  grid-template-areas:
+    "media title title"
+    "media field field"
+    "consent consent send"
+    "error error error";
+  align-items: stretch;
+  gap: 8px 12px;
+}
+
+.agh-prep-dock--vision .agh-prep-dock__body {
+  display: contents;
+}
+
+.agh-prep-dock--vision .agh-prep-dock__media {
+  grid-area: media;
+  align-self: stretch;
+  width: 84px;
+  height: auto;
+  min-height: 84px;
+}
+
+.agh-prep-dock--vision .agh-prep-dock__meta {
+  grid-area: title;
+}
+
+.agh-prep-dock--vision .agh-prep-dock__field {
+  grid-area: field;
+}
+
+.agh-prep-dock--vision .agh-prep-dock__consent {
+  grid-area: consent;
+  align-self: center;
+}
+
+.agh-prep-dock--vision .agh-send {
+  grid-area: send;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+}
+
+.agh-prep-dock--vision .agh-prep-dock__error {
+  grid-area: error;
 }
 
 .agh-prep-dock--ritual .agh-prep-dock__prompt {

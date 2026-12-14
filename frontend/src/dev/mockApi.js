@@ -756,7 +756,7 @@ async function dispatch(runtime, url, method, input, init) {
   if (path === '/api/cultivation/stats' && method === 'GET') return json({ top_gua: [{ key: '益', count: 6 }, { key: '乾', count: 4 }, { key: '谦', count: 3 }], wuxing: { 木: 8, 火: 3, 土: 5, 金: 4, 水: 2 }, total_casts: 22 })
   if (path === '/api/cultivation/dex/study' && method === 'POST') {
     const result = addBookEntry(db, String(body.codex || ''), String(body.key || ''), '研习')
-    if (!result.book) return json({ detail: 'Mock 图鉴册不存在' }, 404)
+    if (!result.book) return json({ detail: '图鉴册不存在' }, 404)
     if (!result.already) db.cultivation.dao_merit = Math.max(0, db.cultivation.dao_merit - 10)
     return json({ codex: body.codex, key: body.key, already: result.already, cost: result.already ? 0 : 10, dao_merit: db.cultivation.dao_merit, realm: db.cultivation.realm, realm_name: db.cultivation.realm_name, lit: result.book.lit })
   }
@@ -812,7 +812,7 @@ async function dispatch(runtime, url, method, input, init) {
   const factAction = path.match(/^\/api\/me\/memory\/facts\/(\d+)(?:\/(confirm|accept-supersede|reject-supersede))?$/)
   if (factAction) {
     const id = Number(factAction[1]); const action = factAction[2]; const row = db.facts.find((item) => item.id === id)
-    if (!row) return json({ detail: 'Mock 记忆不存在' }, 404)
+    if (!row) return json({ detail: '记忆不存在' }, 404)
     if (method === 'DELETE') { db.facts = db.facts.filter((item) => item.id !== id); return noContent() }
     if (method === 'PATCH') Object.assign(row, body, { correction_count: (row.correction_count || 0) + 1, authority: 100, updated_at: nowIso() })
     if (method === 'POST' && action) Object.assign(row, { status: action === 'reject-supersede' ? 'rejected' : 'confirmed', confirmed_at: nowIso(), updated_at: nowIso() })
@@ -826,7 +826,7 @@ async function dispatch(runtime, url, method, input, init) {
   const relationshipId = routeId(path, /^\/api\/me\/relationships\/(\d+)$/)
   if (relationshipId) {
     const row = db.relationships.find((item) => item.id === Number(relationshipId))
-    if (!row) return json({ detail: 'Mock 关系不存在' }, 404)
+    if (!row) return json({ detail: '关系不存在' }, 404)
     if (method === 'DELETE') { db.relationships = db.relationships.filter((item) => item !== row); return noContent() }
     if (method === 'PATCH') { if (body.display_name) row.person.display_name = body.display_name; Object.assign(row, { relation_type: body.relation_type ?? row.relation_type, status: body.status ?? row.status, closeness: body.closeness ?? row.closeness, notes: body.notes ?? row.notes, updated_at: nowIso() }); return json(clone(row)) }
   }
@@ -860,7 +860,7 @@ async function dispatch(runtime, url, method, input, init) {
   const birthId = routeId(path, /^\/api\/me\/birth-profiles\/(\d+)$/)
   if (birthId) {
     const row = db.births.find((item) => item.id === Number(birthId))
-    if (!row) return json({ detail: 'Mock 生辰档不存在' }, 404)
+    if (!row) return json({ detail: '生辰档不存在' }, 404)
     if (method === 'DELETE') { db.births = db.births.filter((item) => item !== row); return noContent() }
     if (method === 'PATCH') { Object.assign(row, body, { updated_at: nowIso() }); return json(clone(row)) }
   }

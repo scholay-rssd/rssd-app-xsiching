@@ -1,29 +1,44 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import process from 'node:process'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { guaEntries } from '../src/local/codexGua.js'
 import { firstClause, guaLines, pickDailyGua } from '../src/stage/lib/dailyGua.js'
 
-const book = JSON.parse(readFileSync(new URL('../../docs/knowledge-base/data/hexagrams-full.json', import.meta.url), 'utf8'))
-const entries = guaEntries(book.hexagrams)
-const flat = entries.map((entry) => ({ ...entry.data, name: entry.key }))
+// 随包的图鉴数据：网站版、手机 APP 和微应用的 /api/codex/<册> 读的就是它
+const books = JSON.parse(readFileSync(new URL('../src/local/codex-data.json', import.meta.url), 'utf8'))
+const flat = books.gua.map((entry) => ({ ...entry.data, name: entry.key, img: entry.img }))
 
-test('the hexagram catalogue of the local builds holds all sixty-four hexagrams', () => {
-  assert.equal(entries.length, 64)
-  assert.equal(new Set(entries.map((entry) => entry.key)).size, 64)
+test('the bundled catalogue is the generator\'s output and holds every book in full', () => {
+  const check = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/data/build-codex-data.mjs', import.meta.url)), '--check'], { encoding: 'utf8' })
+  assert.equal(check.status, 0, check.stderr)
+  const sizes = Object.fromEntries(Object.entries(books).map(([book, entries]) => [book, entries.length]))
+  assert.deepEqual(sizes, { bagua: 8, ganzhi: 60, wuxing: 5, ziwei: 22, jianchu: 12, jieqi: 24, faqi: 13, qianwen: 48, shensha: 8, gua: 64, junzi: 64 })
+  for (const [book, entries] of Object.entries(books)) {
+    assert.equal(new Set(entries.map((entry) => entry.key)).size, entries.length, book)
+    for (const entry of entries) {
+      assert.ok(entry.key && entry.title && entry.summary && entry.body && entry.source, `${book} ${entry.key}`)
+      assert.doesNotMatch(JSON.stringify(entry), /mock|占位|算師|算师/i, `${book} ${entry.key}`)
+      if (entry.img) assert.ok(existsSync(new URL(`../public${entry.img}`, import.meta.url)), entry.img)
+    }
+  }
+})
+
+test('the sixty-four hexagrams carry what the pages read', () => {
   for (const gua of flat) {
     assert.equal(guaLines(gua).length, 6, gua.name)
     assert.ok(gua.guaci && gua.daxiang && gua.tuan, gua.name)
     assert.equal(gua.yaoci.length, 6, gua.name)
-    assert.ok(gua.imagery && gua.wuxing && gua.palaceName, gua.name)
-    for (const related of [gua.cuo, gua.zong, gua.hu]) assert.ok(entries.some((entry) => entry.key === related.key), gua.name)
+    assert.ok(gua.imagery && gua.wuxing && gua.palaceName && gua.img, gua.name)
+    for (const related of [gua.cuo, gua.zong, gua.hu]) assert.ok(flat.some((other) => other.name === related.key), gua.name)
+    assert.ok(books.junzi.some((entry) => entry.key === gua.name), gua.name)
   }
   const named = Object.fromEntries(flat.map((gua) => [gua.name, gua]))
-  assert.deepEqual([named.乾.imagery, named.屯.imagery, named.泰.imagery, named.未济.imagery], ['天', '水雷', '地天', '火水'])
   assert.deepEqual(guaLines(named.屯), [1, 0, 0, 0, 1, 0])
+  assert.deepEqual(guaLines(named.未济), [0, 1, 0, 1, 0, 1])
   assert.equal(named.乾.cuo.key, '坤')
-  assert.equal(firstClause(named.乾.guaci), named.乾.guaci)
-  assert.deepEqual(guaEntries(null), [])
+  assert.ok(firstClause(named.屯.guaci).endsWith('。'))
 })
 
 test('the daily draw changes from day to day and stays the same within a day', () => {
