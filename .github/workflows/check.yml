@@ -20,6 +20,12 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
+      - name: Website build as mounted on the site (files under /apps/divination/)
+        working-directory: frontend
+        run: |
+          npm run build:site
+          grep -q 'src="/apps/divination/assets/' dist-site/index.html
+          ! grep -rqE 'url\(("|\x27)?/fonts/' dist-site/fonts/*.css
       - name: App (local mode) build
         working-directory: frontend
         run: VITE_LOCAL_MODE=1 npx vite build --outDir dist-app

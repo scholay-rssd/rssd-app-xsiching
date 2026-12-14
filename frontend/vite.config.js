@@ -1,6 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { miniappCssAssets } from './miniapp/vite-plugin.js'
@@ -15,6 +16,36 @@ const MINIAPP = process.env.VITE_MINIAPP === '1'
 const SITE = !MINIAPP && process.env.VITE_SITE_MODE === '1'
 const LOCAL = MINIAPP || SITE || process.env.VITE_LOCAL_MODE === '1'
 const MINIAPP_JSX = '@xj-miniapp'
+// 网站版挂到站点上时，应用的文件放在 /apps/<应用 id>/ 下（VITE_BASE=/apps/divination/）。
+// 入口页仍由站点在 / 和应用占用的路径上给出，所以路由不带前缀，只有文件地址带。
+// 不给 VITE_BASE 时是 /，本机开发和预览照旧。
+const BASE = SITE ? process.env.VITE_BASE || '/' : '/'
+if (!/^\/(?:[a-z0-9-]+\/)*$/.test(BASE)) throw new Error(`VITE_BASE 须以 / 开头和结尾：${BASE}`)
+const SITE_JSX = '@xj-site'
+const REBASED = BASE !== '/'
+const rebase = (path) => (REBASED && path.startsWith('/') ? BASE + path.slice(1) : path)
+
+// public/fonts/*.css 不经过 Vite，里面的字体地址是写死的根路径；带前缀构建时在产物里改掉。
+const rebasePublicFontCss = () => {
+  let out = ''
+  return {
+  name: 'site-rebase-public-font-css',
+  apply: 'build',
+  configResolved(config) {
+    out = resolve(config.root, config.build.outDir)
+  },
+  closeBundle() {
+    const dir = pathToFileURL(resolve(out, 'fonts') + '/')
+    if (!existsSync(dir)) return
+    for (const name of readdirSync(dir)) {
+      if (!name.endsWith('.css')) continue
+      const file = new URL(name, dir)
+      const css = readFileSync(file, 'utf8')
+      writeFileSync(file, css.replace(/url\((['"]?)\/fonts\//g, `url($1${BASE}fonts/`))
+    }
+  },
+  }
+}
 
 // 品牌名的唯一事实源是仓库根的 brand.json（改名只改那一个文件）。用 import.meta.url 定位
 // 而不是 process.cwd()，这样在容器里从任何目录跑 vite build 都读得到同一份。
@@ -63,7 +94,7 @@ const criticalFontHtml = () => {
   // 那次请求，浏览器会把同一个文件下载两遍。
   const preloads = fonts
     .filter((f) => f.preload)
-    .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${f.file}" crossorigin />`)
+    .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${rebase(f.file)}" crossorigin />`)
     .join('\n    ')
   // font-display:swap 与分片表保持一致：先用系统字把文字画出来，字体到了再换。
   // 换成 block 会让这段时间内文字整段不可见，首屏反而显得更慢。
@@ -74,7 +105,7 @@ const criticalFontHtml = () => {
   const faces = fonts
     .map(
       (f) =>
-        `@font-face{font-family:"${f.family}";src:url("${f.file}") format("woff2");` +
+        `@font-face{font-family:"${f.family}";src:url("${rebase(f.file)}") format("woff2");` +
         `font-weight:400;font-style:normal;font-display:swap;unicode-range:${f.range}}`,
     )
     .join('')
@@ -82,11 +113,13 @@ const criticalFontHtml = () => {
 }
 
 export default defineConfig({
+  base: BASE,
   plugins: [
     // 微应用：JSX 走 src/miniapp/jsx-runtime.js（别名见下面 resolve），图片地址在交给
     // React 之前换成包内 Blob URL。平台锁死了 DOM 原型，没法在 setAttribute 那层拦。
-    react(MINIAPP ? { jsxImportSource: MINIAPP_JSX } : {}),
+    react(MINIAPP ? { jsxImportSource: MINIAPP_JSX } : REBASED ? { jsxImportSource: SITE_JSX } : {}),
     MINIAPP && miniappCssAssets(),
+    REBASED && rebasePublicFontCss(),
     {
       name: 'brand-html-slots',
       // 未知占位原样留下：真漏了一个能在产物里一眼看见，好过悄悄变成空串
@@ -156,6 +189,12 @@ export default defineConfig({
             ? ['jsx-runtime', 'jsx-dev-runtime'].map((name) => [
                 `${MINIAPP_JSX}/${name}`,
                 fileURLToPath(new URL(`./src/miniapp/${name}.js`, import.meta.url)),
+              ])
+            : []),
+          ...(REBASED
+            ? ['jsx-runtime', 'jsx-dev-runtime'].map((name) => [
+                `${SITE_JSX}/${name}`,
+                fileURLToPath(new URL(`./src/site/${name}.js`, import.meta.url)),
               ])
             : []),
         ]),
