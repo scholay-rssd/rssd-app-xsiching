@@ -43,7 +43,8 @@ const SCENE_LOADERS = {
   '/almanac': sceneLoader(() => import('./scenes/Almanac.jsx')),
   '/dossier': sceneLoader(() => import('./scenes/Archive.jsx')),
   // 账号与安全不在顶栏，是从登录弹窗/档案页走进来的一处；同样切一份，进去才拉
-  '/account': sceneLoader(() => import('./scenes/Account.jsx')),
+  // 网站版的账号是本站的邮箱登录，另有一页；写成条件表达式，打包时另一页不会进包
+  '/account': sceneLoader(() => (import.meta.env.VITE_SITE_MODE === '1' ? import('./scenes/SiteAccount.jsx') : import('./scenes/Account.jsx'))),
 }
 
 const loadScene = (path) => SCENE_LOADERS[path]?.() ?? Promise.resolve()

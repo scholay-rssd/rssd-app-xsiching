@@ -72,7 +72,8 @@ export default function Root() {
             </Suspense>
           )}
         </CultivationProvider>
-        <AccountDialog />
+        {/* 网站版没有手机号、微信这些登录方式，登录在账号页（scenes/SiteAccount.jsx）里做 */}
+        {import.meta.env.VITE_SITE_MODE !== '1' && <AccountDialog />}
       </AuthProvider>
     </Router>
   )

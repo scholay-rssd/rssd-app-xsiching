@@ -1311,6 +1311,9 @@ export default function Archive() {
             <span>本機檔案</span>
             <strong>{import.meta.env.VITE_MINIAPP === '1' || import.meta.env.VITE_SITE_MODE === '1' ? '只存在這個瀏覽器裡' : '只存在這台手機裡'}</strong>
           </span>
+          {import.meta.env.VITE_SITE_MODE === '1' && (
+            <button type="button" className="st-arc-btn" onClick={() => goScene('/account')}>帳號</button>
+          )}
         </div>
       )}
 
