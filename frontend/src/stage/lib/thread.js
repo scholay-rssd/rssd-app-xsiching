@@ -43,32 +43,6 @@ export const NET_FALLBACK = '這次回答沒有完整送達，請稍後再試。
 // 仪式应答的协议尾巴（后端 agentic.ASK_DONE_MARK）。给模型看的，不是给缘主看的。
 export const ASK_DONE_MARK = '【缘主已完成】'
 
-// ── 跟随滚动的两个判断 ───────────────────────────────────────
-//
-// 抽出来是为了能测：它们原本埋在 AgentHome 的 effect 里，而那段逻辑的两次出错
-// 都不是「写错了」而是「想岔了」——先是每帧都滚（打字机 18ms 一次 setState，
-// 一秒 55 次滚动跟正在重排的文本抢同一帧，缘主看到的就是一直在跳），
-// 后是自动滚动自己触发 onScroll、又被判成「缘主上滑了」。
-
-/** 内容长高了才值得滚。
- *
- * 逐字追加时绝大多数帧只是把最后一行写长一点，行数没变、高度没变——
- * 那些帧滚动毫无意义，却每次都要打断浏览器正在做的文本重排。
- */
-export function shouldFollow(scrollHeight, lastHeight) {
-  return scrollHeight !== lastHeight
-}
-
-/** 还贴着底吗。
- *
- * 阈值 80px：打字机每帧都在把内容顶高，判「严格贴底」会因为一帧的差值
- * 误判成缘主上滑，跟随当场断掉——而长断语正是最需要跟随的场景。
- */
-export function isNearBottom({ scrollHeight, scrollTop, clientHeight }, threshold = 80) {
-  return scrollHeight - scrollTop - clientHeight < threshold
-}
-
-
 export function makeMessage(role, content = '', extra = {}) {
   return {
     id: `${role}-${Date.now()}-${Math.random().toString(16).slice(2)}`,

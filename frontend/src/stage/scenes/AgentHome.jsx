@@ -20,6 +20,7 @@ import {
   tailConversation,
 } from '../lib/convo.js'
 import { onNewChat } from '../lib/bus.js'
+import { useThreadFollow } from '../lib/useThreadFollow.js'
 import { projectActiveTurnDetail } from '../lib/turn-recovery.js'
 // 图观缩略图只落本机：人脸/手掌不进对话记录（见 photostore.js 头部）
 import { getPhotoUrl, newPhotoKey, putPhoto } from '../lib/photostore.js'
@@ -29,11 +30,9 @@ import {
   applyEvent,
   askReceipt,
   emptyThread,
-  isNearBottom,
   makeMessage,
   replayConversation,
   sayGlue,
-  shouldFollow,
   startTurn,
 } from '../lib/thread.js'
 import { compressImageFile } from '../lib/compressImage.js'
@@ -145,7 +144,6 @@ export default function AgentHome() {
   activeConvIdRef.current = activeHistoryId
   // 重进时按 photoKey 取回的缩略图 object URL。换一卷要先还回去，不然每翻一卷漏一批。
   const restoredPhotoUrlsRef = useRef([])
-  const scrollRef = useRef(null)
   const textareaRef = useRef(null)
   const prepRailRef = useRef(null)
   const prepScrollTimerRef = useRef(0)
@@ -337,66 +335,15 @@ export default function AgentHome() {
     textareaRef.current?.focus()
   }, [linkedPrompt, loadingHistory])
 
-  // 缘主是不是自己上滑去看前文了。流式期间每来一个字都会触发下面那个 effect，
-  // 无条件回底就等于「禁止回看」——手指一上滑，最多 18ms 后视口就被拽回底部，
-  // 而长断语正是最需要回头看用神、动爻的场景。一上滑就停止跟随，回到底部再恢复。
   // 断线续取期间的一句话。这一段从前界面完全沉默，而输入框锁着最长三分钟。
   const [reconnecting, setReconnecting] = useState(false)
-  const [stickToBottom, setStickToBottom] = useState(true)
-  const stickRef = useRef(true)
-  stickRef.current = stickToBottom
 
-  // 程序自己滚的那一次不算「缘主介入」。scrollTo 同样会触发 onScroll，
-  // 不做区分的话，跟随与判定互相喂：每帧滚一次、每帧再判一次贴底。
-  const autoScrollingRef = useRef(false)
-  // 上一次跟随时的内容高度。**只有它真的变高了才需要滚**——
-  // 打字机每 18ms 一次 setState，但一行写满之前高度是不变的，
-  // 那些帧里滚动是纯浪费，而每一次滚动都在跟正在重排的文本抢同一帧。
-  const lastHeightRef = useRef(0)
-
-  const handleThreadScroll = useCallback(() => {
-    const element = scrollRef.current
-    if (!element) return
-    if (autoScrollingRef.current) return   // 这一次是我们自己滚的，不是缘主的手
-    // 阈值给 80px：打字机每帧都在把内容顶高，判「严格贴底」会因为一帧的差值误判成上滑。
-    const nearBottom = isNearBottom(element)
-    if (nearBottom !== stickRef.current) setStickToBottom(nearBottom)
-  }, [])
-
-  useEffect(() => {
-    if (!engaged) return
-    const element = scrollRef.current
-    if (!element) return
-    if (!stickToBottom) {
-      lastHeightRef.current = element.scrollHeight   // 记着，回到底部时才不会突然跳一大截
-      return
-    }
-    // **高度没变就不滚。** 逐字追加时，绝大多数帧只是把最后一行写长一点，
-    // 行数没变、高度没变——那些帧滚动毫无意义，却每次都要打断浏览器正在做的
-    // 文本重排，叠起来就是缘主看到的「一直在跳」。
-    if (!shouldFollow(element.scrollHeight, lastHeightRef.current)) return
-    lastHeightRef.current = element.scrollHeight
-    const frame = requestAnimationFrame(() => {
-      const el = scrollRef.current
-      if (!el) return
-      autoScrollingRef.current = true
-      // **流式期间也用平滑滚动。**
-      //
-      // 从前这里流式走瞬时（挂 agh-thread--instant 关掉 CSS 的 smooth），
-      // 理由是「每帧一次平滑滚动会互相打断，看着像在抖」——那个理由成立于
-      // 「每次 setState 都滚」的前提下：打字机 18ms 一帧，一秒 55 次平滑滚动，
-      // 后一次总在打断前一次。
-      //
-      // 上面那道「高度没变就不滚」的闸把频率降到了换行时才滚（480px 宽、
-      // 一行约 30 字、18ms 一个字 → 约两秒一次）。这个频率下平滑滚动不再互相打断，
-      // 而换行带来的那 29px（line-height 1.95 × 15px）位移正是缘主看到的「跳」——
-      // 让它滑过去而不是瞬移，跳动感就没了。
-      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
-      // 下一帧再放开：scrollTo 触发的 onScroll 是异步派发的，同步清标记会漏掉它。
-      requestAnimationFrame(() => { autoScrollingRef.current = false })
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [engaged, messages, choices, pendingAsk, streaming, stickToBottom])
+  const follow = useThreadFollow({
+    active: engaged,
+    live: streaming,
+    turnKey: messages.filter((message) => message.role === 'user').pop()?.id ?? null,
+    needsUser: Boolean(pendingAsk),
+  })
 
   // sep=true 表示这一句另起一段（后端 Rhythm 据模型写的空行判定）。
   // 同段的句子**连读**——中文句子自带句号，各占一行就成了六十个等距单句，
@@ -554,9 +501,7 @@ export default function AgentHome() {
       : null
     // 开一轮：缘主气泡（仪式提交没有文字，只有回执——那也得看得见）
     // + 一条等着被填的道长气泡，并把 activeId 指过去。重进重放调的是同一个函数。
-    // 缘主自己发了话，当然要看回答：恢复粘底。少了这行，他上滑看过一次前文之后，
-    // 此后每一轮的回答都停在视野外，而界面上只有一个「回到最新」按钮暗示。
-    setStickToBottom(true)
+    // 新的一问会让 useThreadFollow 重新跟随，不论缘主刚才翻到了哪里。
     setThread((current) => startTurn(current, {
       text: view?.text ?? clean,
       receipt: view?.receipt || receipt,
@@ -647,7 +592,6 @@ export default function AgentHome() {
     setActiveHistoryId(null)
     setThreadUnlocked(false)
     setTraceSteps([])
-    setStickToBottom(true)
   }, [])
 
   const focusDraftEnd = useCallback(() => {
@@ -1240,6 +1184,12 @@ export default function AgentHome() {
   useEffect(() => () => window.clearTimeout(prepScrollTimerRef.current), [])
 
   // 「近问」横向带：预备态与对话态共用一块
+  const backToLatest = engaged && follow.moreBelow && (
+    <button type="button" className="agh-backtolatest" onClick={follow.toLatest}>
+      回到最新
+    </button>
+  )
+
   const prepHistoryPanel = (
     <aside className="agh-prep-history" aria-label="近期问卦">
       <header className="agh-prep-history__head">
@@ -1517,12 +1467,11 @@ export default function AgentHome() {
             {engaged && (
               <div
                 className="agh-thread"
-                ref={scrollRef}
-                onScroll={handleThreadScroll}
+                {...follow.scrollProps}
                 aria-live="polite"
                 aria-atomic="false"
               >
-                <div className="agh-thread__inner">
+                <div className="agh-thread__inner" ref={follow.innerRef}>
                   <div className="agh-thread__heading">
                     <div className="agh-thread__heading-main">
                       <small>內容僅供參考；醫療、法律、財務等問題，請諮詢相應專業人士。</small>
@@ -1556,25 +1505,13 @@ export default function AgentHome() {
                 网络断了，正在接回道长的话…
               </p>
             )}
-            {engaged && !stickToBottom && (
-              <button
-                type="button"
-                className="agh-backtolatest"
-                onClick={() => {
-                  setStickToBottom(true)
-                  const el = scrollRef.current
-                  // 瞬时跳到底，不用 smooth：平滑滚动的中间态会触发 onScroll，
-                  // 把刚设好的粘底又判回 false，按钮当场闪回来。
-                  if (el) el.scrollTop = el.scrollHeight
-                }}
-              >
-                回到最新
-              </button>
-            )}
+            {!(showComposerDock && showComposerInput) && backToLatest}
           </section>
 
           {showComposerDock && showComposerInput && (
             <div className={engaged ? 'agh-composer-wrap agh-composer-wrap--engaged' : 'agh-composer-wrap'}>
+              {/* 挂在输入区上沿：输入区会长高、会被键盘顶起，它跟着走，不会压住字框 */}
+              {backToLatest}
               {isComposePrep && prepHistoryPanel}
 
               {isComposePrep && (

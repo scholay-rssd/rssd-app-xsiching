@@ -63,10 +63,15 @@ export function Message({
             {/* 按空行分段。从前是 split('\n')——后端逐句发、逐句换行，
                 于是六十句变成六十个等距的单句段落，没有轻重也没有呼吸。 */}
             {message.content.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean)
-              .map((para, index) => <p key={index}>{para}</p>)}
-            {isLatest && disabled && !message.thinking && (
-              <span className="agh-stream-caret" aria-hidden="true" />
-            )}
+              .map((para, index, paras) => (
+                <p key={index}>
+                  {para}
+                  {/* 光标跟在最后一个字后面；放在段落外会自己占一行，收尾时整段又缩回去 */}
+                  {index === paras.length - 1 && isLatest && disabled && !message.thinking && (
+                    <span className="agh-stream-caret" aria-hidden="true" />
+                  )}
+                </p>
+              ))}
           </div>
         )}
         {tailCards.map((card, index) => (
