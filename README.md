@@ -13,6 +13,20 @@
 | `docs/knowledge-base/data/` | 引擎使用的术数数据表，来源登记在其中的 `sources.json` |
 | `brand.json` | 品牌名的唯一事实源 |
 
+## 三种构建
+
+三种构建里，道长智能体和排盘引擎都在浏览器（或手机的 WebView）里运行，账号、案卷等数据存在本机。
+区别只在模型请求怎么发出去：
+
+| 构建 | 命令 | 模型请求 |
+| --- | --- | --- |
+| 网站版（xsiching.com 的首页） | `npm run build` | 走本站的 `/api/ai`，由 RSSD Center 中转。访客不填密钥，按每日次数使用 |
+| iOS 应用 | `npm run build:app` | 用户自己填模型密钥，从手机直连模型服务 |
+| 微应用 | `npm run build:miniapp` | 经所在平台的通道转发 |
+
+网站版占用的路径：`/`、`/codex`、`/almanac`、`/dossier`、`/account`。`/archive` 是站上文章的地址，
+应用不占用，导航里的"文庫"指向它。
+
 ## 开发
 
 ```bash
@@ -21,6 +35,18 @@ npm ci
 npm test
 npm run dev
 ```
+
+`npm run dev` 启动的是网站版。它的 `/api/ai` 需要一个应答方，开发时用 rssd 仓库里的本地假服务：
+
+```bash
+node scripts/rssd-site-services-mock.mjs --port 8791 --daily 3
+```
+
+```bash
+VITE_SITE_API=http://127.0.0.1:8791 npm run dev
+```
+
+假服务的回答是一段固定的文字；问题以 `/fail <错误码>` 开头时按那个错误码拒绝，用来看界面对各种拒绝的提示。
 
 引擎的测试用 Node 运行：
 
@@ -31,16 +57,13 @@ npm run test:engine
 
 智能体的测试需要 [Bun](https://bun.sh)：`bun test src/agent`。
 
-## 现状
+## 还没做的
 
-代码从原项目按原样搬入，目录结构未改。接下来的改动：
+- 账号和案卷还只存在访客自己的浏览器里。接入 RSSD Center 的通行证和存储之后才能跨设备。
+- 应用的图片、字体用的是站点根路径（`/stage/`、`/fonts/` 等），挂到站点上时要和站点的发布目录对一遍。
+- `src/dev/` 里仍有原后端管理接口的模拟数据，页面已经不用。
 
-- AI 调用改走站点自己的 `/api/ai`（由 RSSD Center 中转），不再在前端保存模型密钥。
-- 账号和存档改用 RSSD Center 的通行证和存储服务，原来的 Python 后端不再使用。
-- 作为站点首页挂到 xsiching.com，文章页保留原地址。
-
-设计见 rssd 仓库的 `docs/app-sites.md`。在这些改动完成之前，`backend/skills/` 保留原路径，
-`frontend/miniapp/` 等与原后端相关的部分可能无法使用。
+设计见 rssd 仓库的 `docs/app-sites.md`。
 
 ## 许可
 

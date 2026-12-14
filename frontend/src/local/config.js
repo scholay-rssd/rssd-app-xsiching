@@ -17,8 +17,12 @@ export const DEFAULT_MODEL = DEV_MODEL || 'qwen3.7-flash'
 // 填这个占位串，miniapp/modelBridge.js 认出它就不把密钥带给转发端点。
 export const PLATFORM_KEY = 'miniapp-platform-quota'
 const MINIAPP = import.meta.env.VITE_MINIAPP === '1'
+// 网站版：模型由本站的 /api/ai 提供，访客不填密钥，也没有设置面板（见 site/modelBridge.js）。
+// 交给 Agent 的仍是一组占位的连接参数，实际用哪个模型由服务器决定。
+const SITE = import.meta.env.VITE_SITE_MODE === '1'
 
 export function readModelConfig() {
+  if (SITE) return { baseUrl: DEFAULT_BASE_URL, model: DEFAULT_MODEL, apiKey: '', revision: 1 }
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null')
     if (!raw || typeof raw !== 'object') {
@@ -58,14 +62,14 @@ export function clearModelConfig() {
 
 export function hasUsableConfig(cfg = readModelConfig()) {
   // 微应用里不填密钥也能问（走代付额度；没有额度时由服务器说明，见 localApi 的报错翻译）
-  if (MINIAPP) return Boolean(cfg && cfg.baseUrl && cfg.model)
+  if (MINIAPP || SITE) return Boolean(cfg && cfg.baseUrl && cfg.model)
   return Boolean(cfg && cfg.apiKey && cfg.baseUrl && cfg.model)
 }
 
 /** 交给 Agent 的那把密钥：微应用里没填就用代付占位。 */
 export function effectiveApiKey(cfg) {
   const key = String(cfg?.apiKey || '')
-  return key || (MINIAPP ? PLATFORM_KEY : '')
+  return key || (MINIAPP || SITE ? PLATFORM_KEY : '')
 }
 
 export function maskKey(key) {

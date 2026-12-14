@@ -13,6 +13,7 @@ import { readModelConfig, hasUsableConfig } from './config.js'
 import { Rhythm, splitDone, stripTags } from './sayStream.js'
 import { compatFetch } from './providerCompat.js'
 import { platformModelFetch } from '../miniapp/modelBridge.js'
+import { createSiteModelFetch } from '../site/modelBridge.js'
 import { describeModelFailure, takeModelFailure, trackModelFetch } from './modelFailure.js'
 import { getPlatform, inPlatform, platformDisplayName } from '../miniapp/platform.js'
 import { createMockDatabase } from '../dev/mockFixtures.js'
@@ -29,6 +30,7 @@ const ASK_DONE_MARK = '【缘主已完成】'
 const ASK_MISMATCH_MSG = '缘主，这一步与贫道案上的仪式对不上号——回到方才那一步，或把所问之事再说一遍便是。'
 const HISTORY_LIMIT = 16
 const MINIAPP = import.meta.env.VITE_MINIAPP === '1'
+const SITE = import.meta.env.VITE_SITE_MODE === '1'
 // 微应用 iframe 是不透明源，location.origin 为 "null"，不能拿来当相对地址的基准
 const URL_BASE = 'https://app.invalid'
 const nowIso = () => new Date().toISOString()
@@ -363,10 +365,10 @@ async function runTurn({ id, body, cfg, pending, detail, emit }) {
   if (failure) {
     const msg = String(failure?.message || failure)
     // Agent 只会说「回答服务暂时异常」；真正的原因（密钥错、欠费、额度…）由发请求那层记下
-    const friendly = describeModelFailure(takeModelFailure(), { miniapp: MINIAPP })
+    const friendly = describeModelFailure(takeModelFailure(), { miniapp: MINIAPP, site: SITE })
       || (/401|invalid.?api.?key|Incorrect API key|unauthori|Authentication/i.test(msg)
         ? '模型服务拒绝了这把 API Key（401）。请到设置里检查密钥是否正确、是否已开通该模型。'
-        : `道长这一卦没能算完：${msg.slice(0, 200)}`)
+        : SITE ? '道长这一卦没能算完，请稍后再试。' : `道长这一卦没能算完：${msg.slice(0, 200)}`)
     emit('error', { message: friendly })
   }
 
@@ -453,7 +455,12 @@ export function installLocalApi() {
   const nativeFetch = typeof window.fetch === 'function'
     ? window.fetch.bind(window)
     : () => Promise.reject(new TypeError('fetch is unavailable here'))
-  runtime = { db: loadDatabase(), originalFetch: nativeFetch, trackedFetch: trackModelFetch(nativeFetch) }
+  runtime = {
+    db: loadDatabase(),
+    originalFetch: nativeFetch,
+    trackedFetch: trackModelFetch(nativeFetch),
+    siteModelFetch: SITE ? createSiteModelFetch(nativeFetch) : null,
+  }
   syncGraph(runtime.db)
 
   installFetch(async (input, init = {}) => {
@@ -464,7 +471,11 @@ export function installLocalApi() {
     // 只接管本 APP 自己的 /api/*；发往千问等外部地址的请求原样放行。
     // 不比 origin：capacitor:// 这类自定义协议在部分 WebKit 上 origin 是 "null"。
     const sameApp = relative || (url.protocol === window.location.protocol && url.host === window.location.host)
+    // 网站版：/api/ai/* 是本站真实的接口（站点转给 RSSD Center），不由页面应答
+    if (SITE && sameApp && url.pathname.startsWith('/api/ai/')) return runtime.originalFetch(input, init)
     if (!sameApp || !url.pathname.startsWith('/api/')) {
+      // 网站版：Agent 发往模型的对话请求改走本站的 /api/ai（见 site/modelBridge.js）
+      if (SITE && isModelChatUrl(url)) return runtime.siteModelFetch(input, init)
       // 微应用里浏览器不能直连厂商：只有发往模型的对话请求改走平台 HTTP 通道到我们的
       // 转发端点（见 modelBridge.js）；别的请求（平台 SDK 自己的、blob:、data:）原样放行。
       if (MINIAPP && inPlatform()) {

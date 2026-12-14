@@ -132,8 +132,7 @@ export function AuthProvider({ children }) {
   }
 
   // 邮箱口令的 login / register 已删：那两个端点在后端也删了。
-  // 缘主的入口是手机号 / 微信 / Passkey / 访客；管理员走 /admin/login，
-  // 两套凭证互不通用（见 core/adminSession.js）。
+  // 缘主的入口是手机号 / 微信 / Passkey / 访客。
   // 绑定新方式（如 Passkey）之后 login_methods 会变，拉一次让账号界面跟上。
   const refreshProfile = useCallback(async (expectedOwner = identityKey(userRef.current)) => {
     const profile = await api.me()

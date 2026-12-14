@@ -1,4 +1,4 @@
-// 卦历（案卷阁 /archive）：你问过的每一卦在此成卷存档（重设计提案 §4.1 案卷 / 应验回访）。
+// 卦历（案卷阁 /dossier）：你问过的每一卦在此成卷存档（重设计提案 §4.1 案卷 / 应验回访）。
 // 列表（卷轴条目）→ 点开卷轴回放（events 静态对话记录）→「就此事再问」回大殿续问。
 // 「验」印已后端化：PATCH /api/v2/agent/conversations/{id} {"verify"}，列表响应带 verify 初值；
 // v1 的 localStorage 旧印（st:verify:<id>）首次进阁批量迁给后端后清除，出错静默回退本地。
@@ -476,7 +476,7 @@ export default function Archive() {
   useEffect(() => {
     const openIdentity = () => {
       if (authReady && isGuest && window.location.hash === '#identity') {
-        openAuth({ returnTo: '/archive' })
+        openAuth({ returnTo: '/dossier' })
       }
     }
     openIdentity()
@@ -1296,7 +1296,7 @@ export default function Archive() {
           <button
             type="button"
             className="st-arc-identity-cta"
-            onClick={() => openAuth({ returnTo: '/archive' })}
+            onClick={() => openAuth({ returnTo: '/dossier' })}
           >
             綁定手機號
           </button>
@@ -1309,7 +1309,7 @@ export default function Archive() {
         <div className="st-arc-identity st-arc-identity--ok" aria-label="目前檔案身分">
           <span className="st-arc-identity-summary">
             <span>本機檔案</span>
-            <strong>{import.meta.env.VITE_MINIAPP === '1' ? '只存在這個瀏覽器裡' : '只存在這台手機裡'}</strong>
+            <strong>{import.meta.env.VITE_MINIAPP === '1' || import.meta.env.VITE_SITE_MODE === '1' ? '只存在這個瀏覽器裡' : '只存在這台手機裡'}</strong>
           </span>
         </div>
       )}

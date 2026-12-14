@@ -36,7 +36,7 @@ test('档案身份只认服务端 Auth，不再保留本地 mock 手机身份', 
   }
   assert.match(archive, /const signedIn = authReady && Boolean\(user\) && !isGuest/)
   assert.match(archive, /user\.phone_masked[\s\S]*user\.nickname[\s\S]*publicEmail/)
-  assert.match(archive, /openAuth\(\{ returnTo: '\/archive' \}\)/)
+  assert.match(archive, /openAuth\(\{ returnTo: '\/dossier' \}\)/)
 })
 
 test('身份变化会清空旧档案并以服务端 user id 重新加载', () => {

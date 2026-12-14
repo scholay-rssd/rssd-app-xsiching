@@ -4,10 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5185 --host",
-    "media:portal": "node ../tools/assets/render-portal-media.mjs",
+    "dev": "VITE_SITE_MODE=1 vite --port 5185 --host",
     "test": "node --test test/*.test.mjs",
-    "build": "oxlint && node --test test/*.test.mjs && vite build",
+    "build": "oxlint && node --test test/*.test.mjs && VITE_SITE_MODE=1 vite build",
     "preview": "vite preview --port 5185",
     "lint": "oxlint",
     "build:app": "VITE_LOCAL_MODE=1 vite build && cap sync ios",
