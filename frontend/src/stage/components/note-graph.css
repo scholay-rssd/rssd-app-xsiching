@@ -1,0 +1,551 @@
+/* 缘主图谱：左画布右笔记。配色沿用案卷页的 --st-* 令牌。 */
+
+/* 正文一律走楷体：隶书是展示字库，长文里会缺字（见 theme.css 的字体分工）。
+   分栏按自身宽度决定：可用宽度来自手机壳（≤480px），与视口宽度无关，
+   用媒体查询会在宽窗口下误判成双栏、把画布挤成一条。 */
+.st-graph {
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+  font-family: var(--font-kai);
+}
+
+/* ---------- 顶栏与图例 ---------- */
+
+.st-graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.st-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--st-muted);
+}
+
+.st-graph-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.st-graph-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-gold);
+}
+
+.st-graph-legend i[data-kind='person'] { background: #c9776a; }
+.st-graph-legend i[data-kind='event'] { background: #d5b06a; }
+.st-graph-legend i[data-kind='topic'] { background: #7fa08c; }
+.st-graph-legend i[data-kind='insight'] { background: #a89bc9; }
+.st-graph-legend i[data-kind='case'] { background: #6f8fa8; }
+
+.st-graph-legend .is-pending i {
+  border: 1px dashed var(--st-gold);
+  background: transparent;
+}
+
+.st-graph-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.st-graph-legend small {
+  padding-left: 2px;
+  color: color-mix(in srgb, var(--st-muted) 78%, transparent);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---------- 待认领 ---------- */
+
+.st-graph-pending {
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  border: 1px dashed color-mix(in srgb, var(--st-gold) 52%, var(--st-line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--st-gold) 7%, transparent);
+}
+
+.st-graph-pending strong {
+  color: var(--st-gold);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.st-graph-pending p {
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.st-graph-pending-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.st-graph-pending-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 34%, transparent);
+  border-radius: 999px;
+  color: var(--st-ink);
+  background: color-mix(in srgb, var(--st-ground) 40%, transparent);
+  font-size: 12px;
+}
+
+.st-graph-pending-list button:hover {
+  border-color: var(--st-gold);
+  background: color-mix(in srgb, var(--st-gold) 14%, transparent);
+}
+
+.st-graph-pending-list em {
+  color: var(--st-muted);
+  font-size: 10px;
+  font-style: normal;
+}
+
+/* ---------- 主体 ---------- */
+
+.st-graph-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* 高度必须是确定值：canvas 的像素尺寸由 ResizeObserver 回写，
+   若容器高度由内容决定就会与 canvas 互相撑大，陷入无限增高。 */
+.st-graph-canvas {
+  position: relative;
+  height: clamp(380px, 54vh, 560px);
+  overflow: hidden;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--st-gold) 6%, transparent), transparent 62%),
+    color-mix(in srgb, var(--st-ground) 62%, #05040300);
+  touch-action: none;
+}
+
+.st-graph-canvas canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.st-graph-empty {
+  position: absolute;
+  inset: auto 0 auto 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 24px;
+  color: var(--st-muted);
+  font-family: var(--font-kai);
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: center;
+  pointer-events: none;
+}
+
+.st-graph-tip {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  gap: 3px;
+  max-width: 66%;
+  padding: 8px 11px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, #0b0a08 88%, transparent);
+  pointer-events: none;
+}
+
+.st-graph-tip strong {
+  color: var(--st-ink);
+  font-family: var(--font-kai);
+  font-size: 13px;
+}
+
+.st-graph-tip span {
+  color: var(--st-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.st-graph-reset {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--st-line);
+  border-radius: 7px;
+  color: var(--st-muted);
+  background: color-mix(in srgb, #0b0a08 74%, transparent);
+  font-size: 11px;
+}
+
+.st-graph-reset:hover {
+  border-color: var(--st-gold);
+  color: var(--st-gold);
+}
+
+/* ---------- 右侧笔记 ---------- */
+
+.st-graph-side {
+  display: flex;
+  flex-direction: column;
+  height: clamp(380px, 54vh, 560px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--st-ground) 34%, transparent);
+}
+
+/* 记忆库跳转模式：画布铺满，可跳转节点才浮出底部「查看」条 */
+.st-graph.is-vault {
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+}
+
+.st-graph-body.is-vault-jump {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.st-graph-stage {
+  position: relative;
+  min-height: 0;
+}
+
+.st-graph-body.is-vault-jump .st-graph-stage {
+  height: 100%;
+}
+
+.st-graph.is-vault .st-graph-canvas {
+  height: 100%;
+}
+
+.st-graph-stage:has(.st-graph-jump-bar) .st-graph-tip {
+  bottom: 72px;
+}
+
+.st-graph-jump-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 35%, var(--st-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, #0b0a08 88%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--st-shadow) 70%, transparent);
+}
+
+.st-graph-jump-bar-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.st-graph-jump-bar-text small {
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.st-graph-jump-bar-text strong {
+  color: var(--st-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-graph-jump-btn {
+  flex: none;
+  min-width: 72px;
+  justify-content: center;
+}
+
+.st-graph-hollow {
+  display: grid;
+  gap: 8px;
+  margin: auto 0;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.st-graph-note > header {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--st-line);
+}
+
+.st-graph-note > header small {
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.st-graph-note > header h3 {
+  color: var(--st-ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.st-graph-md {
+  padding: 12px 0;
+  color: color-mix(in srgb, var(--st-ink) 84%, transparent);
+  font-family: var(--font-kai);
+  font-size: 13.5px;
+  line-height: 1.95;
+}
+
+.st-graph-md p + p,
+.st-graph-md ul,
+.st-graph-md ol,
+.st-graph-md blockquote {
+  margin-top: 8px;
+}
+
+.st-graph-md :is(h3, h4, h5, h6) {
+  margin: 12px 0 4px;
+  color: var(--st-gold);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.st-graph-md ul,
+.st-graph-md ol {
+  padding-left: 18px;
+}
+
+.st-graph-md li {
+  margin-bottom: 3px;
+}
+
+.st-graph-md li::marker {
+  color: color-mix(in srgb, var(--st-gold) 68%, transparent);
+}
+
+.st-graph-md blockquote {
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--st-gold) 40%, transparent);
+  color: var(--st-muted);
+}
+
+.st-graph-md code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--st-gold) 12%, transparent);
+  font-size: 12px;
+}
+
+.st-graph-md hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--st-line);
+}
+
+.st-graph-md-empty {
+  color: var(--st-muted);
+}
+
+.st-graph-note-quote {
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  border-left: 2px solid color-mix(in srgb, var(--st-gold) 58%, transparent);
+  color: var(--st-muted);
+  background: color-mix(in srgb, var(--st-gold) 7%, transparent);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.st-md-link {
+  padding: 0 2px;
+  border: 0;
+  color: var(--st-gold);
+  background: none;
+  font: inherit;
+  text-decoration: underline dashed color-mix(in srgb, var(--st-gold) 58%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.st-md-link:hover {
+  background: color-mix(in srgb, var(--st-gold) 12%, transparent);
+  text-decoration-style: solid;
+}
+
+.st-graph-links {
+  display: grid;
+  gap: 7px;
+  padding: 11px 0;
+  border-top: 1px solid var(--st-line);
+}
+
+.st-graph-links small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--st-muted);
+  font-size: 11px;
+}
+
+.st-graph-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.st-graph-links button {
+  padding: 3px 9px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--st-ink) 80%, transparent);
+  background: transparent;
+  font-size: 11px;
+}
+
+.st-graph-links button:hover {
+  border-color: var(--st-gold);
+  color: var(--st-gold);
+}
+
+.st-graph-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid var(--st-line);
+}
+
+.st-graph-edit textarea,
+.st-graph-compose textarea,
+.st-graph-compose input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  color: var(--st-ink);
+  background: color-mix(in srgb, var(--st-ground) 46%, transparent);
+  font-family: var(--font-kai);
+  font-size: 13px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.st-graph-edit textarea:focus,
+.st-graph-compose textarea:focus,
+.st-graph-compose input:focus {
+  border-color: var(--st-gold);
+  outline: none;
+}
+
+.st-graph-edit {
+  display: grid;
+  gap: 9px;
+  padding: 12px 0;
+}
+
+.st-graph-edit-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.st-graph-compose {
+  display: grid;
+  gap: 9px;
+}
+
+.st-graph-compose > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.st-graph-compose > header strong {
+  color: var(--st-ink);
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.st-graph-compose > header button {
+  padding: 3px;
+  border: 0;
+  color: var(--st-muted);
+  background: none;
+}
+
+.st-graph-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.st-graph-kinds button {
+  padding: 4px 10px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  color: var(--st-muted);
+  background: transparent;
+  font-size: 12px;
+}
+
+.st-graph-kinds button.is-on {
+  border-color: var(--st-gold);
+  color: var(--st-gold);
+  background: color-mix(in srgb, var(--st-gold) 12%, transparent);
+}
+
+/* ---------- 窄容器：图在上、笔记在下 ---------- */
+
+@container (max-width: 720px) {
+  .st-graph-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .st-graph-canvas {
+    height: 400px;
+  }
+
+  .st-graph-side {
+    height: auto;
+    min-height: 220px;
+    max-height: 460px;
+  }
+}

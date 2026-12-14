@@ -1,0 +1,154 @@
+{
+  "_meta": {
+    "name": "八卦全属性",
+    "source": [
+      "app/src/lib/divination.js TRIGRAMS",
+      "64-hexagrams.json trigrams",
+      "《说卦传》",
+      "梅花易数(断色/断象)"
+    ],
+    "sourceIds": [
+      "CTP-ZHOUYI-WUYINGDIAN",
+      "SCAN-MEIHUA-1925"
+    ],
+    "generatedBy": "generators/build-foundation.mjs",
+    "anchorsPassed": [
+      "八卦二进制对齐 divination.js"
+    ],
+    "notes": [
+      "二进制「下→上 / 阳=1 / 下卦在前」，与 divination.js 及 64-hexagrams.json 完全一致，可用 name+binary 双键合并。",
+      "先天数=伏羲序(乾1..坤8)；后天数=洛书数(坎1坤2震3巽4乾6兑7艮8离9)；后天方位=文王方位。",
+      "颜色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)，见 colorNote。"
+    ]
+  },
+  "bagua": [
+    {
+      "name": "乾",
+      "symbol": "☰",
+      "binary": "111",
+      "wuxing": "金",
+      "xiantianNum": 1,
+      "houtianNum": 6,
+      "houtianFang": "西北",
+      "nature": "天",
+      "family": "父",
+      "body": "首",
+      "animal": "马",
+      "character": "健",
+      "color": "白",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "兑",
+      "symbol": "☱",
+      "binary": "110",
+      "wuxing": "金",
+      "xiantianNum": 2,
+      "houtianNum": 7,
+      "houtianFang": "西",
+      "nature": "泽",
+      "family": "少女",
+      "body": "口",
+      "animal": "羊",
+      "character": "悦",
+      "color": "白",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "离",
+      "symbol": "☲",
+      "binary": "101",
+      "wuxing": "火",
+      "xiantianNum": 3,
+      "houtianNum": 9,
+      "houtianFang": "南",
+      "nature": "火",
+      "family": "中女",
+      "body": "目",
+      "animal": "雉",
+      "character": "丽",
+      "color": "红",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "震",
+      "symbol": "☳",
+      "binary": "100",
+      "wuxing": "木",
+      "xiantianNum": 4,
+      "houtianNum": 3,
+      "houtianFang": "东",
+      "nature": "雷",
+      "family": "长男",
+      "body": "足",
+      "animal": "龙",
+      "character": "动",
+      "color": "青",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "巽",
+      "symbol": "☴",
+      "binary": "011",
+      "wuxing": "木",
+      "xiantianNum": 5,
+      "houtianNum": 4,
+      "houtianFang": "东南",
+      "nature": "风",
+      "family": "长女",
+      "body": "股",
+      "animal": "鸡",
+      "character": "入",
+      "color": "绿",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "坎",
+      "symbol": "☵",
+      "binary": "010",
+      "wuxing": "水",
+      "xiantianNum": 6,
+      "houtianNum": 1,
+      "houtianFang": "北",
+      "nature": "水",
+      "family": "中男",
+      "body": "耳",
+      "animal": "豕",
+      "character": "陷",
+      "color": "黑",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "艮",
+      "symbol": "☶",
+      "binary": "001",
+      "wuxing": "土",
+      "xiantianNum": 7,
+      "houtianNum": 8,
+      "houtianFang": "东北",
+      "nature": "山",
+      "family": "少男",
+      "body": "手",
+      "animal": "狗",
+      "character": "止",
+      "color": "黄",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    },
+    {
+      "name": "坤",
+      "symbol": "☷",
+      "binary": "000",
+      "wuxing": "土",
+      "xiantianNum": 8,
+      "houtianNum": 2,
+      "houtianFang": "西南",
+      "nature": "地",
+      "family": "母",
+      "body": "腹",
+      "animal": "牛",
+      "character": "顺",
+      "color": "黄",
+      "colorNote": "色取梅花易数五行断色；《说卦传》另有异文(乾为大赤等)"
+    }
+  ]
+}

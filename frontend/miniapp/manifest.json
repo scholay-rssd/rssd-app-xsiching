@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "00000000-0000-7000-8000-000000000000",
+  "name": "犀术国学",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "script": "app.js",
+  "style": "app.css",
+  "tags": ["国学", "易经", "ai"],
+  "permissions": [
+    "user.read",
+    "storage.read",
+    "storage.write",
+    "network.request"
+  ],
+  "endpoints": {
+    "chat": {
+      "url": "${MINI_APP_API_ORIGIN}/api/miniapp/v1/chat",
+      "method": "POST",
+      "auth": "platform"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "appId": "org.scholay.suanshi",
+  "appName": "犀术国学",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#070c10",
+    "scrollEnabled": false
+  },
+  "backgroundColor": "#070c10"
+}

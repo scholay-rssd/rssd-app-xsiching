@@ -1,0 +1,9 @@
+[
+  { "id": "liuyao-姤卦", "engine": "liuyao", "in": { "binary": "011111", "dayGanzhi": "甲子" }, "expect": { "primary": "姤", "world": 1, "response": 4 } },
+  { "id": "liuyao-乾动初→姤", "engine": "liuyao", "in": { "binary": "111111", "moving": [1], "dayGanzhi": "甲子" }, "expect": { "primary": "乾", "changed": "姤", "movingLines": [1] } },
+  { "id": "liuyao-坎为水", "engine": "liuyao", "in": { "binary": "010010", "dayGanzhi": "甲子" }, "expect": { "primary": "坎", "world": 6, "response": 3 } },
+  { "id": "meihua-观梅占", "engine": "meihua", "in": { "method": "time", "yearZhi": 5, "month": 12, "day": 17, "hourZhi": 9 }, "expect": { "ben": "革", "tiyong": "用克体", "bian": "咸", "hu": "姤" } },
+  { "id": "meihua-数字1,1", "engine": "meihua", "in": { "method": "numbers", "a": 1, "b": 1 }, "expect": { "ben": "乾", "moving": 2, "tiyong": "比和" } },
+  { "id": "huangli-寅月寅日建", "engine": "huangli", "in": { "monthZhi": "寅", "dayZhi": "寅" }, "expect": { "jianchu": "建" } },
+  { "id": "huangli-寅月申日破", "engine": "huangli", "in": { "monthZhi": "寅", "dayZhi": "申" }, "expect": { "jianchu": "破" } }
+]

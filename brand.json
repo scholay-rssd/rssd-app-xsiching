@@ -1,0 +1,23 @@
+{
+  "_说明": "全站品牌名的唯一事实源。改名只改这一个文件，然后重新构建镜像即可——前端标题/OG/管理台抬头、后端 API 标题与道长的自我介绍、图鉴文案，全部从这里取。切勿在别处硬编码品牌名。",
+  "_改名步骤": [
+    "1. 改本文件的 name / tagline / description",
+    "2. node tools/data/build-codex-data.mjs   （重新生成图鉴文案）",
+    "3. ./scripts/build-and-push.sh patch      （重建并推送三个镜像）",
+    "后端另可用环境变量 BRAND_NAME 临时覆盖，不必重建镜像；前端是 build-time 烘进产物的，必须重建。"
+  ],
+  "name": "算师",
+  "nameTraditional": "算師",
+  "navLabel": "數字算師",
+  "_繁体说明": "站内 C 端内容的著作态是繁体（简体由前端 hanzi.js 运行时转出）：图鉴文案与分享卡用 nameTraditional，顶部字标用 navLabel；页面标题、OG、管理台等非内容位置用 name。改名时三个都要填。",
+  "tagline": "与道长对话",
+  "description": "算师：与 AI 道长对话，把心里的事慢慢说清楚。",
+  "app": {
+    "_说明": "APP（本地模式，npm run build:app）专用的品牌覆盖：打 APP 包时这些字段盖过上面的同名字段，网页版不受影响。seal 是顶栏印章那一个字。",
+    "name": "犀术国学",
+    "nameTraditional": "犀術國學",
+    "navLabel": "犀術國學",
+    "seal": "犀",
+    "description": "犀术国学：与 AI 道长对话，把心里的事慢慢说清楚。"
+  }
+}

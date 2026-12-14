@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-hanzi="s">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 保留系统缩放能力；表单字号由样式保证不触发 iOS 聚焦放大。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0a0a08" />
+    <!-- 下面的品牌字段由 vite.config.js 从仓库根 brand.json 填充，此处不写死品牌名 -->
+    <meta name="description" content="%BRAND_DESCRIPTION%" />
+    <meta property="og:title" content="%BRAND_NAME% · %BRAND_TAGLINE%" />
+    <meta property="og:description" content="心有所问，不妨慢慢说。道长会陪你理清念头，也可依传统术数参详当下。" />
+    <title>%BRAND_NAME% · %BRAND_TAGLINE%</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 展示用青柳隶书（自托管）· 正文霞鹜文楷。不再挂 Noto Serif SC：实测它从不参与
+         渲染（覆盖率 82.6% 反低于文楷的 100%，且在两个字体栈里都排在文楷之后），
+         白费 94KB CSS 与一片 36KB 预加载。
+
+         下面这一行由 vite.config.js 填成「首屏关键字集」的预载与 @font-face：
+         界面常驻文字被单独切成一个小文件，首页因此只需 92KB 字体，而不是从
+         几百个分片里凑出 1.7MB。字表见 tools/fonts/critical-chars.json。 -->
+    %FONT_CRITICAL%
+    <!-- 分片表负责问卦对话、卦辞这些无法预知的文字，不进首屏关键路径：
+         两份表加起来 304KB、331 条 @font-face，同步加载会把首次渲染整个卡住。
+         media=print 让它以低优先级下载且暂不生效，onload 再切回 all。 -->
+    <link rel="stylesheet" href="/fonts/aoyagi-reisho.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/fonts/lxgw-wenkai.css" media="print" onload="this.media='all'" />
+    <noscript>
+      <link rel="stylesheet" href="/fonts/aoyagi-reisho.css" />
+      <link rel="stylesheet" href="/fonts/lxgw-wenkai.css" />
+    </noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

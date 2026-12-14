@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <!-- 与 linux.do 运行页的 CSP 对齐（img-src blob:、font-src 'none'）；为了在本机读包内文件、
+         加载 app.js，script/style/connect 放行同源 -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src blob:; font-src 'none'; media-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>微应用本地预览（假平台）</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="/miniapp/preview/host.js"></script>
+    <script>
+      // 每次都取最新构建：ZIP 里的文件时间是 1980 年，浏览器会把旧的 app.js 当成
+      // 「多年内都新鲜」直接用缓存，连问都不问服务器
+      ;(() => {
+        const v = Date.now()
+        const css = document.createElement('link')
+        css.rel = 'stylesheet'
+        css.href = `/dist-miniapp/unpacked/app.css?v=${v}`
+        document.head.append(css)
+        const js = document.createElement('script')
+        js.src = `/dist-miniapp/unpacked/app.js?v=${v}`
+        js.async = false
+        document.body.append(js)
+      })()
+    </script>
+  </body>
+</html>

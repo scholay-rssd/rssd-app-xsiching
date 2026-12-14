@@ -1,0 +1,6435 @@
+/* 首页 · 大师对话 Agent
+   目标：首屏只有一个主动作；进入对话后自然切换为工作台。 */
+
+/* 大殿专属色板/字体；宽高已由 .stage-root 全局全宽接管 */
+.stage-root.stage-root--agent {
+  --agh-ink: #171510;
+  --agh-cream: #f4ecdc;
+  --agh-cream-muted: rgba(244, 236, 220, 0.68);
+  --agh-gold: #d5b06a;
+  --agh-gold-soft: rgba(213, 176, 106, 0.18);
+  --agh-panel: rgba(15, 15, 13, 0.82);
+  --agh-panel-solid: #141410;
+  --agh-line: rgba(235, 216, 179, 0.16);
+  --agh-red: #963f31;
+  /* 移动会话排版基线：正文不再靠零散 px 值各自缩放。 */
+  --agh-type-micro: 0.75rem;
+  --agh-type-caption: 0.8125rem;
+  --agh-type-label: 0.875rem;
+  --agh-type-body-sm: 0.9375rem;
+  --agh-type-body: 1rem;
+  --agh-type-title-sm: 1.125rem;
+  --agh-leading-body: 1.7;
+  --agh-leading-chat: 1.75;
+  --agh-target-min: 2.75rem;
+  background: #0a0a08;
+  color: var(--agh-cream);
+  font-family: var(--font-sans);
+}
+
+.agh-root {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  isolation: isolate;
+  overflow: hidden;
+  background: #0a0a08;
+  box-sizing: border-box;
+}
+
+.agh-root--welcome {
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(213, 176, 106, 0.1), transparent 70%),
+    #0a0a08;
+}
+
+.agh-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    linear-gradient(90deg, rgba(5, 6, 5, 0.92) 0%, rgba(7, 8, 7, 0.4) 43%, rgba(5, 6, 5, 0.86) 100%),
+    linear-gradient(180deg, rgba(7, 7, 6, 0.04) 0%, rgba(7, 7, 6, 0.4) 66%, rgba(7, 7, 6, 0.96) 100%),
+    url('/stage/hall/bg.webp') center 30% / cover no-repeat;
+  filter: saturate(0.82) contrast(1.04);
+  transform: scale(1.015);
+}
+
+.agh-root--engaged .agh-bg {
+  filter: saturate(0.78) brightness(0.9) contrast(1.04);
+}
+
+.agh-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px),
+    radial-gradient(circle at 75% 65%, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px);
+  background-size: 5px 5px, 7px 7px;
+  mix-blend-mode: soft-light;
+}
+
+.agh-header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 clamp(24px, 4.3vw, 72px);
+  border-bottom: 1px solid rgba(235, 216, 179, 0.11);
+  background: linear-gradient(180deg, rgba(8, 8, 7, 0.88), rgba(8, 8, 7, 0.18));
+}
+
+.agh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.agh-brand__seal {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(236, 210, 161, 0.5);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  box-shadow: inset 0 0 0 4px rgba(213, 176, 106, 0.05);
+}
+
+.agh-brand > span:last-child {
+  display: grid;
+}
+
+.agh-brand strong {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.agh-brand small {
+  margin-top: 1px;
+  color: var(--agh-cream-muted);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.agh-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agh-nav a,
+.agh-new-chat {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--agh-cream-muted);
+  background: transparent;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 180ms ease;
+  transition-property: color, border-color, background-color;
+}
+
+.agh-nav a:hover,
+.agh-new-chat:hover {
+  border-color: var(--agh-line);
+  color: var(--agh-cream);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.agh-new-chat {
+  margin-right: 8px;
+  border-color: rgba(213, 176, 106, 0.28);
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.07);
+}
+
+.agh-new-chat:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.agh-mobile-menu {
+  display: none;
+}
+
+.agh-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- 问卦状态2：单行居中轮播 ---------- */
+.agh-prep-bar {
+  --agh-prep-slot: 118px;
+
+  display: flex;
+  align-items: center;
+  /* 与无尽横滑呼应：贯穿整个手机壳宽度（抵消 composer-wrap 的 12px 内缩） */
+  margin: 0 -12px 8px;
+  padding: 0;
+  background: transparent;
+}
+
+.agh-prep-rail {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  border: 0;
+  border-radius: 0;
+  background:
+    /* 金框横向拉宽溢出，两端收口被裁掉，只余上下两道金线贯穿左右 */
+    url('/stage/motifs/frames/hero-b.webp') center / 168% 100% no-repeat,
+    radial-gradient(42% 120% at 50% 50%, rgba(213, 176, 106, 0.14), transparent 72%),
+    rgba(15, 15, 13, 0.82);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.agh-prep-rail::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 2;
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(213, 176, 106, 0.55);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: agh-prep-needle 1.8s ease-in-out infinite;
+}
+
+.agh-prep-rail__track {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  /* 贯穿到壳边后两端收得太硬，给条目做左右渐隐（金线不受影响） */
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  /* 不用 CSS smooth：循环换圈必须瞬时，否则会像「从头再滑」 */
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.agh-prep-rail__track::-webkit-scrollbar {
+  display: none;
+}
+
+.agh-prep-rail__item {
+  --prep-dist: 1.2;
+
+  display: inline-flex;
+  flex: 0 0 var(--agh-prep-slot);
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: calc(100% - 12px);
+  margin: 6px 0;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: rgba(244, 236, 220, 0.72);
+  background: transparent;
+  scroll-snap-align: center;
+  transform:
+    scale(calc(1.02 - (var(--prep-dist) * 0.06)))
+    translateY(calc(var(--prep-dist) * 2px));
+  opacity: calc(0.78 - (var(--prep-dist) * 0.14));
+  filter: saturate(calc(1 - (var(--prep-dist) * 0.12)));
+  will-change: transform, opacity;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease,
+    color 240ms ease,
+    filter 280ms ease,
+    border-color 280ms ease,
+    background-color 280ms ease,
+    box-shadow 320ms ease,
+    gap 280ms ease;
+}
+
+.agh-prep-rail__icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.agh-prep-rail__label {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: calc(0.62 + (1 - min(var(--prep-dist), 1)) * 0.38);
+  transform: translateX(calc(var(--prep-dist) * -6px));
+  transition:
+    opacity 280ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.agh-prep-rail__item[data-center='true'] {
+  color: var(--agh-gold);
+  z-index: 1;
+  opacity: 1;
+  gap: 8px;
+  border-color: rgba(213, 176, 106, 0.62);
+  background: rgba(213, 176, 106, 0.16);
+  transform: scale(1.08) translateY(0);
+  box-shadow:
+    0 0 0 1px rgba(213, 176, 106, 0.12),
+    0 10px 22px rgba(0, 0, 0, 0.3),
+    0 0 18px rgba(213, 176, 106, 0.18);
+  animation: agh-prep-glow 2.2s ease-in-out infinite;
+}
+
+.agh-prep-rail__item[data-center='true'] .agh-prep-rail__icon {
+  transform: scale(1.08);
+}
+
+.agh-prep-rail__item[data-center='true'] .agh-prep-rail__label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.agh-prep-rail__item.is-pop[data-center='true'] {
+  animation:
+    agh-prep-pop 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    agh-prep-glow 2.2s ease-in-out 420ms infinite;
+}
+
+@keyframes agh-prep-pop {
+  0% {
+    transform: scale(0.9) translateY(4px);
+    filter: brightness(0.95);
+  }
+  58% {
+    transform: scale(1.12) translateY(-1px);
+    filter: brightness(1.08);
+  }
+  100% {
+    transform: scale(1.08) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes agh-prep-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(213, 176, 106, 0.12),
+      0 10px 22px rgba(0, 0, 0, 0.3),
+      0 0 14px rgba(213, 176, 106, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(213, 176, 106, 0.22),
+      0 12px 26px rgba(0, 0, 0, 0.32),
+      0 0 26px rgba(213, 176, 106, 0.28);
+  }
+}
+
+@keyframes agh-prep-needle {
+  0%,
+  100% {
+    width: 14px;
+    opacity: 0.45;
+  }
+  50% {
+    width: 22px;
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-prep-rail::after,
+  .agh-prep-rail__item,
+  .agh-prep-rail__item[data-center='true'],
+  .agh-prep-rail__item.is-pop[data-center='true'] {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (max-width: 419px) {
+  .agh-prep-bar {
+    --agh-prep-slot: 108px;
+    margin-inline: -10px;
+  }
+
+  .agh-prep-rail {
+    height: 48px;
+  }
+}
+
+/* 预备态：立绘贴底作底层，介绍/输入栏浮在其上 */
+.agh-root--prep .agh-portrait-wrap {
+  z-index: 1;
+  bottom: 0;
+  width: min(72vw, 720px);
+  height: min(96%, 920px);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+/* 整屏呼吸蒙层（仅预备/参详；进入对话后关闭） */
+.agh-root--prep::after,
+.agh-root--awaiting::after {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: 50% 55%;
+  background:
+    radial-gradient(ellipse 90% 74% at 50% 42%, rgba(8, 7, 5, 0.1) 12%, rgba(6, 5, 4, 0.5) 100%),
+    linear-gradient(180deg, rgba(8, 7, 5, 0.34) 0%, rgba(8, 7, 5, 0.14) 38%, rgba(6, 5, 4, 0.52) 100%);
+  opacity: 0.45;
+  animation: agh-atmosphere-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes agh-atmosphere-breathe {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.035);
+  }
+}
+
+/* 预备态立绘：随呼吸轻微缩放 */
+.agh-root--prep .agh-portrait-wrap {
+  animation: agh-portrait-breathe-scale 3.8s ease-in-out infinite;
+}
+
+@keyframes agh-portrait-breathe-scale {
+  0%,
+  100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.022); }
+}
+
+/* 欢迎→预备：道长 → 解释卡 → 表单 → 近期问卦（稍慢，层次更清楚） */
+.agh-root--prep[data-prep-enter] .agh-portrait-wrap {
+  animation:
+    agh-prep-enter-portrait 920ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    agh-portrait-breathe-scale 3.8s ease-in-out 920ms infinite;
+}
+
+.agh-root--prep[data-prep-enter]::after {
+  animation:
+    agh-prep-enter-veil 920ms ease both,
+    agh-atmosphere-breathe 3.8s ease-in-out 920ms infinite;
+}
+
+.agh-root--prep[data-prep-enter] .agh-prep-intro {
+  animation: agh-prep-enter-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+.agh-root--prep[data-prep-enter] .agh-prep-bar,
+.agh-root--prep[data-prep-enter] .agh-prep-dock,
+.agh-root--prep[data-prep-enter] .agh-composer {
+  animation: agh-prep-enter-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+}
+
+.agh-root--prep[data-prep-enter] .agh-prep-history {
+  animation: agh-prep-enter-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 1220ms both;
+}
+
+@keyframes agh-prep-enter-portrait {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.94) translateY(22px);
+    filter: saturate(0.7) brightness(0.88);
+  }
+  to {
+    opacity: 0.95;
+    transform: translateX(-50%) scale(1) translateY(0);
+    filter: none;
+  }
+}
+
+@keyframes agh-prep-enter-veil {
+  from { opacity: 0; }
+  to { opacity: 0.45; }
+}
+
+@keyframes agh-prep-enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 闭目参详：整屏蒙层再加重 */
+.agh-root--awaiting::after {
+  background:
+    radial-gradient(ellipse 82% 68% at 50% 40%, rgba(6, 5, 4, 0.18) 8%, rgba(4, 3, 2, 0.68) 100%),
+    linear-gradient(180deg, rgba(6, 5, 4, 0.52) 0%, rgba(6, 5, 4, 0.32) 42%, rgba(4, 3, 2, 0.72) 100%);
+  animation: agh-atmosphere-awaiting 3.4s ease-in-out infinite;
+}
+
+@keyframes agh-atmosphere-awaiting {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: scale(1.01);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+
+/* 闭目参详：立绘尺寸与略压暗 */
+.agh-root--awaiting .agh-portrait-wrap,
+.agh-portrait-wrap.is-awaiting {
+  z-index: 1;
+  bottom: 0;
+  width: min(78vw, 760px);
+  height: min(96%, 940px);
+  opacity: 1;
+  pointer-events: none;
+  animation: agh-portrait-breathe-scale 3.4s ease-in-out infinite;
+}
+
+.agh-root--awaiting .agh-portrait,
+.agh-portrait-wrap.is-awaiting .agh-portrait {
+  filter:
+    drop-shadow(0 28px 54px rgba(0, 0, 0, 0.72))
+    saturate(0.48)
+    brightness(0.74);
+}
+
+.agh-awaiting-panel {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
+  width: min(86%, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.agh-awaiting-note {
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  border-radius: 999px;
+  color: rgba(244, 236, 220, 0.78);
+  background: rgba(12, 11, 9, 0.62);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  animation: agh-awaiting-pulse 1.8s ease-in-out infinite;
+}
+
+.agh-awaiting-stream {
+  width: 100%;
+  max-height: 132px;
+  padding: 10px 14px 12px;
+  border: 1px solid rgba(213, 176, 106, 0.14);
+  border-radius: 14px;
+  background: rgba(8, 7, 6, 0.42);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+}
+
+.agh-awaiting-stream small {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(213, 176, 106, 0.42);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.agh-awaiting-stream p {
+  margin: 0;
+  max-height: 96px;
+  overflow: hidden;
+  color: rgba(236, 226, 206, 0.38);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 13px;
+  line-height: 1.65;
+  letter-spacing: 0.04em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 参详手记的步骤：进行中的那条亮着、呼吸；做完的压暗留作痕迹 */
+.agh-awaiting-steps {
+  margin: 0;
+  padding: 0;
+  max-height: 96px;
+  list-style: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agh-awaiting-steps li {
+  position: relative;
+  padding-left: 14px;
+  color: rgba(236, 226, 206, 0.34);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+}
+
+.agh-awaiting-steps li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.agh-awaiting-steps li[data-phase='start'] {
+  color: rgba(213, 176, 106, 0.82);
+  animation: agh-awaiting-pulse 1.8s ease-in-out infinite;
+}
+
+/* 没跑通的照实标出来，不跟已完成的混成一个样子 */
+.agh-awaiting-steps li[data-phase='failed'] {
+  color: rgba(198, 132, 108, 0.62);
+}
+
+@keyframes agh-awaiting-pulse {
+  0%,
+  100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+
+.agh-message--user .agh-message__thumb {
+  align-self: flex-end;
+  width: min(42%, 132px);
+  margin: 0 0 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.agh-message--user .agh-message__thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-root--prep::after,
+  .agh-root--awaiting::after,
+  .agh-root--prep .agh-portrait-wrap,
+  .agh-root--awaiting .agh-portrait-wrap,
+  .agh-portrait-wrap.is-awaiting,
+  .agh-awaiting-note,
+  .agh-awaiting-panel,
+  .agh-awaiting-steps li[data-phase='start'],
+  .agh-root--prep[data-prep-enter] .agh-portrait-wrap,
+  .agh-root--prep[data-prep-enter]::after,
+  .agh-root--prep[data-prep-enter] .agh-prep-intro,
+  .agh-root--prep[data-prep-enter] .agh-prep-bar,
+  .agh-root--prep[data-prep-enter] .agh-prep-dock,
+  .agh-root--prep[data-prep-enter] .agh-composer,
+  .agh-root--prep[data-prep-enter] .agh-prep-history,
+  .agh-root--prep .agh-send--hero:not(:disabled),
+  .agh-root--prep .agh-send--hero .agh-send__taiji,
+  .agh-prep-dock__media.is-empty,
+  .agh-prep-dock__scan::before {
+    animation: none;
+  }
+
+  .agh-root--prep::after {
+    opacity: 0.6;
+  }
+
+  .agh-root--awaiting::after {
+    opacity: 0.94;
+  }
+
+  .agh-root--prep .agh-portrait-wrap,
+  .agh-root--awaiting .agh-portrait-wrap,
+  .agh-portrait-wrap.is-awaiting {
+    transform: translateX(-50%) scale(1);
+  }
+
+  .agh-root--prep[data-prep-enter] .agh-prep-intro,
+  .agh-root--prep[data-prep-enter] .agh-prep-bar,
+  .agh-root--prep[data-prep-enter] .agh-prep-dock,
+  .agh-root--prep[data-prep-enter] .agh-composer,
+  .agh-root--prep[data-prep-enter] .agh-prep-history {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 预备态顶部：近问横向卡片轨 */
+/* 预备态顶部两层：术数简介在上，近问历史在下 */
+.agh-prep-top {
+  position: absolute;
+  z-index: 12;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+/* 近问：坐在入口选框上方，与其一样横向贯穿整个手机壳 */
+.agh-prep-history {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  margin: 0 -12px 8px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background:
+    /* 与滑轨同法：金框拉宽溢出，只留上下两道金线贯穿左右 */
+    url('/stage/motifs/frames/hero-b.webp') center / 168% 100% no-repeat,
+    rgba(12, 11, 9, 0.72);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px) saturate(1.05);
+}
+
+.agh-prep-history__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 42px;
+  padding: 0 4px 0 2px;
+  border-right: 1px solid rgba(235, 216, 179, 0.12);
+}
+
+.agh-prep-history__head strong {
+  color: rgba(213, 176, 106, 0.92);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+
+.agh-prep-history__more {
+  color: rgba(244, 236, 220, 0.45);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.agh-prep-history__more:hover {
+  color: var(--agh-gold, #d5b06a);
+}
+
+.agh-prep-history__track {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  /* 贯穿到壳边后条目两端收得太硬，做渐隐（金线不受影响） */
+  mask-image: linear-gradient(90deg, #000 0, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 88%, transparent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.agh-prep-history__track::-webkit-scrollbar {
+  display: none;
+}
+
+.agh-prep-history__empty {
+  margin: 0;
+  padding: 10px 8px;
+  color: rgba(244, 236, 220, 0.35);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.agh-prep-history__item {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  width: 148px;
+  min-height: 60px;
+  padding: 8px 9px;
+  border: 1px solid rgba(235, 216, 179, 0.12);
+  border-radius: 10px;
+  color: rgba(244, 236, 220, 0.72);
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.08), transparent 60%),
+    rgba(244, 236, 220, 0.03);
+  text-align: left;
+  scroll-snap-align: start;
+  transition: 160ms ease;
+  transition-property: color, border-color, background-color, box-shadow;
+}
+
+.agh-prep-history__item:hover:not(:disabled) {
+  border-color: rgba(213, 176, 106, 0.34);
+  color: var(--agh-cream, #f4ecd8);
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.14), transparent 60%),
+    rgba(213, 176, 106, 0.06);
+}
+
+.agh-prep-history__item.is-active {
+  border-color: rgba(213, 176, 106, 0.5);
+  color: var(--agh-gold, #d5b06a);
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.18), transparent 60%),
+    rgba(213, 176, 106, 0.1);
+  box-shadow: 0 0 0 1px rgba(213, 176, 106, 0.12);
+}
+
+.agh-prep-history__item:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+/* 卡片首行：左日期 · 右起卦属性 */
+.agh-prep-history__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agh-prep-history__date {
+  flex: none;
+  color: rgba(213, 176, 106, 0.72);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.agh-prep-history__kind {
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: rgba(213, 176, 106, 0.6);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.agh-prep-history__title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: inherit;
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* 对话态：「近问」带钉在顶部不随消息滚动，下面的聊天区自己滚 */
+.agh-thread-top {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: auto;
+}
+
+.agh-thread-top .agh-prep-history {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+
+/* 预备态底部：表单在上，介绍卡在下（入口轨 → 表单 → 简介） */
+.agh-prep-top .agh-prep-intro {
+  position: relative;
+  display: block;
+  max-height: 279px;
+  margin: 0;
+  padding: 18px 18px 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background:
+    url('/stage/motifs/frames/hero-a.webp') center / 100% 100% no-repeat,
+    linear-gradient(160deg, rgba(213, 176, 106, 0.05), transparent 46%),
+    rgba(12, 11, 9, 0.42);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.14),
+    inset 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px) saturate(0.95);
+  animation: agh-prep-intro-in 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes agh-prep-intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* motif 不再装框：放大靠右、整幅完整显示且上下居中，沉在文字底层 */
+.agh-prep-intro__media {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: 10px;
+  width: 168px;
+  height: 168px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.agh-prep-intro__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  opacity: 0.22;
+  filter: saturate(0.7) brightness(1.15);
+}
+
+.agh-prep-intro__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.agh-prep-intro__head {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(235, 216, 179, 0.07);
+  text-align: center;
+  justify-items: center;
+}
+
+.agh-prep-intro__head strong {
+  color: rgba(244, 236, 220, 0.88);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+}
+
+.agh-prep-intro__head small {
+  color: rgba(213, 176, 106, 0.62);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.agh-prep-intro__list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 每条最多三行，超出省略；卡片放高后三条都能舒展开 */
+.agh-prep-intro__list p {
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  color: rgba(244, 236, 220, 0.62);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 419px) {
+  .agh-root--prep .agh-portrait-wrap {
+    width: min(88vw, 480px);
+    height: min(94%, 780px);
+  }
+
+  .agh-prep-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .agh-prep-history {
+    margin-inline: -10px;
+    padding: 9px 10px;
+    gap: 6px;
+  }
+
+  .agh-prep-history__item {
+    width: 132px;
+    min-height: 66px;
+    padding: 8px;
+  }
+
+  .agh-prep-top .agh-prep-intro {
+    max-height: 258px;
+    padding: 15px 15px 17px;
+  }
+
+  .agh-prep-intro__media {
+    width: 146px;
+    height: 146px;
+  }
+
+  .agh-prep-intro__head strong {
+    font-size: 16px;
+  }
+
+  /* ≥16px：挡住 iOS 聚焦输入框时的整页放大 */
+  .agh-composer textarea,
+  .agh-prep-dock__field textarea,
+  .agh-prep-dock__body textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-prep-intro {
+    animation: none;
+  }
+}
+
+/* 立绘一律贴底：矮屏裁头顶，不裁脚；宽度变只缩放，脚底基准不变 */
+.agh-portrait-wrap {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  width: min(42vw, 610px);
+  height: min(92%, 860px);
+  transform: translateX(-50%);
+  transition:
+    left 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms ease,
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.agh-portrait {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  user-select: none;
+  filter:
+    drop-shadow(0 28px 54px rgba(0, 0, 0, 0.72))
+    saturate(0.72)
+    sepia(0.08);
+}
+
+.agh-portrait-glow {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 8%;
+  height: 55%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(208, 172, 106, 0.17), transparent 68%);
+  filter: blur(20px);
+}
+
+/* ---------- 问卦欢迎首页（可滚） ---------- */
+.agh-home {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 28px;
+  animation: agh-home-in 560ms both cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 上下入口区不收缩；空间不够时优先压缩中间道长英雄区 */
+.agh-home > .agh-home-section {
+  flex: 0 0 auto;
+}
+
+.agh-home > .agh-home-hero {
+  flex: 1 1 auto;
+  /* 可被压缩的是立绘视觉，不能矮过标题+CTA，否则会溢到六卡上 */
+  min-height: min-content;
+}
+
+@keyframes agh-home-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.agh-home-hero {
+  --agh-hero-rise: 12px;
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(12.5em, 1.65fr) minmax(0, 1fr);
+  align-items: stretch;
+  /* 高度由 .agh-home flex 分配；立绘随区缩放，文案高度由 min-content 托底 */
+  min-height: min-content;
+  /* 底边齐卡片；头顶向上溢出，上方用 --agh-hero-rise 动态留白 */
+  overflow: visible;
+  margin-top: var(--agh-hero-rise);
+  margin-bottom: 12px;
+  border: 0;
+  border-radius: 0;
+  /* 宽版金框素材：比例 1024:347，与本区块的扁长形状相合 */
+  background:
+    url('/stage/motifs/frames/hero-a.webp') center / 100% 100% no-repeat;
+}
+
+/* 英雄区上方空隙：全站广播（右→左），居中落在 rise 留白里；压在立绘之下以免老头发虚 */
+.agh-home-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-0.5 * var(--agh-hero-rise) - 17px);
+  z-index: 2;
+  height: 34px;
+  pointer-events: none;
+}
+
+.agh-home-ticker__viewport {
+  height: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.agh-home-ticker__track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: max-content;
+  height: 100%;
+  animation: agh-ticker-scroll 72s linear infinite;
+}
+
+.agh-home-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: rgba(244, 236, 220, 0.62);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.agh-home-ticker__item em {
+  font-style: normal;
+  color: rgba(213, 176, 106, 0.88);
+}
+
+.agh-home-ticker__item i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(213, 176, 106, 0.45);
+}
+
+@keyframes agh-ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-home-ticker__track {
+    animation: none;
+    transform: translateX(0);
+  }
+}
+
+.agh-home-hero__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 4px 16px 18px;
+}
+
+.agh-home-hero__copy h1,
+.agh-home-hero__line {
+  margin: 0;
+  width: max-content;
+  max-width: none;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 4.8vw, 26px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: 0.04em;
+  white-space: normal;
+}
+
+/* 主标题逐字浮现：延时由 JSX 按字序下发 */
+.agh-home-hero__line > span {
+  display: inline-block;
+  opacity: 0;
+  animation: agh-hero-char 620ms cubic-bezier(0.22, 0.68, 0.3, 1) both;
+}
+
+@keyframes agh-hero-char {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-home-hero__line > span {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+.agh-home-hero__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.agh-home-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  color: #221b10;
+  background: linear-gradient(160deg, #ead18f, #b88d4a);
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.34);
+}
+
+/* 隶书要单独提一档专属度：stage.css 的 .stage-root button{font-family:inherit}
+   比单类名更专，否则 button 那颗会被拽回楷体，只剩 <a> 是隶书 */
+.agh-home-hero .agh-home-hero__cta {
+  font-family: var(--font-lishu, var(--font-serif));
+}
+
+/* 次级：只换配色，尺寸与主 CTA 完全一致（描边算进内边距，免得矮 2px） */
+.agh-home-hero__cta--ghost {
+  padding: 0 15px;
+  border: 1px solid rgba(213, 176, 106, 0.38);
+  color: rgba(235, 216, 179, 0.86);
+  background: rgba(213, 176, 106, 0.08);
+  box-shadow: none;
+  transition: 160ms ease;
+  transition-property: color, border-color, background-color;
+}
+
+.agh-home-hero__cta--ghost:hover {
+  border-color: rgba(213, 176, 106, 0.6);
+  color: var(--agh-gold, #d5b06a);
+  background: rgba(213, 176, 106, 0.14);
+}
+
+.agh-home-hero__mark {
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.agh-home-hero__portrait {
+  position: absolute;
+  right: -6%;
+  bottom: 10px;
+  width: 132%;
+  height: 148%;
+  max-height: none;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42));
+  /* 下缘不硬切：末段渐隐没入底色（图片竖向撑满盒子，px 即贴着画面底边算） */
+  -webkit-mask-image: linear-gradient(to top, transparent 0, rgba(0, 0, 0, 0.3) 16px, #000 52px);
+  mask-image: linear-gradient(to top, transparent 0, rgba(0, 0, 0, 0.3) 16px, #000 52px);
+}
+
+.agh-home-section {
+  margin-bottom: 18px;
+}
+
+/* 末尾入口区（术数起盘）：紧跟英雄区，不再多留一截空白 */
+.agh-home-section--tail {
+  margin-bottom: 0;
+}
+
+.agh-home-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.agh-home-section__head h2 {
+  margin: 0;
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.agh-home-section__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: rgba(244, 236, 220, 0.42);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+}
+
+.agh-home-common {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+  flex: 0 0 auto;
+}
+
+.agh-home-card,
+.agh-home-ritual__feature,
+.agh-home-ritual__side {
+  --agh-card-cover: none;
+  --agh-card-frame: none;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  color: var(--agh-cream-muted);
+  background-color: transparent;
+  background-image: var(--agh-card-frame);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 100% 100%;
+  text-align: center;
+  transition: 160ms ease;
+  transition-property: transform, filter;
+}
+
+/* 卡框素材：横版给 16:9 六卡与侧术数卡，竖版给正方主术数卡 */
+.agh-home-card:nth-child(odd) {
+  --agh-card-frame: url('/stage/motifs/frames/hero-a.webp');
+}
+
+.agh-home-card:nth-child(even) {
+  --agh-card-frame: url('/stage/motifs/frames/hero-b.webp');
+}
+
+.agh-home-ritual__feature {
+  --agh-card-frame: url('/stage/motifs/frames/portrait-a.webp');
+}
+
+.agh-home-ritual__side:nth-child(odd) {
+  --agh-card-frame: url('/stage/motifs/frames/hero-b.webp');
+}
+
+.agh-home-ritual__side:nth-child(even) {
+  --agh-card-frame: url('/stage/motifs/frames/hero-a.webp');
+}
+
+/* 术数卡：整卡垫背图标（压在框内） */
+.agh-home-ritual__feature::before,
+.agh-home-ritual__side::before {
+  content: '';
+  position: absolute;
+  inset: 12% 14% 18%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--agh-card-cover);
+  background-repeat: no-repeat;
+  background-position: center 28%;
+  background-size: contain;
+  opacity: 0.88;
+  filter: saturate(0.95) brightness(0.92);
+}
+
+.agh-home-ritual__feature::before {
+  inset: 10% 12% 22%;
+  background-position: center 30%;
+}
+
+.agh-home-ritual__side::before {
+  inset: 10% 12% 20%;
+  background-position: center 24%;
+}
+
+/* 轻蒙层：只托字。四周一律渐隐到全透，免得在金框里露出一道硬边 */
+.agh-home-card::after,
+.agh-home-ritual__feature::after,
+.agh-home-ritual__side::after {
+  content: '';
+  position: absolute;
+  inset: 5% 5% 6%;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      132% 112% at 50% 108%,
+      rgba(4, 3, 2, 0.72) 0%,
+      rgba(4, 3, 2, 0.36) 44%,
+      rgba(4, 3, 2, 0) 78%
+    ),
+    radial-gradient(
+      104% 92% at 50% 40%,
+      rgba(8, 7, 5, 0.3) 0%,
+      rgba(8, 7, 5, 0) 74%
+    );
+}
+
+/* 六卡封面：独立一层贴右侧，不挤标题，也不溢出卡框 */
+.agh-home-card::before {
+  content: '';
+  position: absolute;
+  top: 14%;
+  right: 7%;
+  bottom: 22%;
+  width: 34%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--agh-card-cover);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: contain;
+  opacity: 0.82;
+  filter: saturate(0.92) brightness(0.9);
+}
+
+.agh-home-card::after {
+  background:
+    radial-gradient(
+      132% 112% at 50% 108%,
+      rgba(4, 3, 2, 0.68) 0%,
+      rgba(4, 3, 2, 0.32) 44%,
+      rgba(4, 3, 2, 0) 78%
+    ),
+    radial-gradient(
+      104% 92% at 50% 40%,
+      rgba(8, 7, 5, 0.28) 0%,
+      rgba(8, 7, 5, 0) 74%
+    );
+}
+
+.agh-home-card > *,
+.agh-home-ritual__feature > *,
+.agh-home-ritual__side > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 顶部六卡：16:9 横版金框 · 文案居中 · 右侧轻量封面 */
+.agh-home-card {
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  /* 窄屏 16:9 会矮到挤爆图文；保底高度优先，宁可略扁也不压内容 */
+  min-height: 88px;
+  max-height: none;
+  padding: 9% 8% 10%;
+  isolation: isolate;
+  z-index: 0;
+  overflow: hidden;
+  text-align: center;
+}
+
+.agh-home-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+/* 逐字横排；字体走隶书→文楷→Noto，缺字（「运」）可即时降级 */
+.agh-home-card strong {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex: none;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  color: var(--agh-cream);
+  font-family: var(--font-lishu), var(--font-kai), serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    0 2px 14px rgba(0, 0, 0, 0.7);
+}
+
+.agh-home-card strong > span {
+  display: block;
+  width: 1.02em;
+  text-align: center;
+  line-height: 1.08;
+}
+
+.agh-home-ritual__feature strong,
+.agh-home-ritual__side strong {
+  color: var(--agh-cream);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.15;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    0 2px 14px rgba(0, 0, 0, 0.7);
+}
+
+.agh-home-rule {
+  display: block;
+  width: min(68%, 92px);
+  height: 1px;
+  margin: 2px auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(213, 176, 106, 0.62),
+    transparent
+  );
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.agh-home-card small,
+.agh-home-ritual__feature small,
+.agh-home-ritual__side small {
+  max-width: 13em;
+  color: rgba(244, 236, 220, 0.72);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.agh-home-card .agh-home-rule {
+  width: min(72%, 92px);
+  max-width: none;
+  margin: 0 auto;
+  align-self: center;
+}
+
+.agh-home-card small {
+  max-width: 12em;
+  width: auto;
+  text-align: center;
+  align-self: center;
+}
+
+.agh-home-card:hover,
+.agh-home-ritual__feature:hover,
+.agh-home-ritual__side:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.agh-home-card:hover {
+  z-index: 1;
+}
+
+.agh-home-ritual__feature:hover::before,
+.agh-home-ritual__side:hover::before {
+  filter: saturate(1.05) brightness(1.02);
+}
+
+.agh-home-card:hover::before {
+  opacity: 0.92;
+  filter: saturate(1) brightness(0.96);
+}
+
+.agh-home-card:hover::after,
+.agh-home-ritual__feature:hover::after,
+.agh-home-ritual__side:hover::after {
+  background:
+    radial-gradient(
+      132% 112% at 50% 108%,
+      rgba(4, 3, 2, 0.62) 0%,
+      rgba(4, 3, 2, 0.28) 44%,
+      rgba(4, 3, 2, 0) 78%
+    ),
+    radial-gradient(
+      104% 92% at 50% 40%,
+      rgba(8, 7, 5, 0.22) 0%,
+      rgba(8, 7, 5, 0) 74%
+    );
+}
+
+/* 手机窄屏：六卡保布局，道长区再让一档高度 */
+@media (max-width: 419px) {
+  .agh-home {
+    padding: 8px 12px 20px;
+  }
+
+  .agh-home > .agh-home-hero {
+    margin-bottom: 8px;
+  }
+
+  .agh-home-hero__copy {
+    gap: 6px;
+    padding: 10px 2px 10px 12px;
+  }
+
+  .agh-home-hero__copy h1,
+  .agh-home-hero__line {
+    font-size: clamp(16px, 4.2vw, 20px);
+    line-height: 1.32;
+    white-space: normal;
+  }
+
+  /* 窄列：无图标 + 更小字号，两枚 CTA 尽量并排 */
+  .agh-home-hero__acts {
+    flex-wrap: nowrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .agh-home-hero__cta {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 30px;
+    height: 30px;
+    padding: 0 11px;
+    gap: 0;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .agh-home-hero__cta--ghost {
+    padding: 0 10px;
+  }
+
+  .agh-home-hero__portrait {
+    right: -8%;
+    width: 128%;
+    height: 142%;
+    bottom: 6px;
+  }
+
+  .agh-home-card {
+    min-height: 92px;
+    gap: 2px;
+    padding: 10px 8px 9px;
+  }
+
+  .agh-home-card__body {
+    gap: 0;
+    width: 100%;
+  }
+
+  .agh-home-card::before {
+    top: 16%;
+    right: 6%;
+    bottom: 24%;
+    width: 30%;
+  }
+
+  /* 标题居中；封面收在右侧，不抢字 */
+  .agh-home-card strong {
+    font-size: 18px;
+  }
+
+  .agh-home-card small {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+}
+
+.agh-home-ritual {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 8px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.agh-home-ritual__feature {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 12% 11% 14%;
+  justify-content: flex-end;
+}
+
+.agh-home-ritual__feature strong {
+  font-size: 30px;
+  letter-spacing: 0.18em;
+}
+
+/* 今日卦象：揭过之后卡面就是这一卦本身——卦画 + 卦名 + 卦辞头一句，
+   不再垫那张通用图标。没揭过时整张卡不露图（JSX 里就不给 cover）。 */
+.agh-home-ritual__feature--gua {
+  justify-content: center;
+  gap: 6px;
+  padding: 12% 10%;
+}
+
+.agh-gua-eyebrow {
+  color: rgba(213, 176, 106, 0.72);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em; /* 抵掉末字后的字距 */
+}
+
+.agh-gua-lines {
+  display: flex;
+  flex-direction: column-reverse; /* 爻自下而上叠 */
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+
+.agh-gua-lines b {
+  display: block;
+  width: 46px;
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #f0dcac, #c9a765);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 阴爻中断 */
+.agh-gua-lines b.is-yin {
+  background:
+    linear-gradient(180deg, #f0dcac, #c9a765) left / 40% 100% no-repeat,
+    linear-gradient(180deg, #f0dcac, #c9a765) right / 40% 100% no-repeat;
+}
+
+.agh-home-ritual__feature--gua strong {
+  font-size: 24px;
+  letter-spacing: 0.16em;
+}
+
+.agh-home-ritual__feature--gua small {
+  max-width: 100%;
+  font-size: 11px;
+}
+
+.agh-gua-caption {
+  margin: 0;
+  color: rgba(213, 176, 106, 0.62);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+
+.agh-daily-gua-dialog.st-jade {
+  position: relative;
+  width: min(460px, calc(var(--stage-phone-max) - 8px), calc(100vw - 16px));
+  aspect-ratio: 2 / 3;
+  height: auto;
+  max-height: min(92vh, 92dvh);
+  /* 只要玉牌图（含中国结），不要底下那层实色底 */
+  background: url('/stage/motifs/jade.webp') center center / contain no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.agh-daily-gua-dialog .st-overlay-head--bare {
+  position: absolute;
+  top: max(0px, 2%);
+  right: max(-4px, -2%);
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.agh-daily-gua-dialog .st-close {
+  border-color: rgba(213, 176, 106, 0.32);
+  background: rgba(8, 6, 2, 0.36);
+  color: rgba(244, 236, 220, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.agh-daily-gua-dialog .st-jade-body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: visible;
+  padding: 16% 12% 12%;
+  line-height: 1.5;
+  background: transparent;
+}
+
+.agh-daily-gua-modal {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
+}
+
+.agh-daily-gua-modal--idle,
+.agh-daily-gua-modal--error {
+  min-height: 160px;
+  gap: 14px;
+}
+
+.agh-daily-gua-modal--reveal {
+  gap: 8px;
+}
+
+.agh-daily-gua-modal__view {
+  min-width: 12em;
+  min-height: 56px;
+  padding: 0 1.6em;
+  border: 1px solid rgba(213, 176, 106, 0.42);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 236, 198, 0.22), transparent 55%),
+    linear-gradient(180deg, #8b3d2d, #6f2e22);
+  color: #f7edda;
+  font-family: var(--font-kai, serif);
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 198, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.agh-daily-gua-modal__view:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 198, 0.28),
+    0 14px 28px rgba(0, 0, 0, 0.34);
+}
+
+.agh-daily-gua-modal__view:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.agh-daily-gua-modal--error p {
+  max-width: 22em;
+  margin: 0;
+  color: rgba(244, 236, 220, 0.82);
+  font-family: var(--font-kai, serif);
+  font-size: 15px;
+  line-height: 1.7;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.agh-daily-gua-modal__status {
+  margin: 0;
+  color: rgba(244, 236, 220, 0.78);
+  font-family: var(--font-kai, serif);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* 玉牌内文：随牌面一起放大 */
+.agh-daily-gua-modal__eyebrow {
+  color: rgba(213, 176, 106, 0.78);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 15px;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  animation: agh-gua-rise 420ms ease both;
+  animation-delay: 700ms;
+}
+
+.agh-daily-gua-modal__lines {
+  gap: 5px;
+  margin: 6px 0 0;
+}
+
+.agh-daily-gua-modal__lines b {
+  width: 64px;
+  height: 8px;
+  background: linear-gradient(180deg, #f0dcac, #c9a765);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scaleX(0.15);
+  filter: blur(1px);
+  animation: agh-yao-land 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--yao, 0) * 100ms);
+}
+
+.agh-daily-gua-modal__lines b.is-yin {
+  background:
+    linear-gradient(180deg, #f0dcac, #c9a765) left / 40% 100% no-repeat,
+    linear-gradient(180deg, #f0dcac, #c9a765) right / 40% 100% no-repeat;
+}
+
+.agh-daily-gua-modal__name {
+  margin-top: 6px;
+  color: var(--agh-cream, #f4ecdc);
+  font-family: var(--font-lishu, var(--font-kai), serif);
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  line-height: 1.1;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    0 2px 14px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  animation: agh-gua-rise 420ms ease both;
+  animation-delay: 700ms;
+}
+
+.agh-daily-gua-modal__rule {
+  width: min(58%, 104px);
+  margin: 4px auto 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(213, 176, 106, 0.62),
+    transparent
+  );
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  animation: agh-gua-rise 420ms ease both;
+  animation-delay: 760ms;
+}
+
+.agh-daily-gua-modal__clause {
+  max-width: 16em;
+  margin: 0;
+  color: rgba(244, 236, 220, 0.9);
+  font-family: var(--font-kai, serif);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  line-height: 1.65;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 10px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  animation: agh-gua-rise 420ms ease both;
+  animation-delay: 820ms;
+}
+
+.agh-daily-gua-modal__note {
+  margin: 8px 0 0;
+  color: rgba(213, 176, 106, 0.72);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  animation: agh-gua-rise 420ms ease both;
+  animation-delay: 860ms;
+}
+
+.agh-daily-gua-modal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 300px);
+  margin: 14px auto 0;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: agh-gua-rise 420ms ease both;
+  animation-delay: 920ms;
+}
+
+.agh-daily-gua-modal__ask,
+.agh-daily-gua-modal__wait {
+  min-height: 50px;
+  border-radius: 999px;
+  font-family: var(--font-kai, serif);
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+
+.agh-daily-gua-modal__ask {
+  border: 1px solid rgba(213, 176, 106, 0.42);
+  background: linear-gradient(180deg, #8b3d2d, #6f2e22);
+  color: #f7edda;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 198, 0.2);
+}
+
+.agh-daily-gua-modal__wait {
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  background: rgba(8, 6, 2, 0.42);
+  color: rgba(244, 236, 220, 0.86);
+  backdrop-filter: blur(8px);
+}
+
+.agh-daily-gua-modal__ask:hover {
+  filter: brightness(1.05);
+}
+
+.agh-daily-gua-modal__wait:hover {
+  background: rgba(8, 6, 2, 0.58);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-daily-gua-modal__eyebrow,
+  .agh-daily-gua-modal__lines b,
+  .agh-daily-gua-modal__name,
+  .agh-daily-gua-modal__rule,
+  .agh-daily-gua-modal__clause,
+  .agh-daily-gua-modal__note,
+  .agh-daily-gua-modal__actions {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+}
+
+/* 揭卦：六爻自下而上逐根落定，卦名与卦辞随后浮起，演完转场 */
+.agh-home-ritual__feature[data-revealing] .agh-gua-lines b {
+  animation: agh-yao-land 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--yao) * 110ms);
+}
+
+.agh-home-ritual__feature[data-revealing] .agh-gua-eyebrow,
+.agh-home-ritual__feature[data-revealing] strong,
+.agh-home-ritual__feature[data-revealing] .agh-home-rule,
+.agh-home-ritual__feature[data-revealing] small,
+.agh-home-ritual__feature[data-revealing] .agh-gua-caption {
+  animation: agh-gua-rise 460ms ease both;
+  animation-delay: 780ms;
+}
+
+@keyframes agh-yao-land {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+    filter: blur(1px);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes agh-gua-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-home-ritual__feature[data-revealing] .agh-gua-lines b,
+  .agh-home-ritual__feature[data-revealing] .agh-gua-eyebrow,
+  .agh-home-ritual__feature[data-revealing] strong,
+  .agh-home-ritual__feature[data-revealing] .agh-home-rule,
+  .agh-home-ritual__feature[data-revealing] small,
+  .agh-home-ritual__feature[data-revealing] .agh-gua-caption {
+    animation: none;
+  }
+}
+
+/* 两张侧卡叠起来，上下边缘正好与主卡（正方形）齐平 */
+.agh-home-ritual__stack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  align-content: stretch;
+}
+
+.agh-home-ritual__side {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 2px;
+  padding: 8% 7% 9%;
+  justify-content: center;
+}
+
+.agh-home-ritual__side strong {
+  font-size: 20px;
+  letter-spacing: 0.12em;
+}
+
+.agh-home-ritual__side .agh-home-rule {
+  width: min(72%, 120px);
+  margin: 0 auto;
+}
+
+.agh-home-ritual__side small {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* 手机壳内对话：消息区铺满，立绘作陪衬 */
+.agh-thread {
+  position: absolute;
+  inset: 0 0 118px;
+  z-index: 3;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 48px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent 0, #000 48px, #000 calc(100% - 18px), transparent);
+}
+
+.agh-thread__inner {
+  width: calc(100% - 28px);
+  min-height: 100%;
+  margin: 0 auto;
+  /* 顶部让位给固定的「近问」带 */
+  padding: calc(var(--agh-thread-top-h, 82px) + 18px) 0 48px;
+}
+
+/* 对话态顶部：「近问」带另钉在 .agh-thread-top，这里只剩免责小字 */
+.agh-thread__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--agh-line);
+}
+
+.agh-thread__heading-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px 18px;
+  min-width: 0;
+}
+
+.agh-thread__heading span {
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.16em;
+}
+
+.agh-thread__heading small {
+  color: rgba(244, 236, 220, 0.38);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.agh-thread__heading .agh-new-chat {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 12px 0 10px;
+  border: 1px solid rgba(213, 176, 106, 0.32);
+  border-radius: 999px;
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.08);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: 160ms ease;
+  transition-property: color, border-color, background-color, opacity;
+}
+
+.agh-thread__heading .agh-new-chat svg {
+  flex: none;
+  opacity: 0.9;
+}
+
+.agh-thread__heading .agh-new-chat:hover {
+  border-color: rgba(213, 176, 106, 0.5);
+  background: rgba(213, 176, 106, 0.14);
+}
+
+.agh-thread__heading .agh-new-chat:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.agh-message {
+  display: flex;
+  margin: 0 0 30px;
+  animation: agh-message-in 320ms both ease;
+}
+
+@keyframes agh-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.agh-message--user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-left: 18%;
+}
+
+.agh-message--user .agh-message__body {
+  max-width: 620px;
+  padding: 13px 17px;
+  border: 1px solid rgba(213, 176, 106, 0.19);
+  border-radius: 14px 14px 3px 14px;
+  color: rgba(244, 236, 220, 0.94);
+  background: rgba(213, 176, 106, 0.1);
+  font-size: var(--agh-type-body);
+  line-height: var(--agh-leading-body);
+  white-space: pre-wrap;
+}
+
+/* 仪式提交的回执：靠右、与缘主气泡同一族，但更轻——它是凭据不是发言 */
+/* 仪式提交的回执：靠右、与缘主气泡同一族。
+   形态跟着「刚才填的那一步」走——报数还是三个格子、摇卦还是那六爻，
+   换成一张纯文字清单，缘主得重新对一遍才知道自己交的是什么。 */
+.agh-receipt {
+  align-self: flex-end;
+  max-width: 300px;
+  padding: 12px 14px 13px;
+  border: 1px solid rgba(213, 176, 106, 0.26);
+  border-radius: 14px 14px 3px 14px;
+  background:
+    linear-gradient(150deg, rgba(213, 176, 106, 0.09), transparent 62%),
+    rgba(213, 176, 106, 0.045);
+}
+
+.agh-receipt > small {
+  display: block;
+  color: rgba(213, 176, 106, 0.8);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+}
+
+/* 三个数格：与填写时的 .agh-number-row input 同宽同圆角，只是已封定 */
+.agh-receipt__tiles {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.agh-receipt__tiles > span {
+  display: flex;
+  width: 68px;
+  height: 46px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1px solid rgba(213, 176, 106, 0.3);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.agh-receipt__tiles b {
+  color: var(--agh-cream, rgba(244, 236, 220, 0.96));
+  font-family: var(--font-serif, var(--font-sans));
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.agh-receipt__tiles em {
+  color: rgba(244, 236, 220, 0.34);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+/* 六爻：上爻在上，与盘面同序；动爻点朱 */
+.agh-receipt__yao {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.agh-receipt__yao i {
+  display: block;
+  height: 5px;
+  border-radius: 1px;
+  background: rgba(213, 176, 106, 0.66);
+}
+
+.agh-receipt__yao i.is-yin {
+  background:
+    linear-gradient(90deg, rgba(213, 176, 106, 0.66) 0 40%, transparent 40% 60%, rgba(213, 176, 106, 0.66) 60%);
+}
+
+.agh-receipt__yao i.is-moving {
+  background-color: rgba(196, 106, 90, 0.85);
+  box-shadow: 0 0 0 1px rgba(196, 106, 90, 0.28);
+}
+
+.agh-receipt__yao i.is-moving.is-yin {
+  background-image:
+    linear-gradient(90deg, rgba(196, 106, 90, 0.85) 0 40%, transparent 40% 60%, rgba(196, 106, 90, 0.85) 60%);
+}
+
+.agh-receipt__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.agh-receipt__chips > span {
+  padding: 4px 10px;
+  border: 1px solid rgba(213, 176, 106, 0.2);
+  border-radius: 999px;
+  color: rgba(244, 236, 220, 0.8);
+  font-size: 12px;
+}
+
+.agh-receipt > p {
+  margin: 9px 0 0;
+  color: rgba(244, 236, 220, 0.4);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* 报数没填满时的提示：不能让提交键看着可点、点了没反应 */
+.agh-ask-hint {
+  margin: 8px 0 0;
+  color: rgba(213, 176, 106, 0.62);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.agh-message--assistant {
+  align-items: flex-start;
+  gap: 14px;
+  padding-right: 6%;
+}
+
+.agh-message__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  margin-top: 1px;
+  border: 1px solid rgba(213, 176, 106, 0.36);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  background: rgba(13, 13, 11, 0.7);
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.agh-message__content {
+  min-width: 0;
+  width: 100%;
+}
+
+.agh-message__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-bottom: 8px;
+}
+
+.agh-message__meta strong {
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.agh-message__meta span {
+  color: rgba(244, 236, 220, 0.34);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.agh-message--assistant .agh-message__body {
+  color: rgba(244, 236, 220, 0.88);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body);
+  line-height: var(--agh-leading-chat);
+}
+
+/* 一事一卦：交回原卦时的说明。是一行事实，不是道长的台词 */
+.agh-ask-note {
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  border-left: 2px solid rgba(213, 176, 106, 0.32);
+  color: rgba(213, 176, 106, 0.62);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+/* 红线②没过时：话还在，只是压暗并标明存疑。
+   删掉整段的话，缘主等了半分钟到手一句「作罢」，比看到有瑕疵的话更糟。 */
+.agh-retracted-note {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 2px solid rgba(196, 106, 90, 0.55);
+  color: rgba(196, 106, 90, 0.9);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.agh-message__body.is-retracted {
+  opacity: 0.5;
+}
+
+/* 8px 是「一句一段」时代的行距。现在一个 <p> 是真正的一段（几句连读），
+   段距要看得出换气，否则分了段也读不出层次。 */
+.agh-message--assistant .agh-message__body p + p {
+  margin-top: 14px;
+}
+
+/* 引文（爻辞、卦辞、签诗）：照标点认，不改字号、不做块引用——
+   它们是缘主核对盘面的锚点，点亮就够，不必抢戏。 */
+.agh-message--assistant .agh-message__body p {
+  text-wrap: pretty;
+}
+
+.agh-stream-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.08em;
+  margin-left: 4px;
+  vertical-align: -0.14em;
+  background: var(--agh-gold);
+  box-shadow: 0 0 8px rgba(213, 176, 106, 0.46);
+  animation: agh-stream-blink 760ms steps(1, end) infinite;
+}
+
+@keyframes agh-stream-blink {
+  50% {
+    opacity: 0.18;
+  }
+}
+
+.agh-thinking {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+}
+
+.agh-thinking i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--agh-gold);
+  animation: agh-dot 1s ease-in-out infinite;
+}
+
+.agh-thinking i:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.agh-thinking i:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+@keyframes agh-dot {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.agh-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.agh-choices button {
+  min-height: var(--agh-target-min);
+  padding: 0 14px;
+  border: 1px solid rgba(213, 176, 106, 0.3);
+  border-radius: 999px;
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.07);
+  font-family: var(--font-sans);
+  font-size: var(--agh-type-label);
+}
+
+.agh-choices button:hover {
+  border-color: rgba(213, 176, 106, 0.58);
+  color: var(--agh-cream);
+  background: rgba(213, 176, 106, 0.13);
+}
+
+.agh-chart-card {
+  display: flex;
+  width: min(100%, 390px);
+  align-items: center;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--agh-line);
+  border-radius: 10px;
+  background: rgba(213, 176, 106, 0.07);
+}
+
+.agh-chart-card__mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.26);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  font-size: 18px;
+}
+
+.agh-chart-card > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-chart-card small {
+  color: rgba(244, 236, 220, 0.42);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.agh-chart-card strong {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.agh-reading-card {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--agh-line);
+  border-radius: 10px;
+  background: rgba(18, 17, 13, 0.66);
+}
+
+.agh-reading-card summary {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.agh-reading-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.agh-reading-card[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.agh-reading-card__body {
+  padding: 15px;
+  border-top: 1px solid var(--agh-line);
+  color: rgba(244, 236, 220, 0.78);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body);
+  line-height: var(--agh-leading-chat);
+}
+
+.agh-reading-card__body p + p {
+  margin-top: 14px;
+}
+
+.agh-result-card,
+.agh-reading-report {
+  width: 100%;
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.25);
+  border-radius: 15px;
+  background: rgba(10, 11, 9, 0.9);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.28),
+    inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.agh-result-card__head {
+  position: relative;
+  display: flex;
+  min-height: 158px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 24px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(213, 176, 106, 0.16);
+}
+
+.agh-result-card__head > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  object-fit: cover;
+  object-position: center 42%;
+  filter: saturate(0.72) contrast(1.12);
+  transform: scale(1.025);
+}
+
+.agh-result-card__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 9, 7, 0.98) 0%, rgba(8, 9, 7, 0.84) 46%, rgba(8, 9, 7, 0.35) 100%),
+    linear-gradient(0deg, rgba(8, 9, 7, 0.9), transparent 72%);
+}
+
+.agh-result-card__heading,
+.agh-result-card__seal {
+  position: relative;
+  z-index: 1;
+}
+
+.agh-result-card__heading {
+  max-width: 470px;
+}
+
+.agh-result-card__heading small,
+.agh-reading-report__head small {
+  color: var(--agh-gold);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.agh-result-card__heading h3,
+.agh-reading-report__head h3 {
+  margin: 6px 0 5px;
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 2.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.agh-result-card__heading p,
+.agh-reading-report__head p {
+  color: rgba(244, 236, 220, 0.56);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.agh-result-card__seal {
+  display: grid;
+  flex: 0 0 auto;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.55);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  background: rgba(8, 9, 7, 0.5);
+  box-shadow: inset 0 0 0 5px rgba(213, 176, 106, 0.035);
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.agh-result-card__signals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid rgba(213, 176, 106, 0.12);
+  background: rgba(213, 176, 106, 0.025);
+}
+
+.agh-result-card__signals > div {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  min-height: 55px;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-right: 1px solid rgba(213, 176, 106, 0.1);
+}
+
+.agh-result-card__signals > div:last-child {
+  border-right: 0;
+}
+
+.agh-result-card__signals span {
+  color: rgba(213, 176, 106, 0.45);
+  font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.agh-result-card__signals strong {
+  overflow: hidden;
+  color: rgba(244, 236, 220, 0.72);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agh-result-card__visual > .xj-vg {
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 0, rgba(213, 176, 106, 0.055), transparent 35%),
+    rgba(7, 9, 8, 0.72);
+  box-shadow: none;
+}
+
+.agh-result-card__visual .xj-vg-head {
+  padding: 18px 20px;
+  background: rgba(213, 176, 106, 0.018);
+}
+
+.agh-result-card__visual .xj-vg-head h2 {
+  font-size: 20px;
+}
+
+.agh-result-card__visual .xj-vg-stage {
+  padding: 20px;
+}
+
+.agh-result-card__visual .xj-vg-inspector {
+  background: rgba(2, 3, 3, 0.32);
+}
+
+.agh-result-card__visual .xj-vg-tabs {
+  scrollbar-width: thin;
+}
+
+.agh-result-card__visual button {
+  font-family: var(--font-sans);
+}
+
+/* ── 对话里的盘面：一条卦象凭据 ────────────────────────────────
+   完整的可交互面板（点每一爻查含义）是**研习**时要的东西，而对话里的缘主
+   不是来研习的——他问的是「该守该动」，道长接下来会把生克全用话讲一遍。
+   整块面板摆在断语前面，等于把答案推到半屏之外，换来一张他不会去点的图。
+   但盘不能不要：它是这个产品与「会算命的聊天机器人」之间唯一看得见的区别。
+   所以对话里只给凭据，点开才是完整面板（.agh-chart-sheet）。 */
+.agh-proof {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 13px;
+  margin-top: 14px;
+  padding: 12px 13px;
+  border: 1px solid rgba(213, 176, 106, 0.26);
+  border-radius: 13px;
+  background:
+    linear-gradient(135deg, rgba(213, 176, 106, 0.08), transparent 58%),
+    rgba(10, 11, 9, 0.86);
+  text-align: left;
+  cursor: pointer;
+}
+
+.agh-proof:active { background-color: rgba(213, 176, 106, 0.06); }
+
+/* 卦画（六爻/梅花）或一个字的印（八字/紫微/黄历…） */
+.agh-proof__mark {
+  display: grid;
+  width: 46px;
+  flex: 0 0 46px;
+  gap: 3px;
+  place-content: center;
+  padding: 9px 7px;
+  border: 1px solid rgba(213, 176, 106, 0.2);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.agh-proof__mark i {
+  display: block;
+  width: 30px;
+  height: 4px;
+  border-radius: 1px;
+  background: rgba(213, 176, 106, 0.72);
+}
+
+.agh-proof__mark i.is-yin {
+  background:
+    linear-gradient(90deg, rgba(213, 176, 106, 0.72) 0 40%, transparent 40% 60%, rgba(213, 176, 106, 0.72) 60%);
+}
+
+.agh-proof__mark i.is-moving { background-color: rgba(196, 106, 90, 0.9); }
+
+.agh-proof__mark i.is-moving.is-yin {
+  background-image:
+    linear-gradient(90deg, rgba(196, 106, 90, 0.9) 0 40%, transparent 40% 60%, rgba(196, 106, 90, 0.9) 60%);
+}
+
+.agh-proof__mark b {
+  color: rgba(213, 176, 106, 0.8);
+  font-family: var(--font-serif, var(--font-sans));
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.agh-proof__body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+.agh-proof__body > small {
+  color: rgba(244, 236, 220, 0.36);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.agh-proof__body > strong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: rgba(244, 236, 220, 0.95);
+  font-family: var(--font-serif, var(--font-sans));
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.agh-proof__body > strong em {
+  color: rgba(244, 236, 220, 0.44);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.agh-proof__verdict {
+  color: rgba(213, 176, 106, 0.86);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+.agh-proof__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.agh-proof__tags i {
+  padding: 2px 8px;
+  border: 1px solid rgba(213, 176, 106, 0.16);
+  border-radius: 999px;
+  color: rgba(244, 236, 220, 0.62);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.agh-proof__go {
+  flex: 0 0 auto;
+  color: rgba(213, 176, 106, 0.5);
+  transform: rotate(-90deg);
+}
+
+/* ── 完整盘面：底部抽屉（锁在手机壳内，不撑破整屏） ─────────── */
+.agh-chart-sheet {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: max(0px, calc((100vw - min(100vw, var(--stage-phone-max))) / 2));
+  z-index: 60;
+  display: flex;
+  width: min(100vw, var(--stage-phone-max));
+  max-width: min(100vw, var(--stage-phone-max));
+  align-items: flex-end;
+}
+
+.agh-chart-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.agh-chart-sheet__panel {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  height: min(88dvh, 760px);
+  max-height: 88vh;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.26);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: rgba(9, 10, 9, 0.98);
+  animation: agh-sheet-rise 260ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+@keyframes agh-sheet-rise {
+  from { transform: translateY(14%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.agh-chart-sheet__panel > header {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 18px 13px;
+  border-bottom: 1px solid rgba(213, 176, 106, 0.13);
+}
+
+/* 术的画作当底纹：淡到不抢字，但一眼认得出是哪一门 */
+.agh-chart-sheet__panel > header > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: saturate(0.7);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
+}
+
+.agh-chart-sheet__panel > header > div,
+.agh-chart-sheet__panel > header > button {
+  position: relative;
+  z-index: 1;
+}
+
+.agh-chart-sheet__grip {
+  z-index: 1;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 34px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(213, 176, 106, 0.28);
+  transform: translateX(-50%);
+}
+
+.agh-chart-sheet__panel h3 {
+  margin: 2px 0 0;
+  color: rgba(244, 236, 220, 0.95);
+  font-family: var(--font-serif, var(--font-sans));
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.agh-chart-sheet__panel header small {
+  color: rgba(244, 236, 220, 0.38);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.agh-chart-sheet__panel header > button {
+  flex: 0 0 auto;
+  min-height: var(--agh-target-min);
+  padding: 6px 13px;
+  border: 1px solid rgba(213, 176, 106, 0.24);
+  border-radius: 999px;
+  color: rgba(213, 176, 106, 0.86);
+  background: transparent;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.agh-chart-sheet__body {
+  --vg-max: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.agh-chart-sheet__body > .xj-vg--paged {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-chart-sheet__panel { animation: none; }
+}
+
+.agh-knowledge-card {
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.2);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 90% 0, rgba(158, 55, 40, 0.1), transparent 38%),
+    rgba(12, 12, 10, 0.9);
+}
+
+.agh-knowledge-card > header {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 18px;
+  border-bottom: 1px solid rgba(213, 176, 106, 0.13);
+}
+
+.agh-knowledge-card > header > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.35);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+}
+
+.agh-knowledge-card > header div {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-knowledge-card > header small {
+  color: rgba(213, 176, 106, 0.58);
+  font-size: var(--agh-type-micro);
+  letter-spacing: 0.18em;
+}
+
+.agh-knowledge-card > header h3 {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.agh-knowledge-card > header em {
+  color: rgba(213, 176, 106, 0.42);
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-style: normal;
+}
+
+.agh-knowledge-card__items {
+  padding: 6px 13px 10px;
+}
+
+.agh-knowledge-card__items details {
+  border-bottom: 1px solid rgba(213, 176, 106, 0.1);
+}
+
+.agh-knowledge-card__items details:last-child {
+  border-bottom: 0;
+}
+
+.agh-knowledge-card__items summary {
+  display: grid;
+  grid-template-columns: 26px 1fr 18px;
+  min-height: 54px;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.agh-knowledge-card__items summary::-webkit-details-marker {
+  display: none;
+}
+
+.agh-knowledge-card__items summary > span:first-child {
+  color: rgba(213, 176, 106, 0.38);
+  font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.agh-knowledge-card__items summary > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.agh-knowledge-card__items summary strong {
+  overflow: hidden;
+  color: rgba(244, 236, 220, 0.82);
+  font-family: var(--font-serif);
+  font-size: var(--agh-type-label);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agh-knowledge-card__items summary small {
+  overflow: hidden;
+  color: rgba(244, 236, 220, 0.34);
+  font-size: var(--agh-type-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agh-knowledge-card__items summary svg {
+  color: rgba(213, 176, 106, 0.65);
+  transition: transform 180ms ease;
+}
+
+.agh-knowledge-card__items details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.agh-knowledge-card__items details p {
+  padding: 0 27px 16px 35px;
+  color: rgba(244, 236, 220, 0.6);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body-sm);
+  line-height: var(--agh-leading-body);
+}
+
+.agh-reading-report {
+  background:
+    linear-gradient(145deg, rgba(213, 176, 106, 0.04), transparent 42%),
+    rgba(12, 12, 10, 0.9);
+}
+
+.agh-reading-report__head {
+  position: relative;
+  display: flex;
+  min-height: 118px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 22px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(213, 176, 106, 0.15);
+}
+
+.agh-reading-report__head::before {
+  position: absolute;
+  right: -36px;
+  width: 210px;
+  height: 210px;
+  border: 1px solid rgba(213, 176, 106, 0.08);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px rgba(213, 176, 106, 0.025),
+    0 0 0 48px rgba(213, 176, 106, 0.018);
+  content: '';
+}
+
+.agh-reading-report__head > div,
+.agh-reading-report__head > span {
+  position: relative;
+  z-index: 1;
+}
+
+.agh-reading-report__head > span {
+  display: grid;
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid rgba(158, 55, 40, 0.72);
+  color: #c8816e;
+  background: rgba(108, 31, 23, 0.18);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  transform: rotate(-4deg);
+}
+
+.agh-reading-report__sections {
+  padding: 8px 14px 12px;
+}
+
+.agh-reading-report__sections details {
+  border-bottom: 1px solid rgba(213, 176, 106, 0.1);
+}
+
+.agh-reading-report__sections details:last-child {
+  border-bottom: 0;
+}
+
+.agh-reading-report__sections summary {
+  display: grid;
+  grid-template-columns: 30px 1fr 20px;
+  min-height: 62px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 5px;
+  color: var(--agh-cream);
+  cursor: pointer;
+  list-style: none;
+}
+
+.agh-reading-report__sections summary::-webkit-details-marker,
+.agh-reading-sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.agh-reading-report__sections summary > span:first-child {
+  color: rgba(213, 176, 106, 0.42);
+  font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.agh-reading-report__sections summary > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-reading-report__sections summary small {
+  color: rgba(244, 236, 220, 0.3);
+  font-size: var(--agh-type-micro);
+  letter-spacing: 0.12em;
+}
+
+.agh-reading-report__sections summary strong {
+  font-family: var(--font-serif);
+  font-size: var(--agh-type-body);
+  font-weight: 500;
+}
+
+.agh-reading-report__sections summary svg,
+.agh-reading-sources summary svg {
+  color: var(--agh-gold);
+  transition: transform 180ms ease;
+}
+
+.agh-reading-report__sections details[open] summary svg,
+.agh-reading-sources[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.agh-reading-report__sections details > div {
+  padding: 2px 36px 22px 44px;
+  color: rgba(244, 236, 220, 0.76);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body);
+  line-height: var(--agh-leading-chat);
+}
+
+.agh-reading-report__sections details > div p + p {
+  margin-top: 12px;
+}
+
+.agh-reading-report__sections details[open] {
+  background: linear-gradient(90deg, rgba(213, 176, 106, 0.04), transparent 66%);
+}
+
+.agh-reading-sources {
+  margin: 0 14px 14px;
+  border: 1px solid rgba(213, 176, 106, 0.13);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.agh-reading-sources summary {
+  display: grid;
+  grid-template-columns: auto 1fr 18px;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  color: var(--agh-gold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.agh-reading-sources summary > span {
+  font-family: var(--font-serif);
+  font-size: var(--agh-type-label);
+  letter-spacing: 0.08em;
+}
+
+.agh-reading-sources summary > small {
+  color: rgba(244, 236, 220, 0.34);
+  font-size: var(--agh-type-micro);
+}
+
+.agh-reading-sources ul {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px 31px;
+  border-top: 1px solid rgba(213, 176, 106, 0.1);
+}
+
+.agh-reading-sources li {
+  padding-left: 3px;
+  color: rgba(244, 236, 220, 0.58);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-caption);
+  line-height: 1.65;
+}
+
+.agh-reading-sources li::marker {
+  color: rgba(213, 176, 106, 0.52);
+}
+
+.agh-ask {
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid rgba(213, 176, 106, 0.23);
+  border-radius: 10px;
+  background: rgba(213, 176, 106, 0.06);
+}
+
+.agh-ask > p {
+  margin-bottom: 12px;
+  color: rgba(244, 236, 220, 0.8);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body);
+  line-height: var(--agh-leading-body);
+}
+
+.agh-ask button {
+  display: inline-flex;
+  min-height: var(--agh-target-min);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 8px;
+  color: #211b11;
+  background: linear-gradient(180deg, #e2c784, #b99351);
+  font-family: var(--font-sans);
+  font-size: var(--agh-type-label);
+  font-weight: 600;
+}
+
+.agh-ask button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.agh-number-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agh-number-row input {
+  width: 68px;
+  height: var(--agh-target-min);
+  border: 1px solid var(--agh-line);
+  border-radius: 8px;
+  color: var(--agh-cream);
+  background: rgba(0, 0, 0, 0.28);
+  font-size: var(--agh-type-body);
+  text-align: center;
+}
+
+.agh-auto-ritual {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  min-height: 210px;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: 24px 24px 30px;
+  border-color: rgba(213, 176, 106, 0.38);
+  background:
+    radial-gradient(circle at 82% 42%, rgba(213, 176, 106, 0.13), transparent 32%),
+    linear-gradient(145deg, rgba(213, 176, 106, 0.07), transparent 54%),
+    rgba(12, 12, 10, 0.82);
+}
+
+.agh-auto-ritual::before {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(213, 176, 106, 0.08);
+  border-radius: 7px;
+  pointer-events: none;
+  content: '';
+}
+
+.agh-auto-ritual__copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+}
+
+.agh-auto-ritual__copy small {
+  color: var(--agh-gold);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.agh-auto-ritual__copy strong {
+  margin-top: 8px;
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.agh-auto-ritual__copy p {
+  margin-top: 7px;
+  color: rgba(244, 236, 220, 0.48);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.agh-liuyao-motion {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.agh-liuyao-motion > span {
+  display: grid;
+  width: 96px;
+  height: 8px;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(6px) scaleX(0.82);
+  animation: agh-yao-reveal 340ms calc(220ms + var(--i) * 280ms) ease-out both;
+}
+
+.agh-liuyao-motion > span i {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #e1c079, #9d7438);
+  box-shadow: 0 0 12px rgba(213, 176, 106, 0.13);
+}
+
+.agh-liuyao-motion > span.is-yin i {
+  background:
+    linear-gradient(
+      90deg,
+      #c8a35f 0 42%,
+      transparent 42% 58%,
+      #c8a35f 58% 100%
+    );
+}
+
+@keyframes agh-yao-reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+  }
+}
+
+.agh-qian-motion {
+  position: relative;
+  z-index: 1;
+  width: 126px;
+  height: 142px;
+  margin: auto;
+  transform-origin: 50% 88%;
+  animation: agh-qian-shake 190ms ease-in-out 8 alternate;
+}
+
+.agh-qian-motion > i {
+  position: absolute;
+  bottom: 50px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 77px;
+  border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(90deg, #8d662e, #e0bc72 48%, #725022);
+  transform-origin: 50% 100%;
+  animation: agh-qian-stick 760ms ease-in-out infinite alternate;
+}
+
+.agh-qian-motion > i:nth-child(1) {
+  transform: rotate(-12deg) translateX(-23px);
+}
+
+.agh-qian-motion > i:nth-child(2) {
+  transform: rotate(-4deg) translateX(-8px);
+  animation-delay: -160ms;
+}
+
+.agh-qian-motion > i:nth-child(3) {
+  transform: rotate(5deg) translateX(9px);
+  animation-delay: -300ms;
+}
+
+.agh-qian-motion > i:nth-child(4) {
+  transform: rotate(13deg) translateX(23px);
+  animation-delay: -440ms;
+}
+
+.agh-qian-motion > span {
+  position: absolute;
+  right: 23px;
+  bottom: 8px;
+  left: 23px;
+  height: 69px;
+  border: 1px solid rgba(213, 176, 106, 0.62);
+  border-radius: 10px 10px 23px 23px;
+  background:
+    linear-gradient(90deg, transparent, rgba(244, 224, 177, 0.08), transparent),
+    linear-gradient(180deg, #382715, #171008);
+  box-shadow:
+    inset 0 0 0 5px rgba(213, 176, 106, 0.04),
+    0 14px 25px rgba(0, 0, 0, 0.34);
+}
+
+@keyframes agh-qian-shake {
+  from { transform: rotate(-4deg) translateX(-2px); }
+  to { transform: rotate(4deg) translateX(2px); }
+}
+
+@keyframes agh-qian-stick {
+  to { margin-bottom: 7px; }
+}
+
+.agh-auto-ritual__progress {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  left: 18px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(244, 236, 220, 0.08);
+}
+
+.agh-auto-ritual__progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #8f6b36, #e2c47d);
+  transform-origin: left center;
+  animation: agh-ritual-progress 2500ms linear both;
+}
+
+.agh-auto-ritual.is-qian .agh-auto-ritual__progress span {
+  animation-duration: 1900ms;
+}
+
+.agh-auto-ritual.is-paused :is(
+  .agh-liuyao-motion > span,
+  .agh-qian-motion,
+  .agh-qian-motion > i,
+  .agh-auto-ritual__progress span
+) {
+  animation-play-state: paused;
+}
+
+@keyframes agh-ritual-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.agh-birth-flow {
+  width: min(100%, 620px);
+  padding: 0;
+  overflow: hidden;
+  border-color: rgba(213, 176, 106, 0.34);
+  background:
+    linear-gradient(145deg, rgba(213, 176, 106, 0.07), transparent 48%),
+    rgba(12, 12, 10, 0.78);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.agh-birth-head {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 18px 12px;
+  border-bottom: 1px solid var(--agh-line);
+}
+
+.agh-birth-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-birth-head small {
+  color: var(--agh-gold);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.agh-birth-head strong {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.agh-birth-head > span {
+  color: var(--agh-cream-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.agh-birth-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 0 18px;
+  transform: translateY(-1px);
+}
+
+.agh-birth-progress i {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(244, 236, 220, 0.09);
+  transition: background-color 180ms ease;
+}
+
+.agh-birth-progress i.is-active {
+  background: var(--agh-gold);
+}
+
+.agh-birth-step {
+  min-height: 274px;
+  padding: 20px 18px 14px;
+  animation: agh-birth-step-in 240ms ease both;
+}
+
+.agh-birth-step--date {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.68fr) minmax(330px, 1.55fr);
+  align-items: start;
+  gap: 24px;
+  min-height: 374px;
+}
+
+@keyframes agh-birth-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+.agh-birth-question > span {
+  color: var(--agh-gold);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.agh-birth-question h4 {
+  margin: 5px 0 4px;
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.agh-birth-question p {
+  color: rgba(244, 236, 220, 0.48);
+  font-size: var(--agh-type-caption);
+  line-height: 1.6;
+}
+
+.agh-birth-date {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+}
+
+/* 手机使用系统日期选择器，桌面仍保留原有玉历。 */
+.agh-birth-date__native {
+  display: none;
+}
+
+.agh-exact-time label > span {
+  color: var(--agh-cream-muted);
+  font-size: var(--agh-type-caption);
+}
+
+.agh-exact-time input {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  border-radius: 10px;
+  outline: none;
+  color: var(--agh-cream);
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+.agh-exact-time input:focus {
+  border-color: rgba(213, 176, 106, 0.72);
+  box-shadow: 0 0 0 3px rgba(213, 176, 106, 0.08);
+}
+
+.agh-date-selected {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  min-height: 54px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.2);
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(213, 176, 106, 0.08), transparent 62%),
+    rgba(0, 0, 0, 0.24);
+}
+
+.agh-date-selected::after {
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 1px solid rgba(213, 176, 106, 0.06);
+  border-radius: 7px;
+  content: '';
+}
+
+.agh-date-selected__seal {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.56);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.agh-date-selected > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.agh-date-selected small {
+  color: rgba(244, 236, 220, 0.38);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.agh-date-selected strong {
+  overflow: hidden;
+  color: rgba(244, 236, 220, 0.62);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agh-date-selected.has-value {
+  border-color: rgba(213, 176, 106, 0.42);
+  background:
+    linear-gradient(90deg, rgba(213, 176, 106, 0.13), transparent 72%),
+    rgba(0, 0, 0, 0.26);
+}
+
+.agh-date-selected.has-value strong {
+  color: var(--agh-cream);
+}
+
+.agh-birth-flow .agh-date-selected > button {
+  position: relative;
+  z-index: 1;
+  min-height: var(--agh-target-min);
+  padding: 0 8px;
+  border: 0;
+  color: var(--agh-gold);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--agh-type-caption);
+  font-weight: 400;
+}
+
+.agh-date-picker {
+  position: relative;
+  padding: 8px 10px 9px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.27);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% -30%, rgba(213, 176, 106, 0.15), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent 40%),
+    rgba(5, 6, 5, 0.72);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.025),
+    0 16px 34px rgba(0, 0, 0, 0.18);
+}
+
+.agh-date-picker::before,
+.agh-date-picker::after {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  border-color: rgba(213, 176, 106, 0.26);
+  content: '';
+}
+
+.agh-date-picker::before {
+  top: 5px;
+  left: 5px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.agh-date-picker::after {
+  right: 5px;
+  bottom: 5px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+
+.agh-date-picker button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--agh-cream-muted);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.agh-date-picker button:hover:not(:disabled) {
+  color: var(--agh-cream);
+  background: rgba(213, 176, 106, 0.1);
+  transform: none;
+}
+
+.agh-date-picker button:focus-visible {
+  outline: 1px solid rgba(213, 176, 106, 0.76);
+  outline-offset: 1px;
+}
+
+.agh-date-picker button:disabled {
+  color: rgba(244, 236, 220, 0.15);
+  background: transparent;
+  opacity: 1;
+}
+
+.agh-date-picker__nav {
+  display: grid;
+  grid-template-columns: var(--agh-target-min) 1fr var(--agh-target-min);
+  height: 42px;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid rgba(213, 176, 106, 0.12);
+}
+
+.agh-date-picker__nav > button {
+  width: var(--agh-target-min);
+  height: var(--agh-target-min);
+  justify-self: center;
+  border: 1px solid rgba(213, 176, 106, 0.16);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  font-family: Georgia, serif;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.agh-date-picker__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.agh-date-picker__title > strong {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.agh-date-picker__title > button {
+  min-height: 28px;
+  padding: 0 7px;
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 13px;
+}
+
+.agh-date-picker__title > small {
+  color: rgba(244, 236, 220, 0.34);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.agh-date-picker__years,
+.agh-date-picker__months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 10px 2px 7px;
+}
+
+.agh-date-picker__years button {
+  min-height: var(--agh-target-min);
+  border: 1px solid rgba(244, 236, 220, 0.055);
+  font-size: 11px;
+}
+
+.agh-date-picker__months button {
+  display: grid;
+  min-height: var(--agh-target-min);
+  place-content: center;
+  gap: 1px;
+  border: 1px solid rgba(244, 236, 220, 0.055);
+}
+
+.agh-date-picker__months button strong {
+  color: inherit;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.agh-date-picker__months button small {
+  color: rgba(244, 236, 220, 0.32);
+  font-size: 8px;
+}
+
+.agh-date-picker__years button.is-selected,
+.agh-date-picker__months button.is-selected,
+.agh-date-picker__days button.is-selected {
+  border-color: rgba(213, 176, 106, 0.72);
+  color: #17130b;
+  background: linear-gradient(145deg, #dfc17a, #a77e3f);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.28),
+    0 5px 14px rgba(0, 0, 0, 0.24);
+}
+
+.agh-date-picker__months button.is-selected small {
+  color: rgba(23, 19, 11, 0.62);
+}
+
+.agh-date-picker__weekdays,
+.agh-date-picker__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.agh-date-picker__weekdays {
+  padding: 8px 1px 5px;
+}
+
+.agh-date-picker__weekdays span {
+  color: rgba(213, 176, 106, 0.52);
+  font-family: var(--font-serif);
+  font-size: 9px;
+  text-align: center;
+}
+
+.agh-date-picker__days {
+  padding: 0 1px 5px;
+}
+
+.agh-date-picker__days > * {
+  aspect-ratio: 1.18;
+}
+
+.agh-date-picker__days button {
+  width: 100%;
+  border: 1px solid transparent;
+  font-family: var(--font-serif);
+  font-size: 11px;
+}
+
+.agh-date-picker__days button:hover:not(:disabled) {
+  border-color: rgba(213, 176, 106, 0.22);
+}
+
+.agh-date-picker__hint {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(213, 176, 106, 0.1);
+  color: rgba(244, 236, 220, 0.32);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.agh-date-picker__hint span {
+  color: rgba(213, 176, 106, 0.48);
+  font-size: 6px;
+}
+
+.agh-shichen-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  margin-top: 17px;
+}
+
+.agh-birth-flow .agh-shichen-grid button {
+  display: grid;
+  min-width: 0;
+  min-height: 54px;
+  place-content: center;
+  gap: 1px;
+  padding: 5px;
+  border: 1px solid var(--agh-line);
+  border-radius: 8px;
+  color: var(--agh-cream-muted);
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: none;
+}
+
+.agh-shichen-grid button strong {
+  font-family: var(--font-serif);
+  font-size: var(--agh-type-label);
+  font-weight: 500;
+}
+
+.agh-shichen-grid button small {
+  color: rgba(244, 236, 220, 0.34);
+  font-size: 11px;
+}
+
+.agh-birth-flow .agh-shichen-grid button:hover,
+.agh-birth-flow .agh-shichen-grid button.is-selected {
+  border-color: rgba(213, 176, 106, 0.62);
+  color: var(--agh-cream);
+  background: rgba(213, 176, 106, 0.13);
+}
+
+.agh-time-alternatives {
+  display: flex;
+  gap: 14px;
+  margin-top: 13px;
+}
+
+.agh-birth-flow .agh-time-alternatives button,
+.agh-birth-flow .agh-exact-time > button {
+  min-height: var(--agh-target-min);
+  padding: 0;
+  color: var(--agh-cream-muted);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--agh-type-caption);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: rgba(213, 176, 106, 0.34);
+  text-underline-offset: 4px;
+}
+
+.agh-birth-flow .agh-time-alternatives button:hover,
+.agh-birth-flow .agh-time-alternatives button.is-selected,
+.agh-birth-flow .agh-exact-time > button:hover {
+  color: var(--agh-gold);
+}
+
+.agh-exact-time {
+  display: flex;
+  align-items: end;
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.agh-exact-time label {
+  display: grid;
+  width: min(100%, 280px);
+  gap: 7px;
+}
+
+.agh-gender-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 10px;
+  width: min(100%, 300px);
+  margin-top: 17px;
+}
+
+.agh-birth-flow .agh-gender-options button {
+  min-height: 48px;
+  border: 1px solid var(--agh-line);
+  border-radius: 9px;
+  color: var(--agh-cream-muted);
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: none;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.agh-birth-flow .agh-gender-options button:hover,
+.agh-birth-flow .agh-gender-options button.is-selected {
+  border-color: rgba(213, 176, 106, 0.62);
+  color: var(--agh-cream);
+  background: rgba(213, 176, 106, 0.13);
+}
+
+.agh-birth-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.agh-birth-summary > div {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid rgba(244, 236, 220, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.agh-birth-summary dt {
+  color: rgba(244, 236, 220, 0.36);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.agh-birth-summary dd {
+  color: var(--agh-cream-muted);
+  font-family: var(--font-serif);
+  font-size: 12px;
+}
+
+.agh-birth-privacy {
+  margin-top: 10px;
+  color: rgba(244, 236, 220, 0.38);
+  font-size: var(--agh-type-micro);
+  line-height: 1.6;
+}
+
+.agh-birth-actions {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--agh-line);
+}
+
+.agh-birth-flow .agh-birth-back {
+  min-height: var(--agh-target-min);
+  padding: 0 4px;
+  color: var(--agh-cream-muted);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.agh-birth-flow .agh-birth-next,
+.agh-birth-flow .agh-birth-submit {
+  min-width: 92px;
+  min-height: var(--agh-target-min);
+  padding-inline: 17px;
+}
+
+.agh-saved-profiles {
+  display: grid;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--agh-line);
+  background: rgba(213, 176, 106, 0.035);
+}
+
+.agh-saved-profiles > small {
+  color: rgba(244, 236, 220, 0.42);
+  font-size: var(--agh-type-micro);
+  letter-spacing: 0.12em;
+}
+
+.agh-saved-profiles > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.agh-saved-profiles button,
+.agh-fengshui-form .agh-saved-profiles button {
+  min-height: var(--agh-target-min);
+  padding: 0 12px;
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  border-radius: 999px;
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.06);
+  box-shadow: none;
+  font-size: var(--agh-type-caption);
+  font-weight: 400;
+}
+
+.agh-fengshui-form {
+  width: min(100%, 620px);
+  padding: 18px;
+  background:
+    linear-gradient(145deg, rgba(213, 176, 106, 0.07), transparent 54%),
+    rgba(12, 12, 10, 0.82);
+}
+
+.agh-fengshui-form > header {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.agh-fengshui-form > header > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.36);
+  border-radius: 50%;
+  color: var(--agh-gold);
+}
+
+.agh-fengshui-form > header > div {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-fengshui-form > header small {
+  color: rgba(213, 176, 106, 0.64);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.agh-fengshui-form > header strong {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.agh-fengshui-form > .agh-saved-profiles {
+  margin: 0 -2px 14px;
+  padding: 11px 12px;
+  border: 1px solid rgba(213, 176, 106, 0.13);
+  border-radius: 9px;
+}
+
+.agh-fengshui-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.agh-fengshui-fields > label,
+.agh-fengshui-fields > fieldset {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.agh-fengshui-fields > label:last-child {
+  grid-column: 1 / -1;
+}
+
+.agh-fengshui-fields span,
+.agh-fengshui-fields legend {
+  color: rgba(244, 236, 220, 0.46);
+  font-size: var(--agh-type-caption);
+}
+
+.agh-fengshui-fields input,
+.agh-fengshui-fields select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(213, 176, 106, 0.22);
+  border-radius: 9px;
+  outline: 0;
+  color: var(--agh-cream);
+  background: rgba(0, 0, 0, 0.28);
+  font-size: var(--agh-type-body);
+  color-scheme: dark;
+}
+
+.agh-fengshui-fields fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.agh-fengshui-fields fieldset button {
+  min-height: 44px;
+  color: var(--agh-cream-muted);
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.agh-fengshui-fields fieldset button.is-selected {
+  border: 1px solid rgba(213, 176, 106, 0.56);
+  color: var(--agh-cream);
+  background: rgba(213, 176, 106, 0.14);
+}
+
+.agh-fengshui-form .agh-birth-privacy {
+  margin: 14px 0 11px;
+}
+
+.agh-fengshui-form .agh-fengshui-submit {
+  width: 100%;
+}
+
+/* ---------- 图文问卦弹层：上图预览 + 下方输入 ---------- */
+.agh-vision-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: end center;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.agh-vision-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(6, 5, 4, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.agh-vision-sheet__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(88%, calc(100% - 24px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  border-radius: 18px 18px 14px 14px;
+  background: linear-gradient(180deg, #1a1712 0%, #12100c 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.agh-vision-sheet__head {
+  display: grid;
+  grid-template-columns: 38px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 10px;
+}
+
+.agh-vision-sheet__badge {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.36);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.08);
+}
+
+.agh-vision-sheet__head small {
+  display: block;
+  color: rgba(213, 176, 106, 0.58);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.agh-vision-sheet__head strong {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.agh-vision-sheet__head > button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--agh-cream-muted);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.agh-vision-sheet__desc {
+  margin: 0 14px 12px;
+  color: rgba(244, 236, 220, 0.58);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.agh-vision-sheet__media {
+  position: relative;
+  margin: 0 14px 12px;
+  min-height: 180px;
+  overflow: hidden;
+  border: 1px dashed rgba(213, 176, 106, 0.34);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.agh-vision-sheet__media.has-preview {
+  border-style: solid;
+  border-color: rgba(213, 176, 106, 0.42);
+}
+
+.agh-vision-sheet__media img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: #0a0907;
+}
+
+.agh-vision-sheet__clear {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(213, 176, 106, 0.4);
+  border-radius: 999px;
+  color: var(--agh-cream);
+  background: rgba(10, 9, 7, 0.72);
+  font-size: 11px;
+}
+
+.agh-vision-sheet__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 180px;
+  padding: 20px 16px;
+  color: var(--agh-gold);
+  text-align: center;
+}
+
+.agh-vision-sheet__empty strong {
+  color: var(--agh-cream);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.agh-vision-sheet__empty small {
+  color: rgba(244, 236, 220, 0.42);
+  font-size: 11px;
+}
+
+.agh-vision-sheet__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.agh-vision-sheet__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(213, 176, 106, 0.35);
+  border-radius: 999px;
+  color: var(--agh-cream);
+  background: rgba(213, 176, 106, 0.1);
+  font-size: 12px;
+}
+
+.agh-vision-sheet__note {
+  display: grid;
+  gap: 7px;
+  margin: 0 14px 12px;
+}
+
+.agh-vision-sheet__note > span {
+  color: rgba(213, 176, 106, 0.7);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.agh-vision-sheet__note textarea {
+  width: 100%;
+  min-height: 78px;
+  padding: 12px 12px;
+  resize: none;
+  border: 1px solid rgba(213, 176, 106, 0.22);
+  border-radius: 12px;
+  color: var(--agh-cream);
+  background: rgba(0, 0, 0, 0.28);
+  font: inherit;
+  font-size: var(--agh-type-body);
+  line-height: 1.55;
+  outline: none;
+}
+
+.agh-vision-sheet__note textarea::placeholder {
+  color: rgba(244, 236, 220, 0.32);
+}
+
+.agh-vision-sheet__note textarea:focus {
+  border-color: rgba(213, 176, 106, 0.48);
+}
+
+.agh-vision-sheet__consent {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: start;
+  gap: 8px;
+  margin: 0 14px 12px;
+  color: rgba(244, 236, 220, 0.52);
+}
+
+.agh-vision-sheet__consent input {
+  margin-top: 3px;
+  accent-color: var(--agh-gold);
+}
+
+.agh-vision-sheet__consent span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.agh-vision-sheet__consent svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--agh-gold);
+}
+
+.agh-vision-sheet__status,
+.agh-vision-sheet__error {
+  margin: 0 14px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--agh-line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.18);
+  color: rgba(244, 236, 220, 0.62);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.agh-vision-sheet__error {
+  border-color: rgba(150, 63, 49, 0.45);
+  color: #e7b4a8;
+}
+
+.agh-vision-sheet__submit {
+  width: calc(100% - 28px);
+  min-height: 44px;
+  margin: 0 14px 14px;
+  border: 0;
+  border-radius: 12px;
+  color: #211b11;
+  background: linear-gradient(180deg, #e2c784, #b99351);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.agh-vision-sheet__submit:disabled {
+  color: rgba(244, 236, 220, 0.28);
+  background: rgba(244, 236, 220, 0.07);
+}
+
+.agh-vision-panel {
+  margin-bottom: 10px;
+  max-height: min(560px, calc(100dvh - 190px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid rgba(213, 176, 106, 0.22);
+  border-radius: 14px;
+  background: rgba(13, 13, 11, 0.96);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(18px);
+}
+
+.agh-vision-panel > header {
+  display: grid;
+  grid-template-columns: 38px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--agh-line);
+}
+
+.agh-vision-panel > header > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.36);
+  border-radius: 50%;
+  color: var(--agh-gold);
+}
+
+.agh-vision-panel > header > div {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-vision-panel > header small {
+  color: rgba(213, 176, 106, 0.58);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.agh-vision-panel > header strong {
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.agh-vision-panel > header button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--agh-cream-muted);
+  background: transparent;
+}
+
+.agh-vision-panel > p {
+  margin: 12px 14px;
+  color: rgba(244, 236, 220, 0.58);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.agh-vision-file {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 9px;
+  margin: 0 14px 10px;
+  padding: 0 13px;
+  overflow: hidden;
+  border: 1px dashed rgba(213, 176, 106, 0.34);
+  border-radius: 10px;
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.04);
+  cursor: pointer;
+}
+
+.agh-vision-file span {
+  overflow: hidden;
+  color: var(--agh-cream-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agh-vision-file.has-file {
+  border-style: solid;
+  border-color: rgba(213, 176, 106, 0.52);
+}
+
+.agh-vision-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.agh-vision-consent {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: start;
+  gap: 8px;
+  margin: 0 14px 12px;
+  color: rgba(244, 236, 220, 0.52);
+}
+
+.agh-vision-consent input {
+  margin-top: 3px;
+  accent-color: var(--agh-gold);
+}
+
+.agh-vision-consent span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.agh-vision-consent svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--agh-gold);
+}
+
+.agh-vision-submit {
+  width: calc(100% - 28px);
+  min-height: 42px;
+  margin: 0 14px 14px;
+  border-radius: 9px;
+  color: #211b11;
+  background: linear-gradient(180deg, #e2c784, #b99351);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agh-vision-submit:disabled {
+  color: rgba(244, 236, 220, 0.28);
+  background: rgba(244, 236, 220, 0.07);
+}
+
+.agh-vision-status,
+.agh-vision-error {
+  padding: 10px 12px;
+  border: 1px solid var(--agh-line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.agh-vision-error {
+  color: #e7c48d !important;
+}
+
+.agh-vision-result,
+.agh-case-summary {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 106, 0.22);
+  border-radius: 12px;
+  background: rgba(12, 12, 10, 0.9);
+}
+
+.agh-vision-result > header {
+  position: relative;
+  min-height: 104px;
+  display: flex;
+  align-items: flex-end;
+  padding: 17px;
+  overflow: hidden;
+}
+
+.agh-vision-result > header::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 9, 7, 0.96), rgba(8, 9, 7, 0.46));
+  content: '';
+}
+
+.agh-vision-result > header img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.agh-vision-result > header div {
+  position: relative;
+  z-index: 1;
+}
+
+.agh-vision-result > header small,
+.agh-case-summary header small {
+  color: var(--agh-gold);
+  font-size: var(--agh-type-micro);
+  letter-spacing: 0.16em;
+}
+
+.agh-vision-result > header h3,
+.agh-case-summary header h3 {
+  margin-top: 4px;
+  color: var(--agh-cream);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.agh-vision-result dl {
+  display: grid;
+  margin: 0;
+}
+
+.agh-vision-result dl > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--agh-line);
+}
+
+.agh-vision-result dt {
+  color: rgba(213, 176, 106, 0.62);
+  font-size: var(--agh-type-caption);
+}
+
+.agh-vision-result dd {
+  margin: 0;
+  color: rgba(244, 236, 220, 0.7);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-label);
+  line-height: 1.65;
+}
+
+.agh-vision-result__note,
+.agh-vision-result__privacy {
+  margin: 0;
+  padding: 11px 14px;
+  border-top: 1px solid var(--agh-line);
+  color: rgba(244, 236, 220, 0.46);
+  font-size: var(--agh-type-micro);
+  line-height: 1.7;
+}
+
+.agh-vision-result > button {
+  min-height: var(--agh-target-min);
+  margin: 0 14px 14px;
+  padding: 0 14px;
+  border: 1px solid rgba(213, 176, 106, 0.3);
+  border-radius: 999px;
+  color: var(--agh-gold);
+  background: rgba(213, 176, 106, 0.07);
+  font-size: var(--agh-type-label);
+}
+
+.agh-case-summary header {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--agh-line);
+}
+
+.agh-case-summary header > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.36);
+  border-radius: 50%;
+  color: var(--agh-gold);
+  font-family: var(--font-serif);
+}
+
+.agh-case-summary ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 18px 8px 34px;
+  color: rgba(244, 236, 220, 0.66);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-label);
+  line-height: 1.6;
+}
+
+.agh-case-summary a {
+  display: inline-flex;
+  margin: 7px 14px 14px;
+  color: var(--agh-gold);
+  font-size: var(--agh-type-label);
+  text-decoration: none;
+}
+
+.agh-composer-wrap,
+.agh-composer-wrap--engaged {
+  position: absolute;
+  z-index: 20;
+  left: 12px;
+  right: 12px;
+  /* 贴手机壳底；软键盘升起时上移 */
+  bottom: calc(12px + var(--kb-offset, 0px));
+  width: auto;
+  pointer-events: none;
+}
+
+.agh-composer-wrap > * {
+  pointer-events: auto;
+}
+
+.agh-composer {
+  --agh-composer-line: 1.55;
+  --agh-composer-size: 16px;
+  --agh-composer-lines: 2;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 15px 17px 19px;
+  border: 0;
+  border-radius: 12px;
+  background:
+    url('/stage/motifs/frames/hero-a.webp') center / 100% 100% no-repeat,
+    rgba(15, 15, 13, 0.88);
+  box-shadow:
+    0 24px 58px rgba(0, 0, 0, 0.44),
+    inset 0 1px rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+.agh-composer:focus-within {
+  box-shadow:
+    0 24px 58px rgba(0, 0, 0, 0.44),
+    0 0 0 3px rgba(213, 176, 106, 0.07);
+}
+
+/* 输入区：「换一句」浮在文本框内单独一层，不占高度 */
+.agh-composer__field {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.agh-composer__field-bar {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.agh-composer__field-bar > * {
+  pointer-events: auto;
+}
+
+.agh-composer__field .agh-composer__dice {
+  background: rgba(12, 11, 9, 0.62);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* 预备态：问事文本框与图观补充说明框同一套壳（撑满右侧高度） */
+.agh-root--prep .agh-composer .agh-composer__field {
+  align-self: stretch;
+  border: 1px solid rgba(235, 216, 179, 0.16);
+  border-radius: 10px;
+  background: rgba(244, 236, 220, 0.04);
+}
+
+.agh-root--prep .agh-composer .agh-composer__field:focus-within {
+  border-color: rgba(213, 176, 106, 0.42);
+}
+
+.agh-root--prep .agh-composer textarea {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 8px 10px;
+  font-size: var(--agh-type-body);
+  line-height: 1.5;
+}
+
+.agh-composer__dice {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 9px 0 7px;
+  border: 1px solid rgba(213, 176, 106, 0.24);
+  border-radius: 999px;
+  color: rgba(244, 236, 220, 0.5);
+  background: rgba(213, 176, 106, 0.05);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  transition: 160ms ease;
+  transition-property: color, border-color, background-color;
+}
+
+.agh-composer__dice:not(:disabled):hover {
+  border-color: rgba(213, 176, 106, 0.52);
+  color: var(--agh-gold, #d5b06a);
+  background: rgba(213, 176, 106, 0.12);
+}
+
+/* 摇一下：骰子转半圈作回应 */
+.agh-composer__dice:not(:disabled):active svg {
+  animation: agh-dice-roll 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.agh-composer__dice:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@keyframes agh-dice-roll {
+  from { transform: rotate(0deg) scale(0.9); }
+  to { transform: rotate(180deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-composer__dice:not(:disabled):active svg {
+    animation: none;
+  }
+}
+
+.agh-composer textarea {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--agh-composer-size) * var(--agh-composer-line) * var(--agh-composer-lines));
+  min-height: calc(var(--agh-composer-size) * var(--agh-composer-line) * var(--agh-composer-lines));
+  max-height: calc(var(--agh-composer-size) * var(--agh-composer-line) * var(--agh-composer-lines));
+  padding: 0;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  outline: 0;
+  color: var(--agh-cream);
+  background: transparent;
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-composer-size);
+  line-height: var(--agh-composer-line);
+  letter-spacing: 0.02em;
+}
+
+.agh-composer textarea::placeholder {
+  color: rgba(244, 236, 220, 0.36);
+}
+
+.agh-send {
+  --agh-send-void: #14110e;
+
+  display: grid;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1.5px solid rgba(232, 196, 122, 0.72);
+  border-radius: 50%;
+  color: #f6e7c4;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 236, 190, 0.22), transparent 46%),
+    linear-gradient(160deg, rgba(213, 176, 106, 0.34), rgba(213, 176, 106, 0.08)),
+    var(--agh-send-void);
+  box-shadow:
+    0 0 0 3px rgba(213, 176, 106, 0.12),
+    0 10px 22px rgba(0, 0, 0, 0.38),
+    inset 0 1px rgba(255, 248, 230, 0.18);
+  transition: 160ms ease;
+  transition-property: color, border-color, background, box-shadow, transform, opacity;
+}
+
+.agh-send:not(:disabled):hover {
+  border-color: rgba(244, 214, 148, 0.95);
+  color: #fff4d8;
+  transform: translateY(-1px) scale(1.03);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 240, 200, 0.3), transparent 48%),
+    linear-gradient(160deg, rgba(232, 196, 122, 0.48), rgba(213, 176, 106, 0.14)),
+    var(--agh-send-void);
+  box-shadow:
+    0 0 0 4px rgba(213, 176, 106, 0.18),
+    0 0 22px rgba(213, 176, 106, 0.28),
+    0 12px 26px rgba(0, 0, 0, 0.4),
+    inset 0 1px rgba(255, 248, 230, 0.22);
+}
+
+.agh-send:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+
+.agh-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+  color: rgba(244, 236, 220, 0.32);
+  border-color: rgba(235, 216, 179, 0.14);
+  background: rgba(244, 236, 220, 0.05);
+  box-shadow: none;
+  transform: none;
+}
+
+/* 预备态：更大、更亮的太极发送 */
+.agh-send--hero {
+  width: 58px;
+  height: 58px;
+  border-width: 2px;
+  border-color: rgba(242, 208, 136, 0.9);
+  color: #fff1cf;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 242, 205, 0.36), transparent 42%),
+    linear-gradient(155deg, rgba(236, 198, 118, 0.55), rgba(170, 128, 58, 0.22)),
+    var(--agh-send-void);
+  box-shadow:
+    0 0 0 4px rgba(213, 176, 106, 0.16),
+    0 0 28px rgba(213, 176, 106, 0.32),
+    0 14px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px rgba(255, 248, 230, 0.28);
+}
+
+.agh-send--hero:not(:disabled):hover {
+  border-color: #f6dfa0;
+  box-shadow:
+    0 0 0 5px rgba(213, 176, 106, 0.22),
+    0 0 34px rgba(232, 196, 122, 0.42),
+    0 16px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px rgba(255, 248, 230, 0.32);
+}
+
+/* 预备态太极：仅可发送时呼吸 + 慢转；禁用时保持暗淡静止 */
+.agh-root--prep .agh-send--hero:not(:disabled) {
+  animation: agh-send-breathe 2.4s ease-in-out infinite;
+}
+
+.agh-root--prep .agh-send--hero:not(:disabled) .agh-send__taiji {
+  transform-origin: 50% 50%;
+  animation: agh-taiji-spin 12s linear infinite;
+}
+
+.agh-root--prep .agh-send--hero:disabled {
+  opacity: 0.34;
+  filter: grayscale(0.35) brightness(0.78);
+}
+
+.agh-root--prep .agh-send--hero:disabled .agh-send__taiji {
+  animation: none;
+}
+
+@keyframes agh-send-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px rgba(213, 176, 106, 0.14),
+      0 0 22px rgba(213, 176, 106, 0.24),
+      0 14px 28px rgba(0, 0, 0, 0.42),
+      inset 0 1px rgba(255, 248, 230, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(213, 176, 106, 0.26),
+      0 0 36px rgba(232, 196, 122, 0.42),
+      0 14px 28px rgba(0, 0, 0, 0.42),
+      inset 0 1px rgba(255, 248, 230, 0.34);
+  }
+}
+
+@keyframes agh-taiji-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 预备态：底部面板统一高度，保证上方横向滑轨不跳动 */
+.agh-root--prep .agh-composer-wrap {
+  --agh-dock-panel-h: 148px;
+}
+
+.agh-root--prep .agh-composer,
+.agh-root--prep .agh-prep-dock {
+  box-sizing: border-box;
+  height: var(--agh-dock-panel-h);
+  min-height: var(--agh-dock-panel-h);
+  max-height: var(--agh-dock-panel-h);
+}
+
+.agh-root--prep .agh-network-note {
+  display: none;
+}
+
+/* 预备态：视觉 / 术数专用 dock */
+.agh-prep-dock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(235, 216, 179, 0.22);
+  border-radius: 18px;
+  background: rgba(15, 15, 13, 0.9);
+  box-shadow:
+    0 24px 58px rgba(0, 0, 0, 0.44),
+    inset 0 1px rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+.agh-prep-dock .agh-send {
+  align-self: center;
+}
+
+.agh-prep-dock__media,
+.agh-prep-dock__glyph {
+  display: grid;
+  flex: 0 0 auto;
+  align-self: center;
+  width: calc(var(--agh-dock-panel-h, 148px) - 24px);
+  height: calc(var(--agh-dock-panel-h, 148px) - 24px);
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed rgba(213, 176, 106, 0.42);
+  border-radius: 14px;
+  color: rgba(244, 236, 220, 0.72);
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.1), transparent 55%),
+    rgba(244, 236, 220, 0.04);
+}
+
+/* 待上传：垫该术的示意图，上盖一层压暗以保「待上传」字样可读 */
+.agh-prep-dock__media {
+  position: relative;
+  padding: 0;
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.12), transparent 55%),
+    linear-gradient(rgba(10, 9, 7, 0.52), rgba(10, 9, 7, 0.52)),
+    var(--agh-vision-plate, none) center / cover no-repeat,
+    rgba(244, 236, 220, 0.04);
+  transition: border-color 160ms ease, filter 160ms ease;
+}
+
+.agh-prep-dock__media.is-empty {
+  animation: agh-media-border-pulse 2.2s ease-in-out infinite;
+}
+
+/* 待上传展位：上半拍照 / 下半相册 */
+.agh-prep-dock__media-split {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.agh-prep-dock__media-half {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 3px;
+  place-content: center;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: rgba(244, 236, 220, 0.88);
+  background: transparent;
+  font-family: var(--font-kai, var(--font-sans));
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.agh-prep-dock__media-half small {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.agh-prep-dock__media-half--cam {
+  border-radius: 13px 13px 0 0;
+}
+
+.agh-prep-dock__media-half--gal {
+  border-radius: 0 0 13px 13px;
+  border-top: 1px solid rgba(242, 208, 136, 0.28);
+}
+
+.agh-prep-dock__media-half:hover {
+  background: rgba(213, 176, 106, 0.14);
+}
+
+.agh-prep-dock__media-half:active {
+  background: rgba(213, 176, 106, 0.22);
+}
+
+/* 展位轮廓上的扫描动效：一条金线自上而下巡边 */
+.agh-prep-dock__scan {
+  position: absolute;
+  inset: 8px;
+  z-index: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.agh-prep-dock__scan::before {
+  content: '';
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: -30%;
+  height: 42%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(242, 208, 136, 0.08) 35%,
+    rgba(242, 208, 136, 0.42) 50%,
+    rgba(242, 208, 136, 0.08) 65%,
+    transparent 100%
+  );
+  animation: agh-media-scan 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.agh-prep-dock__media.has-preview {
+  border-style: solid;
+  border-color: rgba(213, 176, 106, 0.45);
+  animation: none;
+}
+
+.agh-prep-dock__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.agh-prep-dock__clear {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(235, 216, 179, 0.35);
+  border-radius: 50%;
+  color: #f4ecd8;
+  background: rgba(12, 11, 9, 0.72);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.agh-prep-dock__clear:hover {
+  border-color: rgba(232, 196, 122, 0.7);
+  color: #fff4d8;
+  background: rgba(20, 16, 10, 0.82);
+}
+
+@keyframes agh-media-border-pulse {
+  0%,
+  100% {
+    border-color: rgba(213, 176, 106, 0.32);
+    box-shadow: inset 0 0 0 0 rgba(213, 176, 106, 0);
+  }
+  50% {
+    border-color: rgba(242, 208, 136, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(242, 208, 136, 0.18);
+  }
+}
+
+@keyframes agh-media-scan {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(220%); opacity: 0; }
+}
+
+.agh-prep-dock__glyph {
+  border-style: solid;
+  color: #f0e2c4;
+}
+
+/* 术数三卡的图位：改垫该术的示意图（压暗一档，别抢右侧文字） */
+.agh-prep-dock__glyph.has-plate {
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.12), transparent 55%),
+    linear-gradient(rgba(10, 9, 7, 0.34), rgba(10, 9, 7, 0.34)),
+    var(--agh-vision-plate, none) center / cover no-repeat,
+    rgba(244, 236, 220, 0.04);
+}
+
+/* 问事类入口：图位直接嵌在输入框左侧，与 dock 的图位同尺寸同框型。
+   内边距收到 12px（同 dock），图才能撑到和图观/术数两类一样大。 */
+.agh-composer--plated {
+  align-items: stretch;
+  padding: 12px;
+  gap: 12px;
+}
+
+.agh-root--prep .agh-composer--plated .agh-send {
+  align-self: center;
+}
+
+.agh-composer__plate {
+  flex: 0 0 auto;
+  align-self: center;
+  width: calc(var(--agh-dock-panel-h, 148px) - 24px);
+  height: calc(var(--agh-dock-panel-h, 148px) - 24px);
+  border: 1px dashed rgba(213, 176, 106, 0.42);
+  border-radius: 14px;
+  background:
+    linear-gradient(165deg, rgba(213, 176, 106, 0.12), transparent 55%),
+    linear-gradient(rgba(10, 9, 7, 0.34), rgba(10, 9, 7, 0.34)),
+    var(--agh-vision-plate, none) center / cover no-repeat,
+    rgba(244, 236, 220, 0.04);
+}
+
+.agh-prep-dock__body {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* 文本框外壳：拍照/相册/换一句叠在框内右下角 */
+.agh-prep-dock__field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  border: 1px solid rgba(235, 216, 179, 0.16);
+  border-radius: 10px;
+  background: rgba(244, 236, 220, 0.04);
+}
+
+.agh-prep-dock__field:focus-within {
+  border-color: rgba(213, 176, 106, 0.42);
+}
+
+/* 浮在文本框上的工具层：不参与文档流，不抢高度 */
+.agh-prep-dock__field-bar {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.agh-prep-dock__field-bar > * {
+  pointer-events: auto;
+}
+
+.agh-prep-dock__meta {
+  display: grid;
+  gap: 2px;
+}
+
+.agh-prep-dock__meta strong {
+  color: var(--agh-cream, #f4ecd8);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.agh-prep-dock__meta small {
+  color: rgba(244, 236, 220, 0.48);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.agh-prep-dock__prompt {
+  margin: 0;
+  color: rgba(244, 236, 220, 0.78);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.agh-prep-dock__body textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: 7px 10px;
+  resize: none;
+  border: 1px solid rgba(235, 216, 179, 0.16);
+  border-radius: 10px;
+  outline: 0;
+  color: var(--agh-cream, #f4ecd8);
+  background: rgba(244, 236, 220, 0.04);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body);
+  line-height: 1.45;
+}
+
+.agh-prep-dock__field textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: 8px 10px;
+  resize: none;
+  border: 0;
+  border-radius: 10px;
+  outline: 0;
+  color: var(--agh-cream, #f4ecd8);
+  background: transparent;
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: var(--agh-type-body);
+  line-height: 1.45;
+}
+
+.agh-prep-dock__body textarea::placeholder,
+.agh-prep-dock__field textarea::placeholder {
+  color: rgba(244, 236, 220, 0.34);
+}
+
+.agh-prep-dock__consent {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+  margin: 0;
+  color: rgba(244, 236, 220, 0.56);
+  cursor: pointer;
+}
+
+.agh-prep-dock__consent input {
+  width: 15px;
+  height: 15px;
+  margin: 1px 0 0;
+  accent-color: var(--agh-gold);
+}
+
+.agh-prep-dock__consent span {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.agh-prep-dock__consent svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--agh-gold);
+}
+
+.agh-prep-dock__consent:has(input:disabled) {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.agh-prep-dock__field .agh-prep-dock__pick,
+.agh-prep-dock__field .agh-composer__dice {
+  background: rgba(12, 11, 9, 0.62);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* 手机：换一句只留骰子图标；浮层不占文本高度 */
+@media (max-width: 720px) {
+  .agh-prep-dock__field .agh-composer__dice,
+  .agh-composer__field .agh-composer__dice {
+    width: var(--agh-target-min);
+    min-height: var(--agh-target-min);
+    height: var(--agh-target-min);
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 0;
+    letter-spacing: 0;
+    color: rgba(244, 236, 220, 0.78);
+  }
+
+  .agh-prep-dock__field .agh-composer__dice span,
+  .agh-composer__field .agh-composer__dice span {
+    display: none;
+  }
+
+  .agh-prep-dock__field .agh-composer__dice svg,
+  .agh-composer__field .agh-composer__dice svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .agh-composer__field:has(.agh-composer__dice) textarea,
+  .agh-prep-dock__field:has(.agh-composer__dice) textarea {
+    padding-right: 50px;
+  }
+
+  /* 展位分区在窄屏也只强调图标，文案缩一点 */
+  .agh-prep-dock__media-half small {
+    font-size: 10px;
+  }
+}
+
+.agh-prep-dock__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agh-prep-dock__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 8px 0 6px;
+  border: 1px solid rgba(235, 216, 179, 0.18);
+  border-radius: 999px;
+  color: rgba(244, 236, 220, 0.72);
+  background: rgba(244, 236, 220, 0.04);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.agh-prep-dock__pick:hover {
+  border-color: rgba(213, 176, 106, 0.45);
+  color: #f0e2c4;
+}
+
+.agh-prep-dock__error {
+  margin: 0;
+  color: #e7a07a;
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 12px;
+}
+
+.agh-prep-dock--ritual .agh-prep-dock__prompt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.agh-composer-note {
+  margin: 7px 3px 0;
+  color: rgba(244, 236, 220, 0.32);
+  font-size: 10px;
+  text-align: right;
+}
+
+.agh-network-note {
+  margin: 0 4px 8px;
+  color: #e7c48d;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* 会话正文默认楷体；展示标题仍可沿用各组件明确声明的隶书层级。 */
+.agh-root--engaged {
+  font-family: var(--font-kai, var(--font-sans));
+}
+
+.agh-root--engaged .agh-portrait-wrap {
+  left: 50%;
+  bottom: 96px;
+  width: min(78%, 360px);
+  height: min(52%, 420px);
+  opacity: 0.55;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: none;
+}
+
+.agh-root--engaged .agh-thread {
+  background: linear-gradient(180deg, rgba(10, 10, 8, 0.28), rgba(10, 10, 8, 0.72) 40%, rgba(10, 10, 8, 0.88));
+}
+
+@media (max-width: 720px) {
+  .agh-result-card,
+  .agh-reading-report {
+    border-radius: 12px;
+  }
+
+  .agh-result-card__head {
+    min-height: 142px;
+    padding: 19px 17px;
+  }
+
+  .agh-result-card__heading p {
+    max-width: 27em;
+  }
+
+  .agh-result-card__seal {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+
+  .agh-result-card__signals {
+    grid-template-columns: 1fr;
+  }
+
+  .agh-result-card__signals > div {
+    min-height: 42px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(213, 176, 106, 0.08);
+  }
+
+  .agh-result-card__signals > div:last-child {
+    border-bottom: 0;
+  }
+
+  .agh-result-card__visual .xj-vg-head,
+  .agh-result-card__visual .xj-vg-stage {
+    padding: 13px;
+  }
+
+  .agh-reading-report__head {
+    min-height: 86px;
+    padding: 14px;
+  }
+
+  .agh-reading-report__head > span {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .agh-reading-report__sections {
+    padding: 6px 10px 8px;
+  }
+
+  .agh-reading-report__sections summary {
+    grid-template-columns: 24px minmax(0, 1fr) 18px;
+    min-height: 52px;
+    padding-block: 4px;
+  }
+
+  .agh-reading-report__sections summary small {
+    display: none;
+  }
+
+  .agh-reading-report__sections details > div {
+    padding: 2px 8px 18px 39px;
+    font-size: var(--agh-type-body);
+    line-height: var(--agh-leading-chat);
+  }
+
+  .agh-reading-sources {
+    margin-inline: 10px;
+  }
+
+  .agh-knowledge-card > header {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 13px 14px;
+  }
+
+  .agh-knowledge-card > header > span {
+    width: 32px;
+    height: 32px;
+  }
+
+  .agh-knowledge-card__items {
+    padding: 2px 10px 6px;
+  }
+
+  .agh-knowledge-card__items summary {
+    min-height: 48px;
+  }
+
+  .agh-auto-ritual {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    min-height: 156px;
+    gap: 12px;
+    padding: 16px 14px 22px;
+  }
+
+  .agh-auto-ritual__copy {
+    text-align: left;
+  }
+
+  .agh-auto-ritual__copy strong {
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .agh-auto-ritual__copy p {
+    margin-top: 4px;
+    font-size: var(--agh-type-micro);
+    line-height: 1.5;
+  }
+
+  .agh-liuyao-motion {
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .agh-liuyao-motion > span {
+    width: 72px;
+    height: 6px;
+  }
+
+  .agh-liuyao-motion > span i {
+    height: 5px;
+  }
+
+  .agh-qian-motion {
+    width: 96px;
+    height: 104px;
+    margin: -8px -4px;
+    transform: scale(0.68);
+  }
+
+  .agh-bg {
+    background:
+      linear-gradient(180deg, rgba(6, 7, 6, 0.18), rgba(6, 7, 6, 0.84) 72%, #070806 100%),
+      url('/stage/hall/bg.webp') center top / cover no-repeat;
+  }
+
+  .agh-header {
+    padding: 0 16px;
+  }
+
+  .agh-brand strong {
+    font-size: 17px;
+  }
+
+  .agh-brand small {
+    display: none;
+  }
+
+  .agh-brand__seal {
+    width: 34px;
+    height: 34px;
+  }
+
+  .agh-mobile-menu {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-content: center;
+    gap: 6px;
+    border: 1px solid var(--agh-line);
+    border-radius: 50%;
+    background: rgba(12, 12, 10, 0.56);
+  }
+
+  .agh-mobile-menu span {
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: var(--agh-cream);
+  }
+
+  .agh-nav {
+    position: absolute;
+    top: 58px;
+    right: 12px;
+    display: none;
+    width: 170px;
+    align-items: stretch;
+    padding: 8px;
+    border: 1px solid var(--agh-line);
+    border-radius: 12px;
+    background: rgba(15, 15, 13, 0.96);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(18px);
+  }
+
+  .agh-nav.is-open {
+    display: grid;
+  }
+
+  .agh-nav a {
+    width: 100%;
+    justify-content: flex-start;
+    margin: 0;
+    border-radius: 8px;
+  }
+
+  .agh-portrait-wrap {
+    bottom: 0;
+    width: min(84vw, 470px);
+    height: min(72%, 640px);
+  }
+
+  .agh-home-common {
+    gap: 7px;
+  }
+
+  .agh-home-card {
+    aspect-ratio: 16 / 9;
+    height: auto;
+    /* 窄宽下 16:9 会矮到裁图标；保底高度，空间不够改压道长区 */
+    min-height: 92px;
+    max-height: none;
+    padding: 10px 8px 9px;
+  }
+
+  /* 标题居中；封面收在右侧，不抢字 */
+  .agh-home-card strong {
+    font-size: 18px;
+  }
+
+  .agh-composer {
+    --agh-composer-line: 1.45;
+
+    border-radius: 12px;
+    gap: 8px;
+    padding: 10px 10px 10px 14px;
+  }
+
+  .agh-root--prep .agh-composer-wrap {
+    --agh-dock-panel-h: 136px;
+  }
+
+  .agh-prep-dock {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .agh-send--hero {
+    width: 48px;
+    height: 48px;
+  }
+
+  .agh-composer-note {
+    display: none;
+  }
+
+  .agh-root--engaged .agh-portrait-wrap {
+    top: auto;
+    bottom: 88px;
+    left: 50%;
+    width: min(82%, 340px);
+    height: min(46%, 360px);
+    opacity: 0.5;
+    transform: translateX(-50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .agh-root--engaged .agh-portrait {
+    height: 100%;
+    object-position: center bottom;
+    filter:
+      drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55))
+      saturate(0.88)
+      brightness(1.08);
+  }
+
+  .agh-root--engaged .agh-portrait-glow {
+    opacity: 0.9;
+    background: radial-gradient(circle, rgba(208, 172, 106, 0.28), transparent 70%);
+  }
+
+  /* 蒙层铺满舞台（含输入框上方空隙），避免立绘底部穿帮；
+     输入条 z-index 更高，仍可点。内边距留给滚动内容。 */
+  .agh-thread {
+    inset: 0;
+    z-index: 3;
+    padding: 0 0 92px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(8, 8, 7, 0.28) 0%,
+        rgba(8, 8, 7, 0.42) 36%,
+        rgba(8, 8, 7, 0.7) 62%,
+        rgba(8, 8, 7, 0.88) 82%,
+        rgba(8, 8, 7, 0.94) 100%
+      );
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .agh-thread__inner {
+    width: 100%;
+    padding: calc(var(--agh-thread-top-h, 76px) + 12px) 16px 20px;
+  }
+
+  .agh-root--engaged .agh-message__body,
+  .agh-root--engaged .agh-message__meta {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  }
+
+  .agh-thread__heading {
+    margin-bottom: 20px;
+  }
+
+  .agh-thread__heading-main {
+    display: none;
+  }
+
+  .agh-message {
+    margin-bottom: 24px;
+  }
+
+  .agh-message--user {
+    padding-left: 12%;
+  }
+
+  .agh-message--assistant {
+    gap: 10px;
+    padding-right: 0;
+  }
+
+  .agh-message--assistant .agh-message__body {
+    font-size: var(--agh-type-body);
+    line-height: var(--agh-leading-chat);
+  }
+
+  /* 富组件跨过头像列占满线程宽度；普通对话仍保持“头像 + 正文”的阅读节奏。 */
+  .agh-message--assistant.agh-message--rich {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .agh-message--rich > .agh-message__avatar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+  }
+
+  .agh-message--rich > .agh-message__content {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 4px;
+  }
+
+  .agh-message--rich .agh-message__content > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .agh-message--rich .agh-message__meta {
+    grid-row: 1;
+    align-self: center;
+    margin-bottom: 0;
+  }
+
+  .agh-message--rich .agh-message__content > :is(
+    .aghw,
+    .agh-ask,
+    .agh-ask-note,
+    .agh-proof,
+    .agh-reading-card,
+    .agh-reading-report,
+    .agh-knowledge-card,
+    .agh-vision-result,
+    .agh-case-summary,
+    .agh-chart-card
+  ) {
+    grid-column: 1 / -1;
+  }
+
+  .agh-message--rich .agh-message__content > :is(.aghw, .agh-ask) {
+    margin-top: 12px;
+  }
+
+  .agh-ask {
+    padding: 12px;
+  }
+
+  .agh-ask > p {
+    margin-bottom: 10px;
+  }
+
+  .agh-number-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .agh-number-row input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .agh-number-row button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .agh-saved-profiles > div {
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .agh-saved-profiles > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  .agh-saved-profiles button,
+  .agh-fengshui-form .agh-saved-profiles button {
+    flex: 0 0 auto;
+  }
+
+  .agh-fengshui-form {
+    padding: 14px;
+  }
+
+  .agh-birth-flow {
+    width: 100%;
+  }
+
+  .agh-birth-head {
+    min-height: 56px;
+    padding: 9px 14px 8px;
+  }
+
+  .agh-birth-progress {
+    padding-inline: 14px;
+  }
+
+  .agh-birth-step {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .agh-birth-step--date {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .agh-birth-date {
+    max-width: none;
+  }
+
+  .agh-birth-date__native {
+    display: grid;
+    gap: 7px;
+  }
+
+  .agh-birth-date__native > span {
+    color: rgba(244, 236, 220, 0.58);
+    font-size: var(--agh-type-caption);
+  }
+
+  .agh-birth-date__native > input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid rgba(213, 176, 106, 0.34);
+    border-radius: 10px;
+    color: var(--agh-cream);
+    background: rgba(0, 0, 0, 0.3);
+    font-size: var(--agh-type-body);
+    color-scheme: dark;
+  }
+
+  .agh-birth-date__native > small {
+    color: rgba(244, 236, 220, 0.42);
+    font-size: var(--agh-type-micro);
+    line-height: 1.5;
+  }
+
+  .agh-birth-date > :is(.agh-date-selected, .agh-date-picker) {
+    display: none;
+  }
+
+  .agh-birth-question h4 {
+    font-size: 18px;
+  }
+
+  .agh-shichen-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .agh-birth-flow .agh-shichen-grid button {
+    min-height: 48px;
+  }
+
+  .agh-birth-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .agh-exact-time {
+    display: grid;
+    gap: 8px;
+  }
+
+  .agh-birth-actions {
+    min-height: 58px;
+    padding-inline: 14px;
+  }
+
+  .agh-vision-panel {
+    max-height: calc(100dvh - 150px);
+  }
+
+  .agh-fengshui-fields > label:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .agh-vision-result dl > div {
+    grid-template-columns: 76px 1fr;
+  }
+
+  .agh-vision-result > header {
+    min-height: 82px;
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-portrait-wrap,
+  .agh-composer-wrap,
+  .agh-message,
+  .agh-home,
+  .agh-thinking i {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* 结构化问询期间 composer 已收起，把原先预留给它的空间还给当前组件。 */
+.agh-root--pending-ask .agh-thread {
+  bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .agh-root--pending-ask .agh-thread {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+/* 缘主上滑回看时出现：流式期间不再无条件把视口拽回底部（见 stickToBottom），
+   但也不能让他找不回最新那句。压在对话区右下、输入区上方。 */
+.agh-backtolatest {
+  position: absolute;
+  right: 18px;
+  bottom: 130px;
+  z-index: 6;
+  padding: 7px 14px;
+  border: 1px solid rgba(198, 168, 106, 0.42);
+  border-radius: 999px;
+  background: rgba(24, 20, 16, 0.82);
+  backdrop-filter: blur(6px);
+  color: #e8dcc0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.agh-backtolatest:hover { border-color: rgba(198, 168, 106, 0.7); }
+.agh-backtolatest:focus-visible { outline: 2px solid rgba(198, 168, 106, 0.9); outline-offset: 2px; }
+
+/* 流式期间关掉平滑滚动：打字机每帧都在把内容顶高，一帧一次平滑滚动会互相打断，
+   看着像在抖。用 class 而不是 scrollTo 的 behavior:'instant'——后者 Safari 15.4
+   才支持，低于本项目构建目标，不认识它的内核会抛 TypeError 把跟随整个打没。 */
+/* 流式期间曾经挂 .agh-thread--instant 关掉平滑滚动，因为那时是每帧都滚
+   （打字机 18ms 一帧，一秒 55 次平滑滚动互相打断，看着像在抖）。
+   现在跟随只在**行数真的变了**时触发，平滑滚动反而是消除跳动感的那一半：
+   换行带来的 29px 位移滑过去，而不是瞬移。类留着但不再有人加，
+   删掉是为了不让下一个人以为流式还在走瞬时那条路。 */
+
+/* 正在流式的那一段：把重排关在气泡里。
+   逐字追加会不断触发布局计算，contain 让浏览器知道这块的尺寸变化
+   不必回头重算兄弟节点——长对话里气泡多，差别看得出来。 */
+.agh-message__body { contain: layout style; }
+
+/* 参详痕迹跟在三个点后面。第二轮起等待层（全屏面板）不再出现——它本就不该
+   盖住已有对话——而排盘、查典籍那十几秒缘主从前只能看着三个点。 */
+.agh-thinking__note {
+  margin-left: 8px;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: rgba(232, 220, 192, 0.5);
+  vertical-align: middle;
+}
+
+/* 断线续取期间的一句话。这一段从前界面完全沉默——气泡停在半句话，
+   尾部的闪烁光标与正常流式一模一样，缘主只看得出「卡住了」，而输入框还锁着。 */
+.agh-reconnecting {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 132px;
+  z-index: 6;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(24, 20, 16, 0.86);
+  border: 1px solid rgba(198, 168, 106, 0.3);
+  font-size: 12.5px;
+  color: rgba(232, 220, 192, 0.78);
+  white-space: nowrap;
+}

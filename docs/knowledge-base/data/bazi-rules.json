@@ -1,0 +1,6018 @@
+{
+  "_meta": {
+    "name": "八字四柱规则表（不含历法引擎）",
+    "version": "1.0.0",
+    "generatedBy": "build-bazi.mjs",
+    "generatedAt": "2026-07-20",
+    "source": [
+      "《渊海子平》(宋·徐大升)",
+      "《三命通会》(明·万民英)",
+      "《子平真诠》(清·沈孝瞻)",
+      "《穷通宝鉴》",
+      "本仓库 docs/knowledge-base/13-八字四柱.md",
+      "本仓库 docs/knowledge-base/99-数据校验报告.md（默认口径）"
+    ],
+    "sourceIds": [
+      "SCAN-SANMING-1578",
+      "TEXT-YUANHAI-CTP"
+    ],
+    "conventions": {
+      "ganOrder": [
+        "甲",
+        "乙",
+        "丙",
+        "丁",
+        "戊",
+        "己",
+        "庚",
+        "辛",
+        "壬",
+        "癸"
+      ],
+      "zhiOrder": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ],
+      "shiShenZhiRule": "地支取「本气藏干」天干阴阳定十神（藏干本气口径，消解子午巳亥阴阳分歧）",
+      "changShengRule": "阳干顺行、阴干逆行（锁《子平真诠》逆行说）",
+      "dayBoundaryDefault": "00:00 换日、23:00 起子时（可配置）"
+    },
+    "excludes": {
+      "note": "本规则表不内嵌以下历法计算；当前实验性实现位于 agent/src，精度与验证边界见 05-历法与时间基准.md：",
+      "items": [
+        "二十四节气交节时刻（决定年/月柱边界）",
+        "真太阳时（经度校正 + 均时差，影响时柱/命宫）",
+        "连续干支纪日（日柱锚点，须多源万年历交叉校准防 ±1 日）"
+      ]
+    },
+    "anchorsPassed": [
+      "五虎遁·甲年正月=丙寅",
+      "五虎遁·己年正月=丙寅",
+      "五虎遁·乙年正月=戊寅",
+      "五虎遁·庚年正月=戊寅",
+      "五虎遁·丙年正月=庚寅",
+      "五虎遁·辛年正月=庚寅",
+      "五虎遁·丁年正月=壬寅",
+      "五虎遁·壬年正月=壬寅",
+      "五虎遁·戊年正月=甲寅",
+      "五虎遁·癸年正月=甲寅",
+      "五鼠遁·甲日子时=甲子",
+      "五鼠遁·己日子时=甲子",
+      "五鼠遁·乙日子时=丙子",
+      "五鼠遁·庚日子时=丙子",
+      "五鼠遁·丙日子时=戊子",
+      "五鼠遁·辛日子时=戊子",
+      "五鼠遁·丁日子时=庚子",
+      "五鼠遁·壬日子时=庚子",
+      "五鼠遁·戊日子时=壬子",
+      "五鼠遁·癸日子时=壬子",
+      "十神·甲见甲=比肩",
+      "十神·甲见乙=劫财",
+      "十神·甲见丙=食神",
+      "十神·甲见丁=伤官",
+      "十神·甲见戊=偏财",
+      "十神·甲见己=正财",
+      "十神·甲见庚=七杀",
+      "十神·甲见辛=正官",
+      "十神·甲见壬=偏印",
+      "十神·甲见癸=正印",
+      "十神·甲见酉(本气)=正官",
+      "长生·甲长生=亥",
+      "长生·甲临官=寅",
+      "长生·甲帝旺=卯",
+      "长生·乙长生=午(逆行)",
+      "神煞·禄神甲=寅",
+      "神煞·羊刃甲=卯",
+      "神煞·天乙甲=丑未",
+      "神煞·甲子旬空=戌亥",
+      "神煞·桃花申子辰=酉",
+      "神煞·驿马寅午戌=申",
+      "六十甲子·60组"
+    ],
+    "notes": [
+      "十神矩阵、五虎遁、五鼠遁、六十甲子、十二长生、空亡均程序生成并 assert，未手抄。",
+      "藏干力量占比(60/30/10, 70/30) 为估值口径，disputed；精细旺衰须另锁量化方案。",
+      "月令司令分野(siLing) 多版本并存（尤 巳/申/亥），标 disputed；采《三命通会·论支元藏遁》一系。",
+      "天乙贵人采「甲戊庚牛羊…六辛逢马虎」版；另有「庚辛逢虎马」版(庚→寅午、辛→丑/…)，落地须锁单一底本。",
+      "羊刃仅列五阳干；阴干羊刃(乙辰/丁己未/辛戌/癸丑)有无及取位各派争议，未入默认。",
+      "地支纪序阴阳(zhiYinYangByOrder)与藏干本气阴阳在子午巳亥四支结论相反；取十神用本气口径。"
+    ]
+  },
+  "constants": {
+    "tianGan": [
+      {
+        "idx": 0,
+        "gan": "甲",
+        "wuxing": "木",
+        "yinYang": "阳"
+      },
+      {
+        "idx": 1,
+        "gan": "乙",
+        "wuxing": "木",
+        "yinYang": "阴"
+      },
+      {
+        "idx": 2,
+        "gan": "丙",
+        "wuxing": "火",
+        "yinYang": "阳"
+      },
+      {
+        "idx": 3,
+        "gan": "丁",
+        "wuxing": "火",
+        "yinYang": "阴"
+      },
+      {
+        "idx": 4,
+        "gan": "戊",
+        "wuxing": "土",
+        "yinYang": "阳"
+      },
+      {
+        "idx": 5,
+        "gan": "己",
+        "wuxing": "土",
+        "yinYang": "阴"
+      },
+      {
+        "idx": 6,
+        "gan": "庚",
+        "wuxing": "金",
+        "yinYang": "阳"
+      },
+      {
+        "idx": 7,
+        "gan": "辛",
+        "wuxing": "金",
+        "yinYang": "阴"
+      },
+      {
+        "idx": 8,
+        "gan": "壬",
+        "wuxing": "水",
+        "yinYang": "阳"
+      },
+      {
+        "idx": 9,
+        "gan": "癸",
+        "wuxing": "水",
+        "yinYang": "阴"
+      }
+    ],
+    "diZhi": [
+      {
+        "idx": 0,
+        "zhi": "子",
+        "wuxing": "水",
+        "yinYangByOrder": "阳",
+        "yinYangByBenQi": "阴",
+        "shengXiao": "鼠",
+        "hour": "23:00–01:00"
+      },
+      {
+        "idx": 1,
+        "zhi": "丑",
+        "wuxing": "土",
+        "yinYangByOrder": "阴",
+        "yinYangByBenQi": "阴",
+        "shengXiao": "牛",
+        "hour": "01:00–03:00"
+      },
+      {
+        "idx": 2,
+        "zhi": "寅",
+        "wuxing": "木",
+        "yinYangByOrder": "阳",
+        "yinYangByBenQi": "阳",
+        "shengXiao": "虎",
+        "hour": "03:00–05:00"
+      },
+      {
+        "idx": 3,
+        "zhi": "卯",
+        "wuxing": "木",
+        "yinYangByOrder": "阴",
+        "yinYangByBenQi": "阴",
+        "shengXiao": "兔",
+        "hour": "05:00–07:00"
+      },
+      {
+        "idx": 4,
+        "zhi": "辰",
+        "wuxing": "土",
+        "yinYangByOrder": "阳",
+        "yinYangByBenQi": "阳",
+        "shengXiao": "龙",
+        "hour": "07:00–09:00"
+      },
+      {
+        "idx": 5,
+        "zhi": "巳",
+        "wuxing": "火",
+        "yinYangByOrder": "阴",
+        "yinYangByBenQi": "阳",
+        "shengXiao": "蛇",
+        "hour": "09:00–11:00"
+      },
+      {
+        "idx": 6,
+        "zhi": "午",
+        "wuxing": "火",
+        "yinYangByOrder": "阳",
+        "yinYangByBenQi": "阴",
+        "shengXiao": "马",
+        "hour": "11:00–13:00"
+      },
+      {
+        "idx": 7,
+        "zhi": "未",
+        "wuxing": "土",
+        "yinYangByOrder": "阴",
+        "yinYangByBenQi": "阴",
+        "shengXiao": "羊",
+        "hour": "13:00–15:00"
+      },
+      {
+        "idx": 8,
+        "zhi": "申",
+        "wuxing": "金",
+        "yinYangByOrder": "阳",
+        "yinYangByBenQi": "阳",
+        "shengXiao": "猴",
+        "hour": "15:00–17:00"
+      },
+      {
+        "idx": 9,
+        "zhi": "酉",
+        "wuxing": "金",
+        "yinYangByOrder": "阴",
+        "yinYangByBenQi": "阴",
+        "shengXiao": "鸡",
+        "hour": "17:00–19:00"
+      },
+      {
+        "idx": 10,
+        "zhi": "戌",
+        "wuxing": "土",
+        "yinYangByOrder": "阳",
+        "yinYangByBenQi": "阳",
+        "shengXiao": "狗",
+        "hour": "19:00–21:00"
+      },
+      {
+        "idx": 11,
+        "zhi": "亥",
+        "wuxing": "水",
+        "yinYangByOrder": "阴",
+        "yinYangByBenQi": "阳",
+        "shengXiao": "猪",
+        "hour": "21:00–23:00"
+      }
+    ],
+    "wuXingSheng": {
+      "木": "火",
+      "火": "土",
+      "土": "金",
+      "金": "水",
+      "水": "木"
+    },
+    "wuXingKe": {
+      "木": "土",
+      "土": "水",
+      "水": "火",
+      "火": "金",
+      "金": "木"
+    },
+    "zhiYinYangDispute": {
+      "disputed": true,
+      "note": "地支阴阳两套：纪序阴阳(子阳午阳巳阴亥阴) vs 藏干本气阴阳(子阴午阴巳阳亥阳)。计算锁纪序，取十神用本气。",
+      "byOrder": {
+        "子": "阳",
+        "丑": "阴",
+        "寅": "阳",
+        "卯": "阴",
+        "辰": "阳",
+        "巳": "阴",
+        "午": "阳",
+        "未": "阴",
+        "申": "阳",
+        "酉": "阴",
+        "戌": "阳",
+        "亥": "阴"
+      },
+      "byBenQi": {
+        "子": "阴",
+        "丑": "阴",
+        "寅": "阳",
+        "卯": "阴",
+        "辰": "阳",
+        "巳": "阳",
+        "午": "阴",
+        "未": "阴",
+        "申": "阳",
+        "酉": "阴",
+        "戌": "阳",
+        "亥": "阳"
+      }
+    }
+  },
+  "liuShiJiaZi": [
+    {
+      "index": 1,
+      "ganIdx": 0,
+      "zhiIdx": 0,
+      "gan": "甲",
+      "zhi": "子",
+      "ganzhi": "甲子"
+    },
+    {
+      "index": 2,
+      "ganIdx": 1,
+      "zhiIdx": 1,
+      "gan": "乙",
+      "zhi": "丑",
+      "ganzhi": "乙丑"
+    },
+    {
+      "index": 3,
+      "ganIdx": 2,
+      "zhiIdx": 2,
+      "gan": "丙",
+      "zhi": "寅",
+      "ganzhi": "丙寅"
+    },
+    {
+      "index": 4,
+      "ganIdx": 3,
+      "zhiIdx": 3,
+      "gan": "丁",
+      "zhi": "卯",
+      "ganzhi": "丁卯"
+    },
+    {
+      "index": 5,
+      "ganIdx": 4,
+      "zhiIdx": 4,
+      "gan": "戊",
+      "zhi": "辰",
+      "ganzhi": "戊辰"
+    },
+    {
+      "index": 6,
+      "ganIdx": 5,
+      "zhiIdx": 5,
+      "gan": "己",
+      "zhi": "巳",
+      "ganzhi": "己巳"
+    },
+    {
+      "index": 7,
+      "ganIdx": 6,
+      "zhiIdx": 6,
+      "gan": "庚",
+      "zhi": "午",
+      "ganzhi": "庚午"
+    },
+    {
+      "index": 8,
+      "ganIdx": 7,
+      "zhiIdx": 7,
+      "gan": "辛",
+      "zhi": "未",
+      "ganzhi": "辛未"
+    },
+    {
+      "index": 9,
+      "ganIdx": 8,
+      "zhiIdx": 8,
+      "gan": "壬",
+      "zhi": "申",
+      "ganzhi": "壬申"
+    },
+    {
+      "index": 10,
+      "ganIdx": 9,
+      "zhiIdx": 9,
+      "gan": "癸",
+      "zhi": "酉",
+      "ganzhi": "癸酉"
+    },
+    {
+      "index": 11,
+      "ganIdx": 0,
+      "zhiIdx": 10,
+      "gan": "甲",
+      "zhi": "戌",
+      "ganzhi": "甲戌"
+    },
+    {
+      "index": 12,
+      "ganIdx": 1,
+      "zhiIdx": 11,
+      "gan": "乙",
+      "zhi": "亥",
+      "ganzhi": "乙亥"
+    },
+    {
+      "index": 13,
+      "ganIdx": 2,
+      "zhiIdx": 0,
+      "gan": "丙",
+      "zhi": "子",
+      "ganzhi": "丙子"
+    },
+    {
+      "index": 14,
+      "ganIdx": 3,
+      "zhiIdx": 1,
+      "gan": "丁",
+      "zhi": "丑",
+      "ganzhi": "丁丑"
+    },
+    {
+      "index": 15,
+      "ganIdx": 4,
+      "zhiIdx": 2,
+      "gan": "戊",
+      "zhi": "寅",
+      "ganzhi": "戊寅"
+    },
+    {
+      "index": 16,
+      "ganIdx": 5,
+      "zhiIdx": 3,
+      "gan": "己",
+      "zhi": "卯",
+      "ganzhi": "己卯"
+    },
+    {
+      "index": 17,
+      "ganIdx": 6,
+      "zhiIdx": 4,
+      "gan": "庚",
+      "zhi": "辰",
+      "ganzhi": "庚辰"
+    },
+    {
+      "index": 18,
+      "ganIdx": 7,
+      "zhiIdx": 5,
+      "gan": "辛",
+      "zhi": "巳",
+      "ganzhi": "辛巳"
+    },
+    {
+      "index": 19,
+      "ganIdx": 8,
+      "zhiIdx": 6,
+      "gan": "壬",
+      "zhi": "午",
+      "ganzhi": "壬午"
+    },
+    {
+      "index": 20,
+      "ganIdx": 9,
+      "zhiIdx": 7,
+      "gan": "癸",
+      "zhi": "未",
+      "ganzhi": "癸未"
+    },
+    {
+      "index": 21,
+      "ganIdx": 0,
+      "zhiIdx": 8,
+      "gan": "甲",
+      "zhi": "申",
+      "ganzhi": "甲申"
+    },
+    {
+      "index": 22,
+      "ganIdx": 1,
+      "zhiIdx": 9,
+      "gan": "乙",
+      "zhi": "酉",
+      "ganzhi": "乙酉"
+    },
+    {
+      "index": 23,
+      "ganIdx": 2,
+      "zhiIdx": 10,
+      "gan": "丙",
+      "zhi": "戌",
+      "ganzhi": "丙戌"
+    },
+    {
+      "index": 24,
+      "ganIdx": 3,
+      "zhiIdx": 11,
+      "gan": "丁",
+      "zhi": "亥",
+      "ganzhi": "丁亥"
+    },
+    {
+      "index": 25,
+      "ganIdx": 4,
+      "zhiIdx": 0,
+      "gan": "戊",
+      "zhi": "子",
+      "ganzhi": "戊子"
+    },
+    {
+      "index": 26,
+      "ganIdx": 5,
+      "zhiIdx": 1,
+      "gan": "己",
+      "zhi": "丑",
+      "ganzhi": "己丑"
+    },
+    {
+      "index": 27,
+      "ganIdx": 6,
+      "zhiIdx": 2,
+      "gan": "庚",
+      "zhi": "寅",
+      "ganzhi": "庚寅"
+    },
+    {
+      "index": 28,
+      "ganIdx": 7,
+      "zhiIdx": 3,
+      "gan": "辛",
+      "zhi": "卯",
+      "ganzhi": "辛卯"
+    },
+    {
+      "index": 29,
+      "ganIdx": 8,
+      "zhiIdx": 4,
+      "gan": "壬",
+      "zhi": "辰",
+      "ganzhi": "壬辰"
+    },
+    {
+      "index": 30,
+      "ganIdx": 9,
+      "zhiIdx": 5,
+      "gan": "癸",
+      "zhi": "巳",
+      "ganzhi": "癸巳"
+    },
+    {
+      "index": 31,
+      "ganIdx": 0,
+      "zhiIdx": 6,
+      "gan": "甲",
+      "zhi": "午",
+      "ganzhi": "甲午"
+    },
+    {
+      "index": 32,
+      "ganIdx": 1,
+      "zhiIdx": 7,
+      "gan": "乙",
+      "zhi": "未",
+      "ganzhi": "乙未"
+    },
+    {
+      "index": 33,
+      "ganIdx": 2,
+      "zhiIdx": 8,
+      "gan": "丙",
+      "zhi": "申",
+      "ganzhi": "丙申"
+    },
+    {
+      "index": 34,
+      "ganIdx": 3,
+      "zhiIdx": 9,
+      "gan": "丁",
+      "zhi": "酉",
+      "ganzhi": "丁酉"
+    },
+    {
+      "index": 35,
+      "ganIdx": 4,
+      "zhiIdx": 10,
+      "gan": "戊",
+      "zhi": "戌",
+      "ganzhi": "戊戌"
+    },
+    {
+      "index": 36,
+      "ganIdx": 5,
+      "zhiIdx": 11,
+      "gan": "己",
+      "zhi": "亥",
+      "ganzhi": "己亥"
+    },
+    {
+      "index": 37,
+      "ganIdx": 6,
+      "zhiIdx": 0,
+      "gan": "庚",
+      "zhi": "子",
+      "ganzhi": "庚子"
+    },
+    {
+      "index": 38,
+      "ganIdx": 7,
+      "zhiIdx": 1,
+      "gan": "辛",
+      "zhi": "丑",
+      "ganzhi": "辛丑"
+    },
+    {
+      "index": 39,
+      "ganIdx": 8,
+      "zhiIdx": 2,
+      "gan": "壬",
+      "zhi": "寅",
+      "ganzhi": "壬寅"
+    },
+    {
+      "index": 40,
+      "ganIdx": 9,
+      "zhiIdx": 3,
+      "gan": "癸",
+      "zhi": "卯",
+      "ganzhi": "癸卯"
+    },
+    {
+      "index": 41,
+      "ganIdx": 0,
+      "zhiIdx": 4,
+      "gan": "甲",
+      "zhi": "辰",
+      "ganzhi": "甲辰"
+    },
+    {
+      "index": 42,
+      "ganIdx": 1,
+      "zhiIdx": 5,
+      "gan": "乙",
+      "zhi": "巳",
+      "ganzhi": "乙巳"
+    },
+    {
+      "index": 43,
+      "ganIdx": 2,
+      "zhiIdx": 6,
+      "gan": "丙",
+      "zhi": "午",
+      "ganzhi": "丙午"
+    },
+    {
+      "index": 44,
+      "ganIdx": 3,
+      "zhiIdx": 7,
+      "gan": "丁",
+      "zhi": "未",
+      "ganzhi": "丁未"
+    },
+    {
+      "index": 45,
+      "ganIdx": 4,
+      "zhiIdx": 8,
+      "gan": "戊",
+      "zhi": "申",
+      "ganzhi": "戊申"
+    },
+    {
+      "index": 46,
+      "ganIdx": 5,
+      "zhiIdx": 9,
+      "gan": "己",
+      "zhi": "酉",
+      "ganzhi": "己酉"
+    },
+    {
+      "index": 47,
+      "ganIdx": 6,
+      "zhiIdx": 10,
+      "gan": "庚",
+      "zhi": "戌",
+      "ganzhi": "庚戌"
+    },
+    {
+      "index": 48,
+      "ganIdx": 7,
+      "zhiIdx": 11,
+      "gan": "辛",
+      "zhi": "亥",
+      "ganzhi": "辛亥"
+    },
+    {
+      "index": 49,
+      "ganIdx": 8,
+      "zhiIdx": 0,
+      "gan": "壬",
+      "zhi": "子",
+      "ganzhi": "壬子"
+    },
+    {
+      "index": 50,
+      "ganIdx": 9,
+      "zhiIdx": 1,
+      "gan": "癸",
+      "zhi": "丑",
+      "ganzhi": "癸丑"
+    },
+    {
+      "index": 51,
+      "ganIdx": 0,
+      "zhiIdx": 2,
+      "gan": "甲",
+      "zhi": "寅",
+      "ganzhi": "甲寅"
+    },
+    {
+      "index": 52,
+      "ganIdx": 1,
+      "zhiIdx": 3,
+      "gan": "乙",
+      "zhi": "卯",
+      "ganzhi": "乙卯"
+    },
+    {
+      "index": 53,
+      "ganIdx": 2,
+      "zhiIdx": 4,
+      "gan": "丙",
+      "zhi": "辰",
+      "ganzhi": "丙辰"
+    },
+    {
+      "index": 54,
+      "ganIdx": 3,
+      "zhiIdx": 5,
+      "gan": "丁",
+      "zhi": "巳",
+      "ganzhi": "丁巳"
+    },
+    {
+      "index": 55,
+      "ganIdx": 4,
+      "zhiIdx": 6,
+      "gan": "戊",
+      "zhi": "午",
+      "ganzhi": "戊午"
+    },
+    {
+      "index": 56,
+      "ganIdx": 5,
+      "zhiIdx": 7,
+      "gan": "己",
+      "zhi": "未",
+      "ganzhi": "己未"
+    },
+    {
+      "index": 57,
+      "ganIdx": 6,
+      "zhiIdx": 8,
+      "gan": "庚",
+      "zhi": "申",
+      "ganzhi": "庚申"
+    },
+    {
+      "index": 58,
+      "ganIdx": 7,
+      "zhiIdx": 9,
+      "gan": "辛",
+      "zhi": "酉",
+      "ganzhi": "辛酉"
+    },
+    {
+      "index": 59,
+      "ganIdx": 8,
+      "zhiIdx": 10,
+      "gan": "壬",
+      "zhi": "戌",
+      "ganzhi": "壬戌"
+    },
+    {
+      "index": 60,
+      "ganIdx": 9,
+      "zhiIdx": 11,
+      "gan": "癸",
+      "zhi": "亥",
+      "ganzhi": "癸亥"
+    }
+  ],
+  "wuhuDun": {
+    "_desc": "五虎遁月：年干 → 正月(寅)起何干支，及全年 12 月干支。月支恒定(寅起顺行)，仅月干随年干变。",
+    "_formula": "正月干序 = (年干序*2 + 2) mod 10；月支自寅(2)顺行、月干顺延。",
+    "byYearGan": {
+      "甲": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "丙",
+          "ganzhi": "丙寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "丁",
+          "ganzhi": "丁卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "戊",
+          "ganzhi": "戊辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "己",
+          "ganzhi": "己巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "庚",
+          "ganzhi": "庚午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "辛",
+          "ganzhi": "辛未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "壬",
+          "ganzhi": "壬申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "癸",
+          "ganzhi": "癸酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "甲",
+          "ganzhi": "甲戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "乙",
+          "ganzhi": "乙亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "丙",
+          "ganzhi": "丙子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "丁",
+          "ganzhi": "丁丑"
+        }
+      ],
+      "乙": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "戊",
+          "ganzhi": "戊寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "己",
+          "ganzhi": "己卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "庚",
+          "ganzhi": "庚辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "辛",
+          "ganzhi": "辛巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "壬",
+          "ganzhi": "壬午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "癸",
+          "ganzhi": "癸未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "甲",
+          "ganzhi": "甲申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "乙",
+          "ganzhi": "乙酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "丙",
+          "ganzhi": "丙戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "丁",
+          "ganzhi": "丁亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "戊",
+          "ganzhi": "戊子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "己",
+          "ganzhi": "己丑"
+        }
+      ],
+      "丙": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "庚",
+          "ganzhi": "庚寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "辛",
+          "ganzhi": "辛卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "壬",
+          "ganzhi": "壬辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "癸",
+          "ganzhi": "癸巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "甲",
+          "ganzhi": "甲午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "乙",
+          "ganzhi": "乙未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "丙",
+          "ganzhi": "丙申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "丁",
+          "ganzhi": "丁酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "戊",
+          "ganzhi": "戊戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "己",
+          "ganzhi": "己亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "庚",
+          "ganzhi": "庚子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "辛",
+          "ganzhi": "辛丑"
+        }
+      ],
+      "丁": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "壬",
+          "ganzhi": "壬寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "癸",
+          "ganzhi": "癸卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "甲",
+          "ganzhi": "甲辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "乙",
+          "ganzhi": "乙巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "丙",
+          "ganzhi": "丙午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "丁",
+          "ganzhi": "丁未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "戊",
+          "ganzhi": "戊申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "己",
+          "ganzhi": "己酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "庚",
+          "ganzhi": "庚戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "辛",
+          "ganzhi": "辛亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "壬",
+          "ganzhi": "壬子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "癸",
+          "ganzhi": "癸丑"
+        }
+      ],
+      "戊": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "甲",
+          "ganzhi": "甲寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "乙",
+          "ganzhi": "乙卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "丙",
+          "ganzhi": "丙辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "丁",
+          "ganzhi": "丁巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "戊",
+          "ganzhi": "戊午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "己",
+          "ganzhi": "己未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "庚",
+          "ganzhi": "庚申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "辛",
+          "ganzhi": "辛酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "壬",
+          "ganzhi": "壬戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "癸",
+          "ganzhi": "癸亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "甲",
+          "ganzhi": "甲子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "乙",
+          "ganzhi": "乙丑"
+        }
+      ],
+      "己": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "丙",
+          "ganzhi": "丙寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "丁",
+          "ganzhi": "丁卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "戊",
+          "ganzhi": "戊辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "己",
+          "ganzhi": "己巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "庚",
+          "ganzhi": "庚午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "辛",
+          "ganzhi": "辛未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "壬",
+          "ganzhi": "壬申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "癸",
+          "ganzhi": "癸酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "甲",
+          "ganzhi": "甲戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "乙",
+          "ganzhi": "乙亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "丙",
+          "ganzhi": "丙子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "丁",
+          "ganzhi": "丁丑"
+        }
+      ],
+      "庚": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "戊",
+          "ganzhi": "戊寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "己",
+          "ganzhi": "己卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "庚",
+          "ganzhi": "庚辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "辛",
+          "ganzhi": "辛巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "壬",
+          "ganzhi": "壬午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "癸",
+          "ganzhi": "癸未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "甲",
+          "ganzhi": "甲申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "乙",
+          "ganzhi": "乙酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "丙",
+          "ganzhi": "丙戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "丁",
+          "ganzhi": "丁亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "戊",
+          "ganzhi": "戊子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "己",
+          "ganzhi": "己丑"
+        }
+      ],
+      "辛": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "庚",
+          "ganzhi": "庚寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "辛",
+          "ganzhi": "辛卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "壬",
+          "ganzhi": "壬辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "癸",
+          "ganzhi": "癸巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "甲",
+          "ganzhi": "甲午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "乙",
+          "ganzhi": "乙未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "丙",
+          "ganzhi": "丙申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "丁",
+          "ganzhi": "丁酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "戊",
+          "ganzhi": "戊戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "己",
+          "ganzhi": "己亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "庚",
+          "ganzhi": "庚子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "辛",
+          "ganzhi": "辛丑"
+        }
+      ],
+      "壬": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "壬",
+          "ganzhi": "壬寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "癸",
+          "ganzhi": "癸卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "甲",
+          "ganzhi": "甲辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "乙",
+          "ganzhi": "乙巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "丙",
+          "ganzhi": "丙午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "丁",
+          "ganzhi": "丁未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "戊",
+          "ganzhi": "戊申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "己",
+          "ganzhi": "己酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "庚",
+          "ganzhi": "庚戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "辛",
+          "ganzhi": "辛亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "壬",
+          "ganzhi": "壬子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "癸",
+          "ganzhi": "癸丑"
+        }
+      ],
+      "癸": [
+        {
+          "monthIndex": 1,
+          "label": "正月",
+          "jie": "立春",
+          "zhi": "寅",
+          "gan": "甲",
+          "ganzhi": "甲寅"
+        },
+        {
+          "monthIndex": 2,
+          "label": "二月",
+          "jie": "惊蛰",
+          "zhi": "卯",
+          "gan": "乙",
+          "ganzhi": "乙卯"
+        },
+        {
+          "monthIndex": 3,
+          "label": "三月",
+          "jie": "清明",
+          "zhi": "辰",
+          "gan": "丙",
+          "ganzhi": "丙辰"
+        },
+        {
+          "monthIndex": 4,
+          "label": "四月",
+          "jie": "立夏",
+          "zhi": "巳",
+          "gan": "丁",
+          "ganzhi": "丁巳"
+        },
+        {
+          "monthIndex": 5,
+          "label": "五月",
+          "jie": "芒种",
+          "zhi": "午",
+          "gan": "戊",
+          "ganzhi": "戊午"
+        },
+        {
+          "monthIndex": 6,
+          "label": "六月",
+          "jie": "小暑",
+          "zhi": "未",
+          "gan": "己",
+          "ganzhi": "己未"
+        },
+        {
+          "monthIndex": 7,
+          "label": "七月",
+          "jie": "立秋",
+          "zhi": "申",
+          "gan": "庚",
+          "ganzhi": "庚申"
+        },
+        {
+          "monthIndex": 8,
+          "label": "八月",
+          "jie": "白露",
+          "zhi": "酉",
+          "gan": "辛",
+          "ganzhi": "辛酉"
+        },
+        {
+          "monthIndex": 9,
+          "label": "九月",
+          "jie": "寒露",
+          "zhi": "戌",
+          "gan": "壬",
+          "ganzhi": "壬戌"
+        },
+        {
+          "monthIndex": 10,
+          "label": "十月",
+          "jie": "立冬",
+          "zhi": "亥",
+          "gan": "癸",
+          "ganzhi": "癸亥"
+        },
+        {
+          "monthIndex": 11,
+          "label": "十一月",
+          "jie": "大雪",
+          "zhi": "子",
+          "gan": "甲",
+          "ganzhi": "甲子"
+        },
+        {
+          "monthIndex": 12,
+          "label": "十二月",
+          "jie": "小寒",
+          "zhi": "丑",
+          "gan": "乙",
+          "ganzhi": "乙丑"
+        }
+      ]
+    }
+  },
+  "wushuDun": {
+    "_desc": "五鼠遁时：日干 → 子时起何干支，及全日 12 时辰干支。时支恒定(子起顺行)，仅时干随日干变。",
+    "_formula": "子时干序 = (日干序*2) mod 10；时支自子(0)顺行、时干顺延。",
+    "byDayGan": {
+      "甲": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "甲",
+          "ganzhi": "甲子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "乙",
+          "ganzhi": "乙丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "丙",
+          "ganzhi": "丙寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "丁",
+          "ganzhi": "丁卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "戊",
+          "ganzhi": "戊辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "己",
+          "ganzhi": "己巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "庚",
+          "ganzhi": "庚午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "辛",
+          "ganzhi": "辛未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "壬",
+          "ganzhi": "壬申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "癸",
+          "ganzhi": "癸酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "甲",
+          "ganzhi": "甲戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "乙",
+          "ganzhi": "乙亥"
+        }
+      ],
+      "乙": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "丙",
+          "ganzhi": "丙子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "丁",
+          "ganzhi": "丁丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "戊",
+          "ganzhi": "戊寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "己",
+          "ganzhi": "己卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "庚",
+          "ganzhi": "庚辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "辛",
+          "ganzhi": "辛巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "壬",
+          "ganzhi": "壬午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "癸",
+          "ganzhi": "癸未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "甲",
+          "ganzhi": "甲申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "乙",
+          "ganzhi": "乙酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "丙",
+          "ganzhi": "丙戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "丁",
+          "ganzhi": "丁亥"
+        }
+      ],
+      "丙": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "戊",
+          "ganzhi": "戊子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "己",
+          "ganzhi": "己丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "庚",
+          "ganzhi": "庚寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "辛",
+          "ganzhi": "辛卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "壬",
+          "ganzhi": "壬辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "癸",
+          "ganzhi": "癸巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "甲",
+          "ganzhi": "甲午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "乙",
+          "ganzhi": "乙未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "丙",
+          "ganzhi": "丙申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "丁",
+          "ganzhi": "丁酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "戊",
+          "ganzhi": "戊戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "己",
+          "ganzhi": "己亥"
+        }
+      ],
+      "丁": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "庚",
+          "ganzhi": "庚子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "辛",
+          "ganzhi": "辛丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "壬",
+          "ganzhi": "壬寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "癸",
+          "ganzhi": "癸卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "甲",
+          "ganzhi": "甲辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "乙",
+          "ganzhi": "乙巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "丙",
+          "ganzhi": "丙午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "丁",
+          "ganzhi": "丁未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "戊",
+          "ganzhi": "戊申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "己",
+          "ganzhi": "己酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "庚",
+          "ganzhi": "庚戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "辛",
+          "ganzhi": "辛亥"
+        }
+      ],
+      "戊": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "壬",
+          "ganzhi": "壬子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "癸",
+          "ganzhi": "癸丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "甲",
+          "ganzhi": "甲寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "乙",
+          "ganzhi": "乙卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "丙",
+          "ganzhi": "丙辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "丁",
+          "ganzhi": "丁巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "戊",
+          "ganzhi": "戊午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "己",
+          "ganzhi": "己未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "庚",
+          "ganzhi": "庚申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "辛",
+          "ganzhi": "辛酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "壬",
+          "ganzhi": "壬戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "癸",
+          "ganzhi": "癸亥"
+        }
+      ],
+      "己": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "甲",
+          "ganzhi": "甲子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "乙",
+          "ganzhi": "乙丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "丙",
+          "ganzhi": "丙寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "丁",
+          "ganzhi": "丁卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "戊",
+          "ganzhi": "戊辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "己",
+          "ganzhi": "己巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "庚",
+          "ganzhi": "庚午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "辛",
+          "ganzhi": "辛未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "壬",
+          "ganzhi": "壬申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "癸",
+          "ganzhi": "癸酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "甲",
+          "ganzhi": "甲戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "乙",
+          "ganzhi": "乙亥"
+        }
+      ],
+      "庚": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "丙",
+          "ganzhi": "丙子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "丁",
+          "ganzhi": "丁丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "戊",
+          "ganzhi": "戊寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "己",
+          "ganzhi": "己卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "庚",
+          "ganzhi": "庚辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "辛",
+          "ganzhi": "辛巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "壬",
+          "ganzhi": "壬午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "癸",
+          "ganzhi": "癸未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "甲",
+          "ganzhi": "甲申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "乙",
+          "ganzhi": "乙酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "丙",
+          "ganzhi": "丙戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "丁",
+          "ganzhi": "丁亥"
+        }
+      ],
+      "辛": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "戊",
+          "ganzhi": "戊子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "己",
+          "ganzhi": "己丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "庚",
+          "ganzhi": "庚寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "辛",
+          "ganzhi": "辛卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "壬",
+          "ganzhi": "壬辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "癸",
+          "ganzhi": "癸巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "甲",
+          "ganzhi": "甲午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "乙",
+          "ganzhi": "乙未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "丙",
+          "ganzhi": "丙申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "丁",
+          "ganzhi": "丁酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "戊",
+          "ganzhi": "戊戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "己",
+          "ganzhi": "己亥"
+        }
+      ],
+      "壬": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "庚",
+          "ganzhi": "庚子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "辛",
+          "ganzhi": "辛丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "壬",
+          "ganzhi": "壬寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "癸",
+          "ganzhi": "癸卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "甲",
+          "ganzhi": "甲辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "乙",
+          "ganzhi": "乙巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "丙",
+          "ganzhi": "丙午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "丁",
+          "ganzhi": "丁未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "戊",
+          "ganzhi": "戊申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "己",
+          "ganzhi": "己酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "庚",
+          "ganzhi": "庚戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "辛",
+          "ganzhi": "辛亥"
+        }
+      ],
+      "癸": [
+        {
+          "hourIndex": 1,
+          "zhi": "子",
+          "clock": "23:00–01:00",
+          "gan": "壬",
+          "ganzhi": "壬子"
+        },
+        {
+          "hourIndex": 2,
+          "zhi": "丑",
+          "clock": "01:00–03:00",
+          "gan": "癸",
+          "ganzhi": "癸丑"
+        },
+        {
+          "hourIndex": 3,
+          "zhi": "寅",
+          "clock": "03:00–05:00",
+          "gan": "甲",
+          "ganzhi": "甲寅"
+        },
+        {
+          "hourIndex": 4,
+          "zhi": "卯",
+          "clock": "05:00–07:00",
+          "gan": "乙",
+          "ganzhi": "乙卯"
+        },
+        {
+          "hourIndex": 5,
+          "zhi": "辰",
+          "clock": "07:00–09:00",
+          "gan": "丙",
+          "ganzhi": "丙辰"
+        },
+        {
+          "hourIndex": 6,
+          "zhi": "巳",
+          "clock": "09:00–11:00",
+          "gan": "丁",
+          "ganzhi": "丁巳"
+        },
+        {
+          "hourIndex": 7,
+          "zhi": "午",
+          "clock": "11:00–13:00",
+          "gan": "戊",
+          "ganzhi": "戊午"
+        },
+        {
+          "hourIndex": 8,
+          "zhi": "未",
+          "clock": "13:00–15:00",
+          "gan": "己",
+          "ganzhi": "己未"
+        },
+        {
+          "hourIndex": 9,
+          "zhi": "申",
+          "clock": "15:00–17:00",
+          "gan": "庚",
+          "ganzhi": "庚申"
+        },
+        {
+          "hourIndex": 10,
+          "zhi": "酉",
+          "clock": "17:00–19:00",
+          "gan": "辛",
+          "ganzhi": "辛酉"
+        },
+        {
+          "hourIndex": 11,
+          "zhi": "戌",
+          "clock": "19:00–21:00",
+          "gan": "壬",
+          "ganzhi": "壬戌"
+        },
+        {
+          "hourIndex": 12,
+          "zhi": "亥",
+          "clock": "21:00–23:00",
+          "gan": "癸",
+          "ganzhi": "癸亥"
+        }
+      ]
+    }
+  },
+  "cangGan": {
+    "_desc": "十二地支藏干（本气/中气/余气 + 力量占比估值）与月令司令分野(用事日数)。",
+    "_disputes": "力量占比 disputed；siLing 整表 disputed(多版本)。",
+    "byZhi": {
+      "子": {
+        "zhi": "子",
+        "zhiIdx": 0,
+        "benQi": "癸",
+        "stems": [
+          {
+            "gan": "癸",
+            "wuxing": "水",
+            "yinYang": "阴",
+            "role": "本气",
+            "weightPct": 100
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "壬",
+            "days": 10
+          },
+          {
+            "gan": "癸",
+            "days": 20
+          }
+        ]
+      },
+      "丑": {
+        "zhi": "丑",
+        "zhiIdx": 1,
+        "benQi": "己",
+        "stems": [
+          {
+            "gan": "己",
+            "wuxing": "土",
+            "yinYang": "阴",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "辛",
+            "wuxing": "金",
+            "yinYang": "阴",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "癸",
+            "wuxing": "水",
+            "yinYang": "阴",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "癸",
+            "days": 9
+          },
+          {
+            "gan": "辛",
+            "days": 3
+          },
+          {
+            "gan": "己",
+            "days": 18
+          }
+        ]
+      },
+      "寅": {
+        "zhi": "寅",
+        "zhiIdx": 2,
+        "benQi": "甲",
+        "stems": [
+          {
+            "gan": "甲",
+            "wuxing": "木",
+            "yinYang": "阳",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "丙",
+            "wuxing": "火",
+            "yinYang": "阳",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "戊",
+            "wuxing": "土",
+            "yinYang": "阳",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "戊",
+            "days": 7
+          },
+          {
+            "gan": "丙",
+            "days": 7
+          },
+          {
+            "gan": "甲",
+            "days": 16
+          }
+        ]
+      },
+      "卯": {
+        "zhi": "卯",
+        "zhiIdx": 3,
+        "benQi": "乙",
+        "stems": [
+          {
+            "gan": "乙",
+            "wuxing": "木",
+            "yinYang": "阴",
+            "role": "本气",
+            "weightPct": 100
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "甲",
+            "days": 10
+          },
+          {
+            "gan": "乙",
+            "days": 20
+          }
+        ]
+      },
+      "辰": {
+        "zhi": "辰",
+        "zhiIdx": 4,
+        "benQi": "戊",
+        "stems": [
+          {
+            "gan": "戊",
+            "wuxing": "土",
+            "yinYang": "阳",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "乙",
+            "wuxing": "木",
+            "yinYang": "阴",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "癸",
+            "wuxing": "水",
+            "yinYang": "阴",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "乙",
+            "days": 9
+          },
+          {
+            "gan": "癸",
+            "days": 3
+          },
+          {
+            "gan": "戊",
+            "days": 18
+          }
+        ]
+      },
+      "巳": {
+        "zhi": "巳",
+        "zhiIdx": 5,
+        "benQi": "丙",
+        "stems": [
+          {
+            "gan": "丙",
+            "wuxing": "火",
+            "yinYang": "阳",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "戊",
+            "wuxing": "土",
+            "yinYang": "阳",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "庚",
+            "wuxing": "金",
+            "yinYang": "阳",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "戊",
+            "days": 5
+          },
+          {
+            "gan": "庚",
+            "days": 9
+          },
+          {
+            "gan": "丙",
+            "days": 16
+          }
+        ],
+        "disputed": true,
+        "note": "巳藏干次序 丙戊庚（《渊海子平》默认）；另有 丙庚戊 一说。",
+        "alt": {
+          "stemsOrder": [
+            "丙",
+            "庚",
+            "戊"
+          ]
+        }
+      },
+      "午": {
+        "zhi": "午",
+        "zhiIdx": 6,
+        "benQi": "丁",
+        "stems": [
+          {
+            "gan": "丁",
+            "wuxing": "火",
+            "yinYang": "阴",
+            "role": "本气",
+            "weightPct": 70
+          },
+          {
+            "gan": "己",
+            "wuxing": "土",
+            "yinYang": "阴",
+            "role": "中气",
+            "weightPct": 30
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "丙",
+            "days": 10
+          },
+          {
+            "gan": "己",
+            "days": 9
+          },
+          {
+            "gan": "丁",
+            "days": 11
+          }
+        ]
+      },
+      "未": {
+        "zhi": "未",
+        "zhiIdx": 7,
+        "benQi": "己",
+        "stems": [
+          {
+            "gan": "己",
+            "wuxing": "土",
+            "yinYang": "阴",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "丁",
+            "wuxing": "火",
+            "yinYang": "阴",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "乙",
+            "wuxing": "木",
+            "yinYang": "阴",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "丁",
+            "days": 9
+          },
+          {
+            "gan": "乙",
+            "days": 3
+          },
+          {
+            "gan": "己",
+            "days": 18
+          }
+        ]
+      },
+      "申": {
+        "zhi": "申",
+        "zhiIdx": 8,
+        "benQi": "庚",
+        "stems": [
+          {
+            "gan": "庚",
+            "wuxing": "金",
+            "yinYang": "阳",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "壬",
+            "wuxing": "水",
+            "yinYang": "阳",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "戊",
+            "wuxing": "土",
+            "yinYang": "阳",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "戊",
+            "days": 7
+          },
+          {
+            "gan": "壬",
+            "days": 7
+          },
+          {
+            "gan": "庚",
+            "days": 16
+          }
+        ]
+      },
+      "酉": {
+        "zhi": "酉",
+        "zhiIdx": 9,
+        "benQi": "辛",
+        "stems": [
+          {
+            "gan": "辛",
+            "wuxing": "金",
+            "yinYang": "阴",
+            "role": "本气",
+            "weightPct": 100
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "庚",
+            "days": 10
+          },
+          {
+            "gan": "辛",
+            "days": 20
+          }
+        ]
+      },
+      "戌": {
+        "zhi": "戌",
+        "zhiIdx": 10,
+        "benQi": "戊",
+        "stems": [
+          {
+            "gan": "戊",
+            "wuxing": "土",
+            "yinYang": "阳",
+            "role": "本气",
+            "weightPct": 60
+          },
+          {
+            "gan": "辛",
+            "wuxing": "金",
+            "yinYang": "阴",
+            "role": "中气",
+            "weightPct": 30
+          },
+          {
+            "gan": "丁",
+            "wuxing": "火",
+            "yinYang": "阴",
+            "role": "余气",
+            "weightPct": 10
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "辛",
+            "days": 9
+          },
+          {
+            "gan": "丁",
+            "days": 3
+          },
+          {
+            "gan": "戊",
+            "days": 18
+          }
+        ]
+      },
+      "亥": {
+        "zhi": "亥",
+        "zhiIdx": 11,
+        "benQi": "壬",
+        "stems": [
+          {
+            "gan": "壬",
+            "wuxing": "水",
+            "yinYang": "阳",
+            "role": "本气",
+            "weightPct": 70
+          },
+          {
+            "gan": "甲",
+            "wuxing": "木",
+            "yinYang": "阳",
+            "role": "中气",
+            "weightPct": 30
+          }
+        ],
+        "siLing": [
+          {
+            "gan": "戊",
+            "days": 7
+          },
+          {
+            "gan": "甲",
+            "days": 5
+          },
+          {
+            "gan": "壬",
+            "days": 18
+          }
+        ]
+      }
+    }
+  },
+  "shiShen": {
+    "_desc": "十神矩阵。matrix[日主][他干] → 十神；zhiByBenQi[日主][地支] → 十神(本气口径)；zhiFull 为全藏干十神。",
+    "_rules": {
+      "relations": {
+        "同类": {
+          "同性": "比肩",
+          "异性": "劫财"
+        },
+        "我生": {
+          "同性": "食神",
+          "异性": "伤官"
+        },
+        "我克": {
+          "同性": "偏财",
+          "异性": "正财"
+        },
+        "克我": {
+          "同性": "七杀",
+          "异性": "正官"
+        },
+        "生我": {
+          "同性": "偏印",
+          "异性": "正印"
+        }
+      }
+    },
+    "matrix": {
+      "甲": {
+        "甲": "比肩",
+        "乙": "劫财",
+        "丙": "食神",
+        "丁": "伤官",
+        "戊": "偏财",
+        "己": "正财",
+        "庚": "七杀",
+        "辛": "正官",
+        "壬": "偏印",
+        "癸": "正印"
+      },
+      "乙": {
+        "甲": "劫财",
+        "乙": "比肩",
+        "丙": "伤官",
+        "丁": "食神",
+        "戊": "正财",
+        "己": "偏财",
+        "庚": "正官",
+        "辛": "七杀",
+        "壬": "正印",
+        "癸": "偏印"
+      },
+      "丙": {
+        "甲": "偏印",
+        "乙": "正印",
+        "丙": "比肩",
+        "丁": "劫财",
+        "戊": "食神",
+        "己": "伤官",
+        "庚": "偏财",
+        "辛": "正财",
+        "壬": "七杀",
+        "癸": "正官"
+      },
+      "丁": {
+        "甲": "正印",
+        "乙": "偏印",
+        "丙": "劫财",
+        "丁": "比肩",
+        "戊": "伤官",
+        "己": "食神",
+        "庚": "正财",
+        "辛": "偏财",
+        "壬": "正官",
+        "癸": "七杀"
+      },
+      "戊": {
+        "甲": "七杀",
+        "乙": "正官",
+        "丙": "偏印",
+        "丁": "正印",
+        "戊": "比肩",
+        "己": "劫财",
+        "庚": "食神",
+        "辛": "伤官",
+        "壬": "偏财",
+        "癸": "正财"
+      },
+      "己": {
+        "甲": "正官",
+        "乙": "七杀",
+        "丙": "正印",
+        "丁": "偏印",
+        "戊": "劫财",
+        "己": "比肩",
+        "庚": "伤官",
+        "辛": "食神",
+        "壬": "正财",
+        "癸": "偏财"
+      },
+      "庚": {
+        "甲": "偏财",
+        "乙": "正财",
+        "丙": "七杀",
+        "丁": "正官",
+        "戊": "偏印",
+        "己": "正印",
+        "庚": "比肩",
+        "辛": "劫财",
+        "壬": "食神",
+        "癸": "伤官"
+      },
+      "辛": {
+        "甲": "正财",
+        "乙": "偏财",
+        "丙": "正官",
+        "丁": "七杀",
+        "戊": "正印",
+        "己": "偏印",
+        "庚": "劫财",
+        "辛": "比肩",
+        "壬": "伤官",
+        "癸": "食神"
+      },
+      "壬": {
+        "甲": "食神",
+        "乙": "伤官",
+        "丙": "偏财",
+        "丁": "正财",
+        "戊": "七杀",
+        "己": "正官",
+        "庚": "偏印",
+        "辛": "正印",
+        "壬": "比肩",
+        "癸": "劫财"
+      },
+      "癸": {
+        "甲": "伤官",
+        "乙": "食神",
+        "丙": "正财",
+        "丁": "偏财",
+        "戊": "正官",
+        "己": "七杀",
+        "庚": "正印",
+        "辛": "偏印",
+        "壬": "劫财",
+        "癸": "比肩"
+      }
+    },
+    "zhiByBenQi": {
+      "甲": {
+        "子": "正印",
+        "丑": "正财",
+        "寅": "比肩",
+        "卯": "劫财",
+        "辰": "偏财",
+        "巳": "食神",
+        "午": "伤官",
+        "未": "正财",
+        "申": "七杀",
+        "酉": "正官",
+        "戌": "偏财",
+        "亥": "偏印"
+      },
+      "乙": {
+        "子": "偏印",
+        "丑": "偏财",
+        "寅": "劫财",
+        "卯": "比肩",
+        "辰": "正财",
+        "巳": "伤官",
+        "午": "食神",
+        "未": "偏财",
+        "申": "正官",
+        "酉": "七杀",
+        "戌": "正财",
+        "亥": "正印"
+      },
+      "丙": {
+        "子": "正官",
+        "丑": "伤官",
+        "寅": "偏印",
+        "卯": "正印",
+        "辰": "食神",
+        "巳": "比肩",
+        "午": "劫财",
+        "未": "伤官",
+        "申": "偏财",
+        "酉": "正财",
+        "戌": "食神",
+        "亥": "七杀"
+      },
+      "丁": {
+        "子": "七杀",
+        "丑": "食神",
+        "寅": "正印",
+        "卯": "偏印",
+        "辰": "伤官",
+        "巳": "劫财",
+        "午": "比肩",
+        "未": "食神",
+        "申": "正财",
+        "酉": "偏财",
+        "戌": "伤官",
+        "亥": "正官"
+      },
+      "戊": {
+        "子": "正财",
+        "丑": "劫财",
+        "寅": "七杀",
+        "卯": "正官",
+        "辰": "比肩",
+        "巳": "偏印",
+        "午": "正印",
+        "未": "劫财",
+        "申": "食神",
+        "酉": "伤官",
+        "戌": "比肩",
+        "亥": "偏财"
+      },
+      "己": {
+        "子": "偏财",
+        "丑": "比肩",
+        "寅": "正官",
+        "卯": "七杀",
+        "辰": "劫财",
+        "巳": "正印",
+        "午": "偏印",
+        "未": "比肩",
+        "申": "伤官",
+        "酉": "食神",
+        "戌": "劫财",
+        "亥": "正财"
+      },
+      "庚": {
+        "子": "伤官",
+        "丑": "正印",
+        "寅": "偏财",
+        "卯": "正财",
+        "辰": "偏印",
+        "巳": "七杀",
+        "午": "正官",
+        "未": "正印",
+        "申": "比肩",
+        "酉": "劫财",
+        "戌": "偏印",
+        "亥": "食神"
+      },
+      "辛": {
+        "子": "食神",
+        "丑": "偏印",
+        "寅": "正财",
+        "卯": "偏财",
+        "辰": "正印",
+        "巳": "正官",
+        "午": "七杀",
+        "未": "偏印",
+        "申": "劫财",
+        "酉": "比肩",
+        "戌": "正印",
+        "亥": "伤官"
+      },
+      "壬": {
+        "子": "劫财",
+        "丑": "正官",
+        "寅": "食神",
+        "卯": "伤官",
+        "辰": "七杀",
+        "巳": "偏财",
+        "午": "正财",
+        "未": "正官",
+        "申": "偏印",
+        "酉": "正印",
+        "戌": "七杀",
+        "亥": "比肩"
+      },
+      "癸": {
+        "子": "比肩",
+        "丑": "七杀",
+        "寅": "伤官",
+        "卯": "食神",
+        "辰": "正官",
+        "巳": "正财",
+        "午": "偏财",
+        "未": "七杀",
+        "申": "正印",
+        "酉": "偏印",
+        "戌": "正官",
+        "亥": "劫财"
+      }
+    },
+    "zhiFull": {
+      "甲": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "正印"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "劫财"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "正财"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "正官"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "比肩"
+          }
+        ]
+      },
+      "乙": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "偏印"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "比肩"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "偏财"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "七杀"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "劫财"
+          }
+        ]
+      },
+      "丙": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "正官"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "正印"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "伤官"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "正财"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "偏印"
+          }
+        ]
+      },
+      "丁": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "七杀"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "偏印"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "食神"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "偏财"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "正印"
+          }
+        ]
+      },
+      "戊": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "正财"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "正官"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "劫财"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "伤官"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "七杀"
+          }
+        ]
+      },
+      "己": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "偏财"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "七杀"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "比肩"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "食神"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "正官"
+          }
+        ]
+      },
+      "庚": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "伤官"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "正财"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "正印"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "劫财"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "偏财"
+          }
+        ]
+      },
+      "辛": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "食神"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "偏财"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "偏印"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "比肩"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "正财"
+          }
+        ]
+      },
+      "壬": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "劫财"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "伤官"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "劫财"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "偏印"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "正官"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "伤官"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "七杀"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "正印"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "正财"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "比肩"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "食神"
+          }
+        ]
+      },
+      "癸": {
+        "子": [
+          {
+            "gan": "癸",
+            "role": "本气",
+            "shiShen": "比肩"
+          }
+        ],
+        "丑": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "寅": [
+          {
+            "gan": "甲",
+            "role": "本气",
+            "shiShen": "伤官"
+          },
+          {
+            "gan": "丙",
+            "role": "中气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "卯": [
+          {
+            "gan": "乙",
+            "role": "本气",
+            "shiShen": "食神"
+          }
+        ],
+        "辰": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "乙",
+            "role": "中气",
+            "shiShen": "食神"
+          },
+          {
+            "gan": "癸",
+            "role": "余气",
+            "shiShen": "比肩"
+          }
+        ],
+        "巳": [
+          {
+            "gan": "丙",
+            "role": "本气",
+            "shiShen": "正财"
+          },
+          {
+            "gan": "戊",
+            "role": "中气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "庚",
+            "role": "余气",
+            "shiShen": "正印"
+          }
+        ],
+        "午": [
+          {
+            "gan": "丁",
+            "role": "本气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "己",
+            "role": "中气",
+            "shiShen": "七杀"
+          }
+        ],
+        "未": [
+          {
+            "gan": "己",
+            "role": "本气",
+            "shiShen": "七杀"
+          },
+          {
+            "gan": "丁",
+            "role": "中气",
+            "shiShen": "偏财"
+          },
+          {
+            "gan": "乙",
+            "role": "余气",
+            "shiShen": "食神"
+          }
+        ],
+        "申": [
+          {
+            "gan": "庚",
+            "role": "本气",
+            "shiShen": "正印"
+          },
+          {
+            "gan": "壬",
+            "role": "中气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "戊",
+            "role": "余气",
+            "shiShen": "正官"
+          }
+        ],
+        "酉": [
+          {
+            "gan": "辛",
+            "role": "本气",
+            "shiShen": "偏印"
+          }
+        ],
+        "戌": [
+          {
+            "gan": "戊",
+            "role": "本气",
+            "shiShen": "正官"
+          },
+          {
+            "gan": "辛",
+            "role": "中气",
+            "shiShen": "偏印"
+          },
+          {
+            "gan": "丁",
+            "role": "余气",
+            "shiShen": "偏财"
+          }
+        ],
+        "亥": [
+          {
+            "gan": "壬",
+            "role": "本气",
+            "shiShen": "劫财"
+          },
+          {
+            "gan": "甲",
+            "role": "中气",
+            "shiShen": "伤官"
+          }
+        ]
+      }
+    }
+  },
+  "changSheng": {
+    "_desc": "十二长生表。stageToZhi[干][阶段]→地支；zhiToStage[干][地支]→阶段。阳干顺行、阴干逆行(火土同宫)。",
+    "_stages": [
+      "长生",
+      "沐浴",
+      "冠带",
+      "临官",
+      "帝旺",
+      "衰",
+      "病",
+      "死",
+      "墓",
+      "绝",
+      "胎",
+      "养"
+    ],
+    "_dispute": {
+      "disputed": true,
+      "note": "阴干长生「阳生阴死(逆行)」vs「同生同死」有争议；此表锁逆行说(《子平真诠》)。"
+    },
+    "byGan": {
+      "甲": {
+        "gan": "甲",
+        "wuxing": "木",
+        "yinYang": "阳",
+        "order": "顺行",
+        "stageToZhi": {
+          "长生": "亥",
+          "沐浴": "子",
+          "冠带": "丑",
+          "临官": "寅",
+          "帝旺": "卯",
+          "衰": "辰",
+          "病": "巳",
+          "死": "午",
+          "墓": "未",
+          "绝": "申",
+          "胎": "酉",
+          "养": "戌"
+        },
+        "zhiToStage": {
+          "亥": "长生",
+          "子": "沐浴",
+          "丑": "冠带",
+          "寅": "临官",
+          "卯": "帝旺",
+          "辰": "衰",
+          "巳": "病",
+          "午": "死",
+          "未": "墓",
+          "申": "绝",
+          "酉": "胎",
+          "戌": "养"
+        }
+      },
+      "乙": {
+        "gan": "乙",
+        "wuxing": "木",
+        "yinYang": "阴",
+        "order": "逆行",
+        "stageToZhi": {
+          "长生": "午",
+          "沐浴": "巳",
+          "冠带": "辰",
+          "临官": "卯",
+          "帝旺": "寅",
+          "衰": "丑",
+          "病": "子",
+          "死": "亥",
+          "墓": "戌",
+          "绝": "酉",
+          "胎": "申",
+          "养": "未"
+        },
+        "zhiToStage": {
+          "午": "长生",
+          "巳": "沐浴",
+          "辰": "冠带",
+          "卯": "临官",
+          "寅": "帝旺",
+          "丑": "衰",
+          "子": "病",
+          "亥": "死",
+          "戌": "墓",
+          "酉": "绝",
+          "申": "胎",
+          "未": "养"
+        }
+      },
+      "丙": {
+        "gan": "丙",
+        "wuxing": "火",
+        "yinYang": "阳",
+        "order": "顺行",
+        "stageToZhi": {
+          "长生": "寅",
+          "沐浴": "卯",
+          "冠带": "辰",
+          "临官": "巳",
+          "帝旺": "午",
+          "衰": "未",
+          "病": "申",
+          "死": "酉",
+          "墓": "戌",
+          "绝": "亥",
+          "胎": "子",
+          "养": "丑"
+        },
+        "zhiToStage": {
+          "寅": "长生",
+          "卯": "沐浴",
+          "辰": "冠带",
+          "巳": "临官",
+          "午": "帝旺",
+          "未": "衰",
+          "申": "病",
+          "酉": "死",
+          "戌": "墓",
+          "亥": "绝",
+          "子": "胎",
+          "丑": "养"
+        }
+      },
+      "丁": {
+        "gan": "丁",
+        "wuxing": "火",
+        "yinYang": "阴",
+        "order": "逆行",
+        "stageToZhi": {
+          "长生": "酉",
+          "沐浴": "申",
+          "冠带": "未",
+          "临官": "午",
+          "帝旺": "巳",
+          "衰": "辰",
+          "病": "卯",
+          "死": "寅",
+          "墓": "丑",
+          "绝": "子",
+          "胎": "亥",
+          "养": "戌"
+        },
+        "zhiToStage": {
+          "酉": "长生",
+          "申": "沐浴",
+          "未": "冠带",
+          "午": "临官",
+          "巳": "帝旺",
+          "辰": "衰",
+          "卯": "病",
+          "寅": "死",
+          "丑": "墓",
+          "子": "绝",
+          "亥": "胎",
+          "戌": "养"
+        }
+      },
+      "戊": {
+        "gan": "戊",
+        "wuxing": "土",
+        "yinYang": "阳",
+        "order": "顺行",
+        "stageToZhi": {
+          "长生": "寅",
+          "沐浴": "卯",
+          "冠带": "辰",
+          "临官": "巳",
+          "帝旺": "午",
+          "衰": "未",
+          "病": "申",
+          "死": "酉",
+          "墓": "戌",
+          "绝": "亥",
+          "胎": "子",
+          "养": "丑"
+        },
+        "zhiToStage": {
+          "寅": "长生",
+          "卯": "沐浴",
+          "辰": "冠带",
+          "巳": "临官",
+          "午": "帝旺",
+          "未": "衰",
+          "申": "病",
+          "酉": "死",
+          "戌": "墓",
+          "亥": "绝",
+          "子": "胎",
+          "丑": "养"
+        }
+      },
+      "己": {
+        "gan": "己",
+        "wuxing": "土",
+        "yinYang": "阴",
+        "order": "逆行",
+        "stageToZhi": {
+          "长生": "酉",
+          "沐浴": "申",
+          "冠带": "未",
+          "临官": "午",
+          "帝旺": "巳",
+          "衰": "辰",
+          "病": "卯",
+          "死": "寅",
+          "墓": "丑",
+          "绝": "子",
+          "胎": "亥",
+          "养": "戌"
+        },
+        "zhiToStage": {
+          "酉": "长生",
+          "申": "沐浴",
+          "未": "冠带",
+          "午": "临官",
+          "巳": "帝旺",
+          "辰": "衰",
+          "卯": "病",
+          "寅": "死",
+          "丑": "墓",
+          "子": "绝",
+          "亥": "胎",
+          "戌": "养"
+        }
+      },
+      "庚": {
+        "gan": "庚",
+        "wuxing": "金",
+        "yinYang": "阳",
+        "order": "顺行",
+        "stageToZhi": {
+          "长生": "巳",
+          "沐浴": "午",
+          "冠带": "未",
+          "临官": "申",
+          "帝旺": "酉",
+          "衰": "戌",
+          "病": "亥",
+          "死": "子",
+          "墓": "丑",
+          "绝": "寅",
+          "胎": "卯",
+          "养": "辰"
+        },
+        "zhiToStage": {
+          "巳": "长生",
+          "午": "沐浴",
+          "未": "冠带",
+          "申": "临官",
+          "酉": "帝旺",
+          "戌": "衰",
+          "亥": "病",
+          "子": "死",
+          "丑": "墓",
+          "寅": "绝",
+          "卯": "胎",
+          "辰": "养"
+        }
+      },
+      "辛": {
+        "gan": "辛",
+        "wuxing": "金",
+        "yinYang": "阴",
+        "order": "逆行",
+        "stageToZhi": {
+          "长生": "子",
+          "沐浴": "亥",
+          "冠带": "戌",
+          "临官": "酉",
+          "帝旺": "申",
+          "衰": "未",
+          "病": "午",
+          "死": "巳",
+          "墓": "辰",
+          "绝": "卯",
+          "胎": "寅",
+          "养": "丑"
+        },
+        "zhiToStage": {
+          "子": "长生",
+          "亥": "沐浴",
+          "戌": "冠带",
+          "酉": "临官",
+          "申": "帝旺",
+          "未": "衰",
+          "午": "病",
+          "巳": "死",
+          "辰": "墓",
+          "卯": "绝",
+          "寅": "胎",
+          "丑": "养"
+        }
+      },
+      "壬": {
+        "gan": "壬",
+        "wuxing": "水",
+        "yinYang": "阳",
+        "order": "顺行",
+        "stageToZhi": {
+          "长生": "申",
+          "沐浴": "酉",
+          "冠带": "戌",
+          "临官": "亥",
+          "帝旺": "子",
+          "衰": "丑",
+          "病": "寅",
+          "死": "卯",
+          "墓": "辰",
+          "绝": "巳",
+          "胎": "午",
+          "养": "未"
+        },
+        "zhiToStage": {
+          "申": "长生",
+          "酉": "沐浴",
+          "戌": "冠带",
+          "亥": "临官",
+          "子": "帝旺",
+          "丑": "衰",
+          "寅": "病",
+          "卯": "死",
+          "辰": "墓",
+          "巳": "绝",
+          "午": "胎",
+          "未": "养"
+        }
+      },
+      "癸": {
+        "gan": "癸",
+        "wuxing": "水",
+        "yinYang": "阴",
+        "order": "逆行",
+        "stageToZhi": {
+          "长生": "卯",
+          "沐浴": "寅",
+          "冠带": "丑",
+          "临官": "子",
+          "帝旺": "亥",
+          "衰": "戌",
+          "病": "酉",
+          "死": "申",
+          "墓": "未",
+          "绝": "午",
+          "胎": "巳",
+          "养": "辰"
+        },
+        "zhiToStage": {
+          "卯": "长生",
+          "寅": "沐浴",
+          "丑": "冠带",
+          "子": "临官",
+          "亥": "帝旺",
+          "戌": "衰",
+          "酉": "病",
+          "申": "死",
+          "未": "墓",
+          "午": "绝",
+          "巳": "胎",
+          "辰": "养"
+        }
+      }
+    }
+  },
+  "daYun": {
+    "description": "大运由月柱干支起排，每 10 年一步。方向由「年干阴阳 × 性别」决定；起运岁数由「出生到交节天数 ÷ 3」折算。",
+    "direction": {
+      "rule": "阳年男、阴年女 → 顺排（月柱干支往后顺数六十甲子）；阴年男、阳年女 → 逆排（往前逆数）。",
+      "yangNianGanNames": [
+        "甲",
+        "丙",
+        "戊",
+        "庚",
+        "壬"
+      ],
+      "yinNianGanNames": [
+        "乙",
+        "丁",
+        "己",
+        "辛",
+        "癸"
+      ],
+      "table": {
+        "阳年男": "顺",
+        "阴年女": "顺",
+        "阴年男": "逆",
+        "阳年女": "逆"
+      },
+      "note": "「阳年/阴年」看年干阴阳。"
+    },
+    "startAge": {
+      "rule": "顺排者数到出生后「下一个节」的交节时刻；逆排者数到出生前「上一个节」的交节时刻，相隔天数 ÷ 3 = 起运虚岁。",
+      "conversion": {
+        "daysPerYear": 3,
+        "oneDay": "4 个月",
+        "oneShichen_2h": "10 天"
+      },
+      "note": "余数进位/舍入各家略异；须精确到交节分钟——属精确历法层（二期）。"
+    },
+    "steps": {
+      "rule": "自月柱干支按方向在六十甲子上逐位取，得每步大运干支（首步为月柱的下一位/上一位）。",
+      "exampleParam": "stepGanzhiIdx = (monthPillarIdx ± stepNo) mod 60"
+    },
+    "liuNian": {
+      "rule": "每公历年（立春换）取干支叠加断当年吉凶（太岁）。"
+    },
+    "xiaoYun": {
+      "rule": "起运前逐年小运，从时柱干支起，阳男阴女顺排、阴男阳女逆排，一年一位；现代实务常略。"
+    },
+    "blockedBy": [
+      "二十四节气交节时刻",
+      "真太阳时"
+    ]
+  },
+  "shenSha": {
+    "_desc": "常用神煞查法。多以日干或年支/日支查其余支。",
+    "tianYiGuiRen": {
+      "_desc": "天乙贵人：以日干(或年干)查地支。",
+      "_dispute": {
+        "disputed": true,
+        "note": "采「甲戊庚牛羊…六辛逢马虎」版；另版「庚辛逢虎马」使庚→寅午。落地须锁单一底本。"
+      },
+      "byGan": {
+        "甲": [
+          "丑",
+          "未"
+        ],
+        "戊": [
+          "丑",
+          "未"
+        ],
+        "庚": [
+          "丑",
+          "未"
+        ],
+        "乙": [
+          "子",
+          "申"
+        ],
+        "己": [
+          "子",
+          "申"
+        ],
+        "丙": [
+          "亥",
+          "酉"
+        ],
+        "丁": [
+          "亥",
+          "酉"
+        ],
+        "壬": [
+          "卯",
+          "巳"
+        ],
+        "癸": [
+          "卯",
+          "巳"
+        ],
+        "辛": [
+          "午",
+          "寅"
+        ]
+      },
+      "alt": {
+        "note": "另一常见版：庚→寅午、辛→午寅（或牛羊分配不同）。"
+      }
+    },
+    "taoHua": {
+      "_desc": "桃花(咸池)：以年支或日支所属三合局查。",
+      "bySanHe": {
+        "申子辰": "酉",
+        "寅午戌": "卯",
+        "巳酉丑": "午",
+        "亥卯未": "子"
+      },
+      "byZhi": {
+        "子": "酉",
+        "丑": "午",
+        "寅": "卯",
+        "卯": "子",
+        "辰": "酉",
+        "巳": "午",
+        "午": "卯",
+        "未": "子",
+        "申": "酉",
+        "酉": "午",
+        "戌": "卯",
+        "亥": "子"
+      }
+    },
+    "yiMa": {
+      "_desc": "驿马：以年支或日支所属三合局查。",
+      "bySanHe": {
+        "申子辰": "寅",
+        "寅午戌": "申",
+        "巳酉丑": "亥",
+        "亥卯未": "巳"
+      },
+      "byZhi": {
+        "子": "寅",
+        "丑": "亥",
+        "寅": "申",
+        "卯": "巳",
+        "辰": "寅",
+        "巳": "亥",
+        "午": "申",
+        "未": "巳",
+        "申": "寅",
+        "酉": "亥",
+        "戌": "申",
+        "亥": "巳"
+      }
+    },
+    "huaGai": {
+      "_desc": "华盖：以年支或日支所属三合局(墓库)查。",
+      "bySanHe": {
+        "申子辰": "辰",
+        "寅午戌": "戌",
+        "巳酉丑": "丑",
+        "亥卯未": "未"
+      },
+      "byZhi": {
+        "子": "辰",
+        "丑": "丑",
+        "寅": "戌",
+        "卯": "未",
+        "辰": "辰",
+        "巳": "丑",
+        "午": "戌",
+        "未": "未",
+        "申": "辰",
+        "酉": "丑",
+        "戌": "戌",
+        "亥": "未"
+      }
+    },
+    "yangRen": {
+      "_desc": "羊刃(阳刃)：以日干查(仅五阳干)。",
+      "_dispute": {
+        "disputed": true,
+        "note": "阴干羊刃(乙→辰、丁己→未、辛→戌、癸→丑)有无及取位各派争议，未入默认。"
+      },
+      "byGan": {
+        "甲": "卯",
+        "丙": "午",
+        "戊": "午",
+        "庚": "酉",
+        "壬": "子"
+      }
+    },
+    "luShen": {
+      "_desc": "禄神：日干临官之位。",
+      "byGan": {
+        "甲": "寅",
+        "乙": "卯",
+        "丙": "巳",
+        "戊": "巳",
+        "丁": "午",
+        "己": "午",
+        "庚": "申",
+        "辛": "酉",
+        "壬": "亥",
+        "癸": "子"
+      }
+    },
+    "wenChang": {
+      "_desc": "文昌：以日干(或年干)查地支。",
+      "byGan": {
+        "甲": "巳",
+        "乙": "午",
+        "丙": "申",
+        "戊": "申",
+        "丁": "酉",
+        "己": "酉",
+        "庚": "亥",
+        "辛": "子",
+        "壬": "寅",
+        "癸": "卯"
+      }
+    },
+    "kongWang": {
+      "_desc": "空亡(旬空)：按日柱所在「旬」定，每旬空两支。",
+      "_formula": "旬首支序 x → 空亡 = [(x+10)%12, (x+11)%12]。",
+      "byXun": [
+        {
+          "xun": "甲子旬",
+          "headGanzhi": "甲子",
+          "kongWang": [
+            "戌",
+            "亥"
+          ],
+          "members": [
+            "甲子",
+            "乙丑",
+            "丙寅",
+            "丁卯",
+            "戊辰",
+            "己巳",
+            "庚午",
+            "辛未",
+            "壬申",
+            "癸酉"
+          ]
+        },
+        {
+          "xun": "甲戌旬",
+          "headGanzhi": "甲戌",
+          "kongWang": [
+            "申",
+            "酉"
+          ],
+          "members": [
+            "甲戌",
+            "乙亥",
+            "丙子",
+            "丁丑",
+            "戊寅",
+            "己卯",
+            "庚辰",
+            "辛巳",
+            "壬午",
+            "癸未"
+          ]
+        },
+        {
+          "xun": "甲申旬",
+          "headGanzhi": "甲申",
+          "kongWang": [
+            "午",
+            "未"
+          ],
+          "members": [
+            "甲申",
+            "乙酉",
+            "丙戌",
+            "丁亥",
+            "戊子",
+            "己丑",
+            "庚寅",
+            "辛卯",
+            "壬辰",
+            "癸巳"
+          ]
+        },
+        {
+          "xun": "甲午旬",
+          "headGanzhi": "甲午",
+          "kongWang": [
+            "辰",
+            "巳"
+          ],
+          "members": [
+            "甲午",
+            "乙未",
+            "丙申",
+            "丁酉",
+            "戊戌",
+            "己亥",
+            "庚子",
+            "辛丑",
+            "壬寅",
+            "癸卯"
+          ]
+        },
+        {
+          "xun": "甲辰旬",
+          "headGanzhi": "甲辰",
+          "kongWang": [
+            "寅",
+            "卯"
+          ],
+          "members": [
+            "甲辰",
+            "乙巳",
+            "丙午",
+            "丁未",
+            "戊申",
+            "己酉",
+            "庚戌",
+            "辛亥",
+            "壬子",
+            "癸丑"
+          ]
+        },
+        {
+          "xun": "甲寅旬",
+          "headGanzhi": "甲寅",
+          "kongWang": [
+            "子",
+            "丑"
+          ],
+          "members": [
+            "甲寅",
+            "乙卯",
+            "丙辰",
+            "丁巳",
+            "戊午",
+            "己未",
+            "庚申",
+            "辛酉",
+            "壬戌",
+            "癸亥"
+          ]
+        }
+      ],
+      "byGanzhi": {
+        "甲子": [
+          "戌",
+          "亥"
+        ],
+        "乙丑": [
+          "戌",
+          "亥"
+        ],
+        "丙寅": [
+          "戌",
+          "亥"
+        ],
+        "丁卯": [
+          "戌",
+          "亥"
+        ],
+        "戊辰": [
+          "戌",
+          "亥"
+        ],
+        "己巳": [
+          "戌",
+          "亥"
+        ],
+        "庚午": [
+          "戌",
+          "亥"
+        ],
+        "辛未": [
+          "戌",
+          "亥"
+        ],
+        "壬申": [
+          "戌",
+          "亥"
+        ],
+        "癸酉": [
+          "戌",
+          "亥"
+        ],
+        "甲戌": [
+          "申",
+          "酉"
+        ],
+        "乙亥": [
+          "申",
+          "酉"
+        ],
+        "丙子": [
+          "申",
+          "酉"
+        ],
+        "丁丑": [
+          "申",
+          "酉"
+        ],
+        "戊寅": [
+          "申",
+          "酉"
+        ],
+        "己卯": [
+          "申",
+          "酉"
+        ],
+        "庚辰": [
+          "申",
+          "酉"
+        ],
+        "辛巳": [
+          "申",
+          "酉"
+        ],
+        "壬午": [
+          "申",
+          "酉"
+        ],
+        "癸未": [
+          "申",
+          "酉"
+        ],
+        "甲申": [
+          "午",
+          "未"
+        ],
+        "乙酉": [
+          "午",
+          "未"
+        ],
+        "丙戌": [
+          "午",
+          "未"
+        ],
+        "丁亥": [
+          "午",
+          "未"
+        ],
+        "戊子": [
+          "午",
+          "未"
+        ],
+        "己丑": [
+          "午",
+          "未"
+        ],
+        "庚寅": [
+          "午",
+          "未"
+        ],
+        "辛卯": [
+          "午",
+          "未"
+        ],
+        "壬辰": [
+          "午",
+          "未"
+        ],
+        "癸巳": [
+          "午",
+          "未"
+        ],
+        "甲午": [
+          "辰",
+          "巳"
+        ],
+        "乙未": [
+          "辰",
+          "巳"
+        ],
+        "丙申": [
+          "辰",
+          "巳"
+        ],
+        "丁酉": [
+          "辰",
+          "巳"
+        ],
+        "戊戌": [
+          "辰",
+          "巳"
+        ],
+        "己亥": [
+          "辰",
+          "巳"
+        ],
+        "庚子": [
+          "辰",
+          "巳"
+        ],
+        "辛丑": [
+          "辰",
+          "巳"
+        ],
+        "壬寅": [
+          "辰",
+          "巳"
+        ],
+        "癸卯": [
+          "辰",
+          "巳"
+        ],
+        "甲辰": [
+          "寅",
+          "卯"
+        ],
+        "乙巳": [
+          "寅",
+          "卯"
+        ],
+        "丙午": [
+          "寅",
+          "卯"
+        ],
+        "丁未": [
+          "寅",
+          "卯"
+        ],
+        "戊申": [
+          "寅",
+          "卯"
+        ],
+        "己酉": [
+          "寅",
+          "卯"
+        ],
+        "庚戌": [
+          "寅",
+          "卯"
+        ],
+        "辛亥": [
+          "寅",
+          "卯"
+        ],
+        "壬子": [
+          "寅",
+          "卯"
+        ],
+        "癸丑": [
+          "寅",
+          "卯"
+        ],
+        "甲寅": [
+          "子",
+          "丑"
+        ],
+        "乙卯": [
+          "子",
+          "丑"
+        ],
+        "丙辰": [
+          "子",
+          "丑"
+        ],
+        "丁巳": [
+          "子",
+          "丑"
+        ],
+        "戊午": [
+          "子",
+          "丑"
+        ],
+        "己未": [
+          "子",
+          "丑"
+        ],
+        "庚申": [
+          "子",
+          "丑"
+        ],
+        "辛酉": [
+          "子",
+          "丑"
+        ],
+        "壬戌": [
+          "子",
+          "丑"
+        ],
+        "癸亥": [
+          "子",
+          "丑"
+        ]
+      }
+    }
+  }
+}

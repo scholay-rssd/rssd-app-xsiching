@@ -1,0 +1,1827 @@
+{
+  "_meta": {
+    "name": "天干地支 · 六十甲子 · 纳音",
+    "source": [
+      "《渊海子平》藏干歌",
+      "《三命通会》六十甲子纳音",
+      "app/src/lib/divination.js",
+      "99-数据校验报告.md"
+    ],
+    "sourceIds": [
+      "TEXT-YUANHAI-CTP",
+      "SCAN-SANMING-1578"
+    ],
+    "generatedBy": "generators/build-foundation.mjs",
+    "anchorsPassed": [
+      "纳音8组",
+      "六十甲子60/纳音30×2",
+      "藏干12支",
+      "三合四局",
+      "六合六组",
+      "天干五合"
+    ],
+    "notes": [
+      "地支阴阳默认锁纪序阴阳(子阳/巳阴)；藏干本气阴阳另有一说，见字段 yinyangNote。",
+      "藏干权重 60/30/10(三藏)、70/30(两藏)、100(单藏) 为估值，非司令日数法。",
+      "午未合化神默认火(disputed，alt 土)。",
+      "月建寅(寅=正月)；时辰以子时 23:00 起。",
+      "纳音 60 条已逐条核过，30 组名称与五行与《三命通会·卷一·论纳音取象》一致，唯一出入是第 11 组：底本原文作「甲申乙酉，气息安静，子母同位，出而不穷，汲而不竭，乃曰井泉水」，本表主名取通行歌诀的「泉中水」，「井泉水」记在 nayin30[10].aliases。两名同物、五行同为水，主名不改的理由见生成脚本 NAYIN_ALIAS 处注释。市面口径两派都有：全民万年历、易安居作泉中水，quan77 老黄历作井泉水。",
+      "纳音的外部核验：取 27 个公开黄历日页（1949-10-01 至 2026-10-01，跨 15 组纳音）比对日柱纳音，27/27 一致。另有两处是站点讹字而非异说，别当分歧收：易安居把「霹雳火」写作「霹雷火」、「石榴木」写作「古榴木」。「覆灯火」亦有作「佛灯火」的，但底本原文即「乃曰覆灯火也」，本表从底本。"
+    ]
+  },
+  "tiangan": [
+    {
+      "id": 1,
+      "name": "甲",
+      "wuxing": "木",
+      "yinyang": "阳",
+      "direction": "东",
+      "wuhe": {
+        "with": "己",
+        "hua": "土",
+        "note": "天干五合，合化土"
+      },
+      "chong": "庚"
+    },
+    {
+      "id": 2,
+      "name": "乙",
+      "wuxing": "木",
+      "yinyang": "阴",
+      "direction": "东",
+      "wuhe": {
+        "with": "庚",
+        "hua": "金",
+        "note": "天干五合，合化金"
+      },
+      "chong": "辛"
+    },
+    {
+      "id": 3,
+      "name": "丙",
+      "wuxing": "火",
+      "yinyang": "阳",
+      "direction": "南",
+      "wuhe": {
+        "with": "辛",
+        "hua": "水",
+        "note": "天干五合，合化水"
+      },
+      "chong": "壬"
+    },
+    {
+      "id": 4,
+      "name": "丁",
+      "wuxing": "火",
+      "yinyang": "阴",
+      "direction": "南",
+      "wuhe": {
+        "with": "壬",
+        "hua": "木",
+        "note": "天干五合，合化木"
+      },
+      "chong": "癸"
+    },
+    {
+      "id": 5,
+      "name": "戊",
+      "wuxing": "土",
+      "yinyang": "阳",
+      "direction": "中",
+      "wuhe": {
+        "with": "癸",
+        "hua": "火",
+        "note": "天干五合，合化火"
+      },
+      "chong": null
+    },
+    {
+      "id": 6,
+      "name": "己",
+      "wuxing": "土",
+      "yinyang": "阴",
+      "direction": "中",
+      "wuhe": {
+        "with": "甲",
+        "hua": "土",
+        "note": "天干五合，合化土"
+      },
+      "chong": null
+    },
+    {
+      "id": 7,
+      "name": "庚",
+      "wuxing": "金",
+      "yinyang": "阳",
+      "direction": "西",
+      "wuhe": {
+        "with": "乙",
+        "hua": "金",
+        "note": "天干五合，合化金"
+      },
+      "chong": "甲"
+    },
+    {
+      "id": 8,
+      "name": "辛",
+      "wuxing": "金",
+      "yinyang": "阴",
+      "direction": "西",
+      "wuhe": {
+        "with": "丙",
+        "hua": "水",
+        "note": "天干五合，合化水"
+      },
+      "chong": "乙"
+    },
+    {
+      "id": 9,
+      "name": "壬",
+      "wuxing": "水",
+      "yinyang": "阳",
+      "direction": "北",
+      "wuhe": {
+        "with": "丁",
+        "hua": "木",
+        "note": "天干五合，合化木"
+      },
+      "chong": "丙"
+    },
+    {
+      "id": 10,
+      "name": "癸",
+      "wuxing": "水",
+      "yinyang": "阴",
+      "direction": "北",
+      "wuhe": {
+        "with": "戊",
+        "hua": "火",
+        "note": "天干五合，合化火"
+      },
+      "chong": "丁"
+    }
+  ],
+  "dizhi": [
+    {
+      "id": 1,
+      "name": "子",
+      "wuxing": "水",
+      "yinyang": "阳",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "鼠",
+      "month": 11,
+      "hour": {
+        "branch": "子",
+        "startHour": 23,
+        "endHour": 1,
+        "label": "23:00-01:00"
+      },
+      "direction": "北",
+      "canggan": [
+        {
+          "gan": "癸",
+          "role": "本气",
+          "wuxing": "水",
+          "weight": 100
+        }
+      ],
+      "liuhe": {
+        "with": "丑",
+        "hua": "土"
+      },
+      "sanhe": {
+        "group": [
+          "申",
+          "子",
+          "辰"
+        ],
+        "hua": "水",
+        "role": "帝旺"
+      },
+      "sanhui": {
+        "group": [
+          "亥",
+          "子",
+          "丑"
+        ],
+        "fang": "北方",
+        "hua": "水"
+      },
+      "liuchong": "午",
+      "liuhai": "未",
+      "xing": [
+        {
+          "type": "无礼之刑",
+          "group": [
+            "子",
+            "卯"
+          ],
+          "self": false
+        }
+      ],
+      "po": "酉"
+    },
+    {
+      "id": 2,
+      "name": "丑",
+      "wuxing": "土",
+      "yinyang": "阴",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "牛",
+      "month": 12,
+      "hour": {
+        "branch": "丑",
+        "startHour": 1,
+        "endHour": 3,
+        "label": "01:00-03:00"
+      },
+      "direction": "东北",
+      "canggan": [
+        {
+          "gan": "己",
+          "role": "本气",
+          "wuxing": "土",
+          "weight": 60
+        },
+        {
+          "gan": "癸",
+          "role": "中气",
+          "wuxing": "水",
+          "weight": 30
+        },
+        {
+          "gan": "辛",
+          "role": "余气",
+          "wuxing": "金",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "子",
+        "hua": "土"
+      },
+      "sanhe": {
+        "group": [
+          "巳",
+          "酉",
+          "丑"
+        ],
+        "hua": "金",
+        "role": "墓库"
+      },
+      "sanhui": {
+        "group": [
+          "亥",
+          "子",
+          "丑"
+        ],
+        "fang": "北方",
+        "hua": "水"
+      },
+      "liuchong": "未",
+      "liuhai": "午",
+      "xing": [
+        {
+          "type": "恃势之刑",
+          "group": [
+            "丑",
+            "戌",
+            "未"
+          ],
+          "self": false
+        }
+      ],
+      "po": "辰"
+    },
+    {
+      "id": 3,
+      "name": "寅",
+      "wuxing": "木",
+      "yinyang": "阳",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "虎",
+      "month": 1,
+      "hour": {
+        "branch": "寅",
+        "startHour": 3,
+        "endHour": 5,
+        "label": "03:00-05:00"
+      },
+      "direction": "东北",
+      "canggan": [
+        {
+          "gan": "甲",
+          "role": "本气",
+          "wuxing": "木",
+          "weight": 60
+        },
+        {
+          "gan": "丙",
+          "role": "中气",
+          "wuxing": "火",
+          "weight": 30
+        },
+        {
+          "gan": "戊",
+          "role": "余气",
+          "wuxing": "土",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "亥",
+        "hua": "木"
+      },
+      "sanhe": {
+        "group": [
+          "寅",
+          "午",
+          "戌"
+        ],
+        "hua": "火",
+        "role": "长生"
+      },
+      "sanhui": {
+        "group": [
+          "寅",
+          "卯",
+          "辰"
+        ],
+        "fang": "东方",
+        "hua": "木"
+      },
+      "liuchong": "申",
+      "liuhai": "巳",
+      "xing": [
+        {
+          "type": "无恩之刑",
+          "group": [
+            "寅",
+            "巳",
+            "申"
+          ],
+          "self": false
+        }
+      ],
+      "po": "亥"
+    },
+    {
+      "id": 4,
+      "name": "卯",
+      "wuxing": "木",
+      "yinyang": "阴",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "兔",
+      "month": 2,
+      "hour": {
+        "branch": "卯",
+        "startHour": 5,
+        "endHour": 7,
+        "label": "05:00-07:00"
+      },
+      "direction": "东",
+      "canggan": [
+        {
+          "gan": "乙",
+          "role": "本气",
+          "wuxing": "木",
+          "weight": 100
+        }
+      ],
+      "liuhe": {
+        "with": "戌",
+        "hua": "火"
+      },
+      "sanhe": {
+        "group": [
+          "亥",
+          "卯",
+          "未"
+        ],
+        "hua": "木",
+        "role": "帝旺"
+      },
+      "sanhui": {
+        "group": [
+          "寅",
+          "卯",
+          "辰"
+        ],
+        "fang": "东方",
+        "hua": "木"
+      },
+      "liuchong": "酉",
+      "liuhai": "辰",
+      "xing": [
+        {
+          "type": "无礼之刑",
+          "group": [
+            "子",
+            "卯"
+          ],
+          "self": false
+        }
+      ],
+      "po": "午"
+    },
+    {
+      "id": 5,
+      "name": "辰",
+      "wuxing": "土",
+      "yinyang": "阳",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "龙",
+      "month": 3,
+      "hour": {
+        "branch": "辰",
+        "startHour": 7,
+        "endHour": 9,
+        "label": "07:00-09:00"
+      },
+      "direction": "东南",
+      "canggan": [
+        {
+          "gan": "戊",
+          "role": "本气",
+          "wuxing": "土",
+          "weight": 60
+        },
+        {
+          "gan": "乙",
+          "role": "中气",
+          "wuxing": "木",
+          "weight": 30
+        },
+        {
+          "gan": "癸",
+          "role": "余气",
+          "wuxing": "水",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "酉",
+        "hua": "金"
+      },
+      "sanhe": {
+        "group": [
+          "申",
+          "子",
+          "辰"
+        ],
+        "hua": "水",
+        "role": "墓库"
+      },
+      "sanhui": {
+        "group": [
+          "寅",
+          "卯",
+          "辰"
+        ],
+        "fang": "东方",
+        "hua": "木"
+      },
+      "liuchong": "戌",
+      "liuhai": "卯",
+      "xing": [
+        {
+          "type": "自刑",
+          "group": [
+            "辰",
+            "午",
+            "酉",
+            "亥"
+          ],
+          "self": true
+        }
+      ],
+      "po": "丑"
+    },
+    {
+      "id": 6,
+      "name": "巳",
+      "wuxing": "火",
+      "yinyang": "阴",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "蛇",
+      "month": 4,
+      "hour": {
+        "branch": "巳",
+        "startHour": 9,
+        "endHour": 11,
+        "label": "09:00-11:00"
+      },
+      "direction": "东南",
+      "canggan": [
+        {
+          "gan": "丙",
+          "role": "本气",
+          "wuxing": "火",
+          "weight": 60
+        },
+        {
+          "gan": "庚",
+          "role": "中气",
+          "wuxing": "金",
+          "weight": 30
+        },
+        {
+          "gan": "戊",
+          "role": "余气",
+          "wuxing": "土",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "申",
+        "hua": "水"
+      },
+      "sanhe": {
+        "group": [
+          "巳",
+          "酉",
+          "丑"
+        ],
+        "hua": "金",
+        "role": "长生"
+      },
+      "sanhui": {
+        "group": [
+          "巳",
+          "午",
+          "未"
+        ],
+        "fang": "南方",
+        "hua": "火"
+      },
+      "liuchong": "亥",
+      "liuhai": "寅",
+      "xing": [
+        {
+          "type": "无恩之刑",
+          "group": [
+            "寅",
+            "巳",
+            "申"
+          ],
+          "self": false
+        }
+      ],
+      "po": "申"
+    },
+    {
+      "id": 7,
+      "name": "午",
+      "wuxing": "火",
+      "yinyang": "阳",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "马",
+      "month": 5,
+      "hour": {
+        "branch": "午",
+        "startHour": 11,
+        "endHour": 13,
+        "label": "11:00-13:00"
+      },
+      "direction": "南",
+      "canggan": [
+        {
+          "gan": "丁",
+          "role": "本气",
+          "wuxing": "火",
+          "weight": 70
+        },
+        {
+          "gan": "己",
+          "role": "中气",
+          "wuxing": "土",
+          "weight": 30
+        }
+      ],
+      "liuhe": {
+        "with": "未",
+        "hua": "火",
+        "disputed": true,
+        "alt": "土",
+        "note": "午未合化神有火/土两说，默认火"
+      },
+      "sanhe": {
+        "group": [
+          "寅",
+          "午",
+          "戌"
+        ],
+        "hua": "火",
+        "role": "帝旺"
+      },
+      "sanhui": {
+        "group": [
+          "巳",
+          "午",
+          "未"
+        ],
+        "fang": "南方",
+        "hua": "火"
+      },
+      "liuchong": "子",
+      "liuhai": "丑",
+      "xing": [
+        {
+          "type": "自刑",
+          "group": [
+            "辰",
+            "午",
+            "酉",
+            "亥"
+          ],
+          "self": true
+        }
+      ],
+      "po": "卯"
+    },
+    {
+      "id": 8,
+      "name": "未",
+      "wuxing": "土",
+      "yinyang": "阴",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "羊",
+      "month": 6,
+      "hour": {
+        "branch": "未",
+        "startHour": 13,
+        "endHour": 15,
+        "label": "13:00-15:00"
+      },
+      "direction": "西南",
+      "canggan": [
+        {
+          "gan": "己",
+          "role": "本气",
+          "wuxing": "土",
+          "weight": 60
+        },
+        {
+          "gan": "丁",
+          "role": "中气",
+          "wuxing": "火",
+          "weight": 30
+        },
+        {
+          "gan": "乙",
+          "role": "余气",
+          "wuxing": "木",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "午",
+        "hua": "火",
+        "disputed": true,
+        "alt": "土",
+        "note": "午未合化神有火/土两说，默认火"
+      },
+      "sanhe": {
+        "group": [
+          "亥",
+          "卯",
+          "未"
+        ],
+        "hua": "木",
+        "role": "墓库"
+      },
+      "sanhui": {
+        "group": [
+          "巳",
+          "午",
+          "未"
+        ],
+        "fang": "南方",
+        "hua": "火"
+      },
+      "liuchong": "丑",
+      "liuhai": "子",
+      "xing": [
+        {
+          "type": "恃势之刑",
+          "group": [
+            "丑",
+            "戌",
+            "未"
+          ],
+          "self": false
+        }
+      ],
+      "po": "戌"
+    },
+    {
+      "id": 9,
+      "name": "申",
+      "wuxing": "金",
+      "yinyang": "阳",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "猴",
+      "month": 7,
+      "hour": {
+        "branch": "申",
+        "startHour": 15,
+        "endHour": 17,
+        "label": "15:00-17:00"
+      },
+      "direction": "西南",
+      "canggan": [
+        {
+          "gan": "庚",
+          "role": "本气",
+          "wuxing": "金",
+          "weight": 60
+        },
+        {
+          "gan": "壬",
+          "role": "中气",
+          "wuxing": "水",
+          "weight": 30
+        },
+        {
+          "gan": "戊",
+          "role": "余气",
+          "wuxing": "土",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "巳",
+        "hua": "水"
+      },
+      "sanhe": {
+        "group": [
+          "申",
+          "子",
+          "辰"
+        ],
+        "hua": "水",
+        "role": "长生"
+      },
+      "sanhui": {
+        "group": [
+          "申",
+          "酉",
+          "戌"
+        ],
+        "fang": "西方",
+        "hua": "金"
+      },
+      "liuchong": "寅",
+      "liuhai": "亥",
+      "xing": [
+        {
+          "type": "无恩之刑",
+          "group": [
+            "寅",
+            "巳",
+            "申"
+          ],
+          "self": false
+        }
+      ],
+      "po": "巳"
+    },
+    {
+      "id": 10,
+      "name": "酉",
+      "wuxing": "金",
+      "yinyang": "阴",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "鸡",
+      "month": 8,
+      "hour": {
+        "branch": "酉",
+        "startHour": 17,
+        "endHour": 19,
+        "label": "17:00-19:00"
+      },
+      "direction": "西",
+      "canggan": [
+        {
+          "gan": "辛",
+          "role": "本气",
+          "wuxing": "金",
+          "weight": 100
+        }
+      ],
+      "liuhe": {
+        "with": "辰",
+        "hua": "金"
+      },
+      "sanhe": {
+        "group": [
+          "巳",
+          "酉",
+          "丑"
+        ],
+        "hua": "金",
+        "role": "帝旺"
+      },
+      "sanhui": {
+        "group": [
+          "申",
+          "酉",
+          "戌"
+        ],
+        "fang": "西方",
+        "hua": "金"
+      },
+      "liuchong": "卯",
+      "liuhai": "戌",
+      "xing": [
+        {
+          "type": "自刑",
+          "group": [
+            "辰",
+            "午",
+            "酉",
+            "亥"
+          ],
+          "self": true
+        }
+      ],
+      "po": "子"
+    },
+    {
+      "id": 11,
+      "name": "戌",
+      "wuxing": "土",
+      "yinyang": "阳",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "狗",
+      "month": 9,
+      "hour": {
+        "branch": "戌",
+        "startHour": 19,
+        "endHour": 21,
+        "label": "19:00-21:00"
+      },
+      "direction": "西北",
+      "canggan": [
+        {
+          "gan": "戊",
+          "role": "本气",
+          "wuxing": "土",
+          "weight": 60
+        },
+        {
+          "gan": "辛",
+          "role": "中气",
+          "wuxing": "金",
+          "weight": 30
+        },
+        {
+          "gan": "丁",
+          "role": "余气",
+          "wuxing": "火",
+          "weight": 10
+        }
+      ],
+      "liuhe": {
+        "with": "卯",
+        "hua": "火"
+      },
+      "sanhe": {
+        "group": [
+          "寅",
+          "午",
+          "戌"
+        ],
+        "hua": "火",
+        "role": "墓库"
+      },
+      "sanhui": {
+        "group": [
+          "申",
+          "酉",
+          "戌"
+        ],
+        "fang": "西方",
+        "hua": "金"
+      },
+      "liuchong": "辰",
+      "liuhai": "酉",
+      "xing": [
+        {
+          "type": "恃势之刑",
+          "group": [
+            "丑",
+            "戌",
+            "未"
+          ],
+          "self": false
+        }
+      ],
+      "po": "未"
+    },
+    {
+      "id": 12,
+      "name": "亥",
+      "wuxing": "水",
+      "yinyang": "阴",
+      "yinyangNote": "默认纪序阴阳(子阳/巳阴)；藏干本气阴阳另有子阴/巳阳一说(作用论时用)",
+      "shengxiao": "猪",
+      "month": 10,
+      "hour": {
+        "branch": "亥",
+        "startHour": 21,
+        "endHour": 23,
+        "label": "21:00-23:00"
+      },
+      "direction": "西北",
+      "canggan": [
+        {
+          "gan": "壬",
+          "role": "本气",
+          "wuxing": "水",
+          "weight": 70
+        },
+        {
+          "gan": "甲",
+          "role": "中气",
+          "wuxing": "木",
+          "weight": 30
+        }
+      ],
+      "liuhe": {
+        "with": "寅",
+        "hua": "木"
+      },
+      "sanhe": {
+        "group": [
+          "亥",
+          "卯",
+          "未"
+        ],
+        "hua": "木",
+        "role": "长生"
+      },
+      "sanhui": {
+        "group": [
+          "亥",
+          "子",
+          "丑"
+        ],
+        "fang": "北方",
+        "hua": "水"
+      },
+      "liuchong": "巳",
+      "liuhai": "申",
+      "xing": [
+        {
+          "type": "自刑",
+          "group": [
+            "辰",
+            "午",
+            "酉",
+            "亥"
+          ],
+          "self": true
+        }
+      ],
+      "po": "寅"
+    }
+  ],
+  "liuhe": [
+    {
+      "pair": [
+        "子",
+        "丑"
+      ],
+      "hua": "土"
+    },
+    {
+      "pair": [
+        "寅",
+        "亥"
+      ],
+      "hua": "木"
+    },
+    {
+      "pair": [
+        "卯",
+        "戌"
+      ],
+      "hua": "火"
+    },
+    {
+      "pair": [
+        "辰",
+        "酉"
+      ],
+      "hua": "金"
+    },
+    {
+      "pair": [
+        "巳",
+        "申"
+      ],
+      "hua": "水"
+    },
+    {
+      "pair": [
+        "午",
+        "未"
+      ],
+      "hua": "火",
+      "disputed": true,
+      "alt": "土",
+      "note": "午未合化神有火/土两说，默认火"
+    }
+  ],
+  "sanhe": [
+    {
+      "members": [
+        "申",
+        "子",
+        "辰"
+      ],
+      "hua": "水",
+      "roles": [
+        "长生",
+        "帝旺",
+        "墓库"
+      ]
+    },
+    {
+      "members": [
+        "亥",
+        "卯",
+        "未"
+      ],
+      "hua": "木",
+      "roles": [
+        "长生",
+        "帝旺",
+        "墓库"
+      ]
+    },
+    {
+      "members": [
+        "寅",
+        "午",
+        "戌"
+      ],
+      "hua": "火",
+      "roles": [
+        "长生",
+        "帝旺",
+        "墓库"
+      ]
+    },
+    {
+      "members": [
+        "巳",
+        "酉",
+        "丑"
+      ],
+      "hua": "金",
+      "roles": [
+        "长生",
+        "帝旺",
+        "墓库"
+      ]
+    }
+  ],
+  "sanhui": [
+    {
+      "members": [
+        "寅",
+        "卯",
+        "辰"
+      ],
+      "fang": "东方",
+      "hua": "木"
+    },
+    {
+      "members": [
+        "巳",
+        "午",
+        "未"
+      ],
+      "fang": "南方",
+      "hua": "火"
+    },
+    {
+      "members": [
+        "申",
+        "酉",
+        "戌"
+      ],
+      "fang": "西方",
+      "hua": "金"
+    },
+    {
+      "members": [
+        "亥",
+        "子",
+        "丑"
+      ],
+      "fang": "北方",
+      "hua": "水"
+    }
+  ],
+  "xing": [
+    {
+      "type": "无恩之刑",
+      "members": [
+        "寅",
+        "巳",
+        "申"
+      ]
+    },
+    {
+      "type": "恃势之刑",
+      "members": [
+        "丑",
+        "戌",
+        "未"
+      ]
+    },
+    {
+      "type": "无礼之刑",
+      "members": [
+        "子",
+        "卯"
+      ]
+    },
+    {
+      "type": "自刑",
+      "members": [
+        "辰",
+        "午",
+        "酉",
+        "亥"
+      ],
+      "self": true
+    }
+  ],
+  "po": [
+    [
+      "子",
+      "酉"
+    ],
+    [
+      "丑",
+      "辰"
+    ],
+    [
+      "寅",
+      "亥"
+    ],
+    [
+      "卯",
+      "午"
+    ],
+    [
+      "巳",
+      "申"
+    ],
+    [
+      "戌",
+      "未"
+    ]
+  ],
+  "jiazi": [
+    {
+      "id": 1,
+      "ganzhi": "甲子",
+      "gan": "甲",
+      "zhi": "子",
+      "nayin": "海中金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 2,
+      "ganzhi": "乙丑",
+      "gan": "乙",
+      "zhi": "丑",
+      "nayin": "海中金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 3,
+      "ganzhi": "丙寅",
+      "gan": "丙",
+      "zhi": "寅",
+      "nayin": "炉中火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 4,
+      "ganzhi": "丁卯",
+      "gan": "丁",
+      "zhi": "卯",
+      "nayin": "炉中火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 5,
+      "ganzhi": "戊辰",
+      "gan": "戊",
+      "zhi": "辰",
+      "nayin": "大林木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 6,
+      "ganzhi": "己巳",
+      "gan": "己",
+      "zhi": "巳",
+      "nayin": "大林木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 7,
+      "ganzhi": "庚午",
+      "gan": "庚",
+      "zhi": "午",
+      "nayin": "路旁土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 8,
+      "ganzhi": "辛未",
+      "gan": "辛",
+      "zhi": "未",
+      "nayin": "路旁土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 9,
+      "ganzhi": "壬申",
+      "gan": "壬",
+      "zhi": "申",
+      "nayin": "剑锋金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 10,
+      "ganzhi": "癸酉",
+      "gan": "癸",
+      "zhi": "酉",
+      "nayin": "剑锋金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 11,
+      "ganzhi": "甲戌",
+      "gan": "甲",
+      "zhi": "戌",
+      "nayin": "山头火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 12,
+      "ganzhi": "乙亥",
+      "gan": "乙",
+      "zhi": "亥",
+      "nayin": "山头火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 13,
+      "ganzhi": "丙子",
+      "gan": "丙",
+      "zhi": "子",
+      "nayin": "涧下水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 14,
+      "ganzhi": "丁丑",
+      "gan": "丁",
+      "zhi": "丑",
+      "nayin": "涧下水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 15,
+      "ganzhi": "戊寅",
+      "gan": "戊",
+      "zhi": "寅",
+      "nayin": "城头土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 16,
+      "ganzhi": "己卯",
+      "gan": "己",
+      "zhi": "卯",
+      "nayin": "城头土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 17,
+      "ganzhi": "庚辰",
+      "gan": "庚",
+      "zhi": "辰",
+      "nayin": "白蜡金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 18,
+      "ganzhi": "辛巳",
+      "gan": "辛",
+      "zhi": "巳",
+      "nayin": "白蜡金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 19,
+      "ganzhi": "壬午",
+      "gan": "壬",
+      "zhi": "午",
+      "nayin": "杨柳木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 20,
+      "ganzhi": "癸未",
+      "gan": "癸",
+      "zhi": "未",
+      "nayin": "杨柳木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 21,
+      "ganzhi": "甲申",
+      "gan": "甲",
+      "zhi": "申",
+      "nayin": "泉中水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 22,
+      "ganzhi": "乙酉",
+      "gan": "乙",
+      "zhi": "酉",
+      "nayin": "泉中水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 23,
+      "ganzhi": "丙戌",
+      "gan": "丙",
+      "zhi": "戌",
+      "nayin": "屋上土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 24,
+      "ganzhi": "丁亥",
+      "gan": "丁",
+      "zhi": "亥",
+      "nayin": "屋上土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 25,
+      "ganzhi": "戊子",
+      "gan": "戊",
+      "zhi": "子",
+      "nayin": "霹雳火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 26,
+      "ganzhi": "己丑",
+      "gan": "己",
+      "zhi": "丑",
+      "nayin": "霹雳火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 27,
+      "ganzhi": "庚寅",
+      "gan": "庚",
+      "zhi": "寅",
+      "nayin": "松柏木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 28,
+      "ganzhi": "辛卯",
+      "gan": "辛",
+      "zhi": "卯",
+      "nayin": "松柏木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 29,
+      "ganzhi": "壬辰",
+      "gan": "壬",
+      "zhi": "辰",
+      "nayin": "长流水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 30,
+      "ganzhi": "癸巳",
+      "gan": "癸",
+      "zhi": "巳",
+      "nayin": "长流水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 31,
+      "ganzhi": "甲午",
+      "gan": "甲",
+      "zhi": "午",
+      "nayin": "沙中金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 32,
+      "ganzhi": "乙未",
+      "gan": "乙",
+      "zhi": "未",
+      "nayin": "沙中金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 33,
+      "ganzhi": "丙申",
+      "gan": "丙",
+      "zhi": "申",
+      "nayin": "山下火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 34,
+      "ganzhi": "丁酉",
+      "gan": "丁",
+      "zhi": "酉",
+      "nayin": "山下火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 35,
+      "ganzhi": "戊戌",
+      "gan": "戊",
+      "zhi": "戌",
+      "nayin": "平地木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 36,
+      "ganzhi": "己亥",
+      "gan": "己",
+      "zhi": "亥",
+      "nayin": "平地木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 37,
+      "ganzhi": "庚子",
+      "gan": "庚",
+      "zhi": "子",
+      "nayin": "壁上土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 38,
+      "ganzhi": "辛丑",
+      "gan": "辛",
+      "zhi": "丑",
+      "nayin": "壁上土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 39,
+      "ganzhi": "壬寅",
+      "gan": "壬",
+      "zhi": "寅",
+      "nayin": "金箔金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 40,
+      "ganzhi": "癸卯",
+      "gan": "癸",
+      "zhi": "卯",
+      "nayin": "金箔金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 41,
+      "ganzhi": "甲辰",
+      "gan": "甲",
+      "zhi": "辰",
+      "nayin": "覆灯火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 42,
+      "ganzhi": "乙巳",
+      "gan": "乙",
+      "zhi": "巳",
+      "nayin": "覆灯火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 43,
+      "ganzhi": "丙午",
+      "gan": "丙",
+      "zhi": "午",
+      "nayin": "天河水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 44,
+      "ganzhi": "丁未",
+      "gan": "丁",
+      "zhi": "未",
+      "nayin": "天河水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 45,
+      "ganzhi": "戊申",
+      "gan": "戊",
+      "zhi": "申",
+      "nayin": "大驿土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 46,
+      "ganzhi": "己酉",
+      "gan": "己",
+      "zhi": "酉",
+      "nayin": "大驿土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 47,
+      "ganzhi": "庚戌",
+      "gan": "庚",
+      "zhi": "戌",
+      "nayin": "钗钏金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 48,
+      "ganzhi": "辛亥",
+      "gan": "辛",
+      "zhi": "亥",
+      "nayin": "钗钏金",
+      "nayinWuxing": "金"
+    },
+    {
+      "id": 49,
+      "ganzhi": "壬子",
+      "gan": "壬",
+      "zhi": "子",
+      "nayin": "桑柘木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 50,
+      "ganzhi": "癸丑",
+      "gan": "癸",
+      "zhi": "丑",
+      "nayin": "桑柘木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 51,
+      "ganzhi": "甲寅",
+      "gan": "甲",
+      "zhi": "寅",
+      "nayin": "大溪水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 52,
+      "ganzhi": "乙卯",
+      "gan": "乙",
+      "zhi": "卯",
+      "nayin": "大溪水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 53,
+      "ganzhi": "丙辰",
+      "gan": "丙",
+      "zhi": "辰",
+      "nayin": "沙中土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 54,
+      "ganzhi": "丁巳",
+      "gan": "丁",
+      "zhi": "巳",
+      "nayin": "沙中土",
+      "nayinWuxing": "土"
+    },
+    {
+      "id": 55,
+      "ganzhi": "戊午",
+      "gan": "戊",
+      "zhi": "午",
+      "nayin": "天上火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 56,
+      "ganzhi": "己未",
+      "gan": "己",
+      "zhi": "未",
+      "nayin": "天上火",
+      "nayinWuxing": "火"
+    },
+    {
+      "id": 57,
+      "ganzhi": "庚申",
+      "gan": "庚",
+      "zhi": "申",
+      "nayin": "石榴木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 58,
+      "ganzhi": "辛酉",
+      "gan": "辛",
+      "zhi": "酉",
+      "nayin": "石榴木",
+      "nayinWuxing": "木"
+    },
+    {
+      "id": 59,
+      "ganzhi": "壬戌",
+      "gan": "壬",
+      "zhi": "戌",
+      "nayin": "大海水",
+      "nayinWuxing": "水"
+    },
+    {
+      "id": 60,
+      "ganzhi": "癸亥",
+      "gan": "癸",
+      "zhi": "亥",
+      "nayin": "大海水",
+      "nayinWuxing": "水"
+    }
+  ],
+  "nayin30": [
+    {
+      "index": 1,
+      "name": "海中金",
+      "wuxing": "金"
+    },
+    {
+      "index": 2,
+      "name": "炉中火",
+      "wuxing": "火"
+    },
+    {
+      "index": 3,
+      "name": "大林木",
+      "wuxing": "木"
+    },
+    {
+      "index": 4,
+      "name": "路旁土",
+      "wuxing": "土"
+    },
+    {
+      "index": 5,
+      "name": "剑锋金",
+      "wuxing": "金"
+    },
+    {
+      "index": 6,
+      "name": "山头火",
+      "wuxing": "火"
+    },
+    {
+      "index": 7,
+      "name": "涧下水",
+      "wuxing": "水"
+    },
+    {
+      "index": 8,
+      "name": "城头土",
+      "wuxing": "土"
+    },
+    {
+      "index": 9,
+      "name": "白蜡金",
+      "wuxing": "金"
+    },
+    {
+      "index": 10,
+      "name": "杨柳木",
+      "wuxing": "木"
+    },
+    {
+      "index": 11,
+      "name": "泉中水",
+      "wuxing": "水",
+      "aliases": [
+        "井泉水"
+      ]
+    },
+    {
+      "index": 12,
+      "name": "屋上土",
+      "wuxing": "土"
+    },
+    {
+      "index": 13,
+      "name": "霹雳火",
+      "wuxing": "火"
+    },
+    {
+      "index": 14,
+      "name": "松柏木",
+      "wuxing": "木"
+    },
+    {
+      "index": 15,
+      "name": "长流水",
+      "wuxing": "水"
+    },
+    {
+      "index": 16,
+      "name": "沙中金",
+      "wuxing": "金"
+    },
+    {
+      "index": 17,
+      "name": "山下火",
+      "wuxing": "火"
+    },
+    {
+      "index": 18,
+      "name": "平地木",
+      "wuxing": "木"
+    },
+    {
+      "index": 19,
+      "name": "壁上土",
+      "wuxing": "土"
+    },
+    {
+      "index": 20,
+      "name": "金箔金",
+      "wuxing": "金"
+    },
+    {
+      "index": 21,
+      "name": "覆灯火",
+      "wuxing": "火"
+    },
+    {
+      "index": 22,
+      "name": "天河水",
+      "wuxing": "水"
+    },
+    {
+      "index": 23,
+      "name": "大驿土",
+      "wuxing": "土"
+    },
+    {
+      "index": 24,
+      "name": "钗钏金",
+      "wuxing": "金"
+    },
+    {
+      "index": 25,
+      "name": "桑柘木",
+      "wuxing": "木"
+    },
+    {
+      "index": 26,
+      "name": "大溪水",
+      "wuxing": "水"
+    },
+    {
+      "index": 27,
+      "name": "沙中土",
+      "wuxing": "土"
+    },
+    {
+      "index": 28,
+      "name": "天上火",
+      "wuxing": "火"
+    },
+    {
+      "index": 29,
+      "name": "石榴木",
+      "wuxing": "木"
+    },
+    {
+      "index": 30,
+      "name": "大海水",
+      "wuxing": "水"
+    }
+  ]
+}

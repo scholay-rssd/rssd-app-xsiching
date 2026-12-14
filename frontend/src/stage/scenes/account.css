@@ -1,0 +1,344 @@
+/* ============================================================
+   账号与安全场景样式（独属 scenes/Account.jsx，由其 import）
+   颜色一律引用 stage.css 的 --st-* 令牌，全文件无裸 hex。
+   页面本身不滚动：卡片列在内滚区里（overscroll-behavior: contain）。
+   ============================================================ */
+
+.st-account {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 全页楷体：这一页以说明与表单为主，隶书是展示字库、正文会缺字 */
+  font-family: var(--font-kai);
+}
+
+/* 本页的玉牌弹窗也随页走，盖掉 .st-dialog 的隶书 */
+.st-account .st-dialog,
+.st-account .st-dialog button,
+.st-account .st-overlay-title {
+  font-family: var(--font-kai);
+}
+
+.st-account-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 40% at 50% 22%, color-mix(in srgb, var(--st-gold) 7%, transparent), transparent 70%),
+    radial-gradient(130% 90% at 50% 0%, var(--st-ground-hi), var(--st-ground) 66%);
+}
+
+/* ---------- 头部 ---------- */
+.st-acct-head {
+  position: relative;
+  z-index: 1;
+  margin-top: max(16px, calc(env(safe-area-inset-top) + 10px));
+  padding-inline: 20px;
+  text-align: center;
+}
+.st-acct-head h2 {
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 7px;
+}
+.st-acct-head p {
+  margin: 6px 0 0;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- 内滚卡片列 ---------- */
+.st-acct-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  width: min(560px, calc(100% - 28px));
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 2px calc(28px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-line) transparent;
+}
+
+.st-acct-card {
+  padding: 16px 16px 14px;
+  border: 1px solid var(--st-line);
+  border-radius: 14px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--st-surface-hi) 92%, transparent), var(--st-surface));
+  box-shadow: 0 8px 22px var(--st-shadow);
+}
+.st-acct-card-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.st-acct-card-note {
+  margin: 6px 0 0;
+  color: var(--st-muted);
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+.st-acct-lead {
+  margin: 0 0 12px;
+  color: var(--st-ink);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.st-acct-hint {
+  margin: 24px 0 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.st-acct-error {
+  margin: 0;
+  border: 1px solid var(--st-cinnabar);
+  border-radius: 8px;
+  padding: 9px 11px;
+  color: color-mix(in srgb, var(--st-cinnabar) 45%, var(--st-ink));
+  font-size: 12px;
+  line-height: 1.65;
+}
+.st-acct-link {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--st-gold-hi);
+  font: inherit;
+  font-size: 11.5px;
+  text-decoration: underline;
+}
+
+/* ---------- 身份卡 ---------- */
+.st-acct-me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.st-acct-face {
+  flex: none;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 40%, var(--st-line));
+  border-radius: 50%;
+  color: var(--st-gold-hi);
+  background: color-mix(in srgb, var(--st-gold) 8%, transparent);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 19px;
+}
+.st-acct-me-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.st-acct-me-text b {
+  overflow: hidden;
+  color: var(--st-ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-acct-me-text small {
+  color: var(--st-muted);
+  font-size: 11.5px;
+}
+
+/* ---------- 条目列（登录方式 / 设备） ---------- */
+.st-acct-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.st-acct-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 2px;
+  border-top: 1px dashed color-mix(in srgb, var(--st-line) 80%, transparent);
+}
+.st-acct-row:first-child { border-top: 0; }
+.st-acct-row-icon {
+  flex: none;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 30%, var(--st-line));
+  border-radius: 50%;
+  color: var(--st-gold-hi);
+}
+.st-acct-row-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.st-acct-row-text b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--st-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.st-acct-row-text small {
+  overflow-wrap: anywhere;
+  color: var(--st-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.st-acct-tag {
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 45%, transparent);
+  border-radius: 999px;
+  color: var(--st-gold-hi);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 1px;
+}
+/* 最后一条路不许解：按钮灰着的同时把缘由说清，不做哑巴禁用 */
+.st-acct-row-locked {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  max-width: 46%;
+}
+.st-acct-row-locked small {
+  color: var(--st-muted);
+  font-size: 10.5px;
+  line-height: 1.55;
+  text-align: right;
+}
+
+/* ---------- 按钮 ---------- */
+.st-acct-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--st-surface-hi), var(--st-surface));
+  color: var(--st-ink);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 16px var(--st-shadow);
+}
+.st-acct-btn:active:not(:disabled) { transform: scale(0.97); }
+.st-acct-btn:disabled { cursor: not-allowed; opacity: 0.45; }
+.st-acct-btn-slim {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+.st-acct-btn-block {
+  width: 100%;
+  margin-top: 12px;
+}
+.st-acct-btn-primary {
+  border-color: var(--st-gold);
+  background: radial-gradient(circle at 35% 28%, var(--st-gold-hi), var(--st-gold) 75%);
+  color: var(--st-ground);
+  font-weight: 700;
+}
+.st-acct-btn-danger {
+  border-color: color-mix(in srgb, var(--st-cinnabar) 58%, var(--st-line));
+  background: color-mix(in srgb, var(--st-cinnabar) 10%, var(--st-surface));
+  color: color-mix(in srgb, var(--st-cinnabar) 62%, var(--st-ink));
+}
+
+/* ---------- 危险区 ---------- */
+.st-acct-danger {
+  border-color: color-mix(in srgb, var(--st-cinnabar) 40%, var(--st-line));
+}
+.st-acct-danger .st-acct-card-title { color: color-mix(in srgb, var(--st-cinnabar) 50%, var(--st-ink)); }
+
+/* ---------- 弹窗内的表单与说明 ---------- */
+.st-acct-modal-lead {
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+.st-acct-modal-note {
+  margin: 10px 0 0;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.st-acct-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.st-acct-form {
+  display: grid;
+  gap: 12px;
+}
+.st-acct-field {
+  display: grid;
+  gap: 5px;
+}
+.st-acct-field > span:first-child {
+  color: var(--st-muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.st-acct-field input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  padding: 0 12px;
+  outline: none;
+  background: color-mix(in srgb, var(--st-ground) 72%, transparent);
+  color: var(--st-ink);
+  font: inherit;
+}
+.st-acct-field input:focus { border-color: var(--st-gold); }
+.st-acct-code-row {
+  display: flex;
+  gap: 8px;
+}
+.st-acct-code-row input { flex: 1; min-width: 0; }
+.st-acct-code-row .st-acct-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* 窄机身：解绑说明与按钮再挤就压字了，让它独占一行 */
+@media (max-width: 360px) {
+  .st-acct-row-locked { max-width: 52%; }
+  .st-acct-btn { padding: 0 14px; }
+}

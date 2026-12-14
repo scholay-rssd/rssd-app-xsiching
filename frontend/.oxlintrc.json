@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "env": { "browser": true, "es2024": true },
+  "globals": {
+    "__BRAND_NAME__": "readonly",
+    "__BRAND_NAME_TRADITIONAL__": "readonly",
+    "__BRAND_TAGLINE__": "readonly",
+    "__BRAND_DESCRIPTION__": "readonly",
+    "__BRAND_NAV_LABEL__": "readonly",
+    "__BRAND_SEAL__": "readonly"
+  },
+  "rules": {
+    "no-undef": "error"
+  },
+  "ignorePatterns": ["dist", "dist-miniapp", "dist-app", "node_modules", "ios", "miniapp/vendor"]
+}

@@ -1,0 +1,14 @@
+// 本地模式入口：接管 /api/*（见 localApi.js），并挂上模型密钥设置面板。
+// 必须赶在 AuthProvider 首次请求之前执行——与 dev mock 同一个时机。
+import { createRoot } from 'react-dom/client'
+import { installLocalApi } from './localApi.js'
+import LocalSettings from './LocalSettings.jsx'
+import './app-shell.css'
+
+export function bootLocalMode() {
+  installLocalApi()
+  const host = document.createElement('div')
+  host.id = 'xj-local-settings'
+  document.body.appendChild(host)
+  createRoot(host).render(<LocalSettings />)
+}

@@ -1,0 +1,1446 @@
+/* ============================================================
+   案卷阁场景样式（独属 scenes/Archive.jsx，由其 import）
+   颜色一律引用 stage.css 的 --st-* 令牌（或 color-mix 令牌），全文件无裸 hex。
+   页面本身不滚动：列表与卷轴回放各自内滚（overscroll-behavior: contain）。
+   ============================================================ */
+
+.st-archive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 全页楷体：档案页以长文与表单为主，隶书是展示字库、正文会缺字 */
+  font-family: var(--font-kai);
+}
+
+/* 本页的卷轴/玉牌弹窗也随页走，盖掉 .st-dialog 的隶书 */
+.st-archive .st-dialog,
+.st-archive .st-dialog button,
+.st-archive .st-overlay-title {
+  font-family: var(--font-kai);
+}
+
+/* ---------- 金线框：与首页卡片同一套素材 ----------
+   走 border-image 而非背景图拉伸——面板高度差别很大，
+   background-size:100% 100% 会把四角纹样拉变形、描边内缩距离也跟着放大。 */
+.st-arc-identity,
+.st-arc-tabs,
+.st-arc-panel {
+  border: 0 solid transparent;
+  border-image-source: url('/stage/motifs/frames/hero-a.webp');
+  border-image-repeat: stretch;
+  border-image-slice: 40 140;
+}
+/* 高面板：足尺金框 */
+.st-arc-panel {
+  border-image-width: 22px 74px;
+}
+/* 矮条：等比缩一档，免得描边压住里面的控件 */
+.st-arc-identity,
+.st-arc-tabs {
+  border-image-width: 13px 46px;
+}
+
+/* 场景背景：正式素材 /stage/archive/bg.webp + 半透幕布压暗保列表可读；
+   图缺失时该层不渲染，底下两层渐变照旧兜底。 */
+.st-archive-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 40% at 50% 28%, color-mix(in srgb, var(--st-gold) 7%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--st-veil), color-mix(in srgb, var(--st-ground) 52%, transparent)),
+    url('/stage/archive/bg.webp') center / cover no-repeat,
+    radial-gradient(130% 90% at 50% 0%, var(--st-ground-hi), var(--st-ground) 66%);
+}
+
+/* ---------- 头部（手机壳内；底栏由 stage-phone 让位） ---------- */
+.st-arc-head {
+  position: relative;
+  z-index: 1;
+  margin-top: max(18px, calc(env(safe-area-inset-top) + 12px));
+  text-align: center;
+  padding-inline: 18px;
+}
+.st-arc-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 8px;
+  color: var(--st-ink);
+}
+.st-arc-head p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1.55;
+  color: var(--st-muted);
+}
+
+/* ---------- 缘主身份条 / 手机号门 ---------- */
+.st-arc-identity {
+  position: relative;
+  z-index: 2;
+  width: min(720px, calc(100% - 32px));
+  margin-top: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--st-ground) 82%, transparent);
+  box-shadow: 0 4px 14px var(--st-shadow);
+}
+.st-arc-identity--urgent {
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-cinnabar) 55%, transparent);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--st-cinnabar) 14%, var(--st-ground)),
+      color-mix(in srgb, var(--st-ground) 88%, transparent) 55%
+    );
+}
+.st-arc-identity-warn {
+  flex: none;
+  margin: 0;
+  color: var(--st-cinnabar);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.25;
+  text-align: left;
+}
+.st-arc-identity-cta {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--st-cinnabar);
+  color: var(--st-ground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.st-arc-identity-cta:active {
+  filter: brightness(0.94);
+}
+.st-arc-identity--ok {
+  gap: 8px;
+}
+.st-arc-identity-summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.st-arc-identity-summary > span {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--st-muted);
+}
+.st-arc-identity-summary > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--st-ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.st-arc-identity--ok .st-arc-btn {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+/* ---------- 命簿栏目 ---------- */
+.st-arc-tabs {
+  position: relative;
+  z-index: 2;
+  width: min(720px, calc(100% - 32px));
+  margin-top: 14px;
+  padding: 6px 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--st-ground) 82%, transparent);
+  box-shadow: 0 6px 20px var(--st-shadow);
+}
+.st-arc-tabs button {
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--st-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.st-arc-tabs button[aria-selected='true'] {
+  background: linear-gradient(180deg, var(--st-surface-hi), var(--st-surface));
+  color: var(--st-gold-hi);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 32%, transparent);
+}
+.st-arc-tabs button b {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 3px;
+  border-radius: 999px;
+  background: var(--st-cinnabar);
+  color: var(--st-ink);
+  font-size: 9px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+/* ---------- 命簿内容（内滚容器） ---------- */
+.st-arc-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  width: min(720px, calc(100% - 32px));
+  margin-top: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px calc(32px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-line) transparent;
+}
+
+/* 记忆图谱：正文区不再内滚，壳铺满到底，避免底边/按钮被裁 */
+.st-arc-body:has(.st-mem-graph-shell) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+.st-arc-sections:has(.st-mem-graph-shell) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.st-arc-sections:has(.st-mem-graph-shell) > .st-mem-graph-shell {
+  flex: 1;
+  min-height: 0;
+}
+
+.st-arc-panel {
+  /* 金框内缩 22px，正文再让开一点才不压线 */
+  padding: 24px 20px 22px;
+  border-radius: 14px;
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--st-surface-hi) 92%, transparent), var(--st-surface));
+  box-shadow: 0 8px 22px var(--st-shadow);
+}
+
+.st-arc-private-panel {
+  box-shadow:
+    0 8px 22px var(--st-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 9%, transparent);
+}
+
+.st-arc-profile-panel .st-arc-section-head {
+  justify-content: center;
+  text-align: center;
+}
+.st-arc-profile-panel .st-arc-section-head > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.st-arc-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.st-arc-section-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 40%, var(--st-line));
+  border-radius: 50%;
+  color: var(--st-gold-hi);
+  background: color-mix(in srgb, var(--st-gold) 8%, transparent);
+}
+.st-arc-section-head > div {
+  min-width: 0;
+  padding-top: 1px;
+}
+.st-arc-section-head h3 {
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.st-arc-section-head p {
+  margin: 4px 0 0;
+  color: var(--st-muted);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- 表单：同一套纸面字段 ---------- */
+.st-arc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 缘主小档：左标签、右输入；生辰八字点右侧打开换算 */
+.st-arc-profile-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.st-arc-profile-row {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.st-arc-profile-row.is-multiline {
+  align-items: start;
+}
+.st-arc-profile-row-label {
+  color: var(--st-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  padding-top: 2px;
+}
+.st-arc-profile-row-value {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 12%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-surface-hi) 70%, var(--st-surface));
+  color: var(--st-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  cursor: pointer;
+}
+.st-arc-profile-row-value.is-empty {
+  color: var(--st-muted);
+}
+.st-arc-profile-row:hover .st-arc-profile-row-value,
+.st-arc-profile-row:active .st-arc-profile-row-value {
+  border-color: color-mix(in srgb, var(--st-gold) 45%, transparent);
+}
+.st-arc-profile-edit-field {
+  width: 100%;
+}
+.st-arc-profile-edit-field input,
+.st-arc-profile-edit-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 14%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-surface-hi) 70%, var(--st-surface));
+  color: var(--st-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.st-arc-profile-edit-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.st-arc-profile-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.st-arc-profile-choice button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-surface-hi) 70%, transparent);
+  color: var(--st-ink);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+.st-arc-profile-choice button.is-on {
+  border-color: color-mix(in srgb, var(--st-gold) 60%, var(--st-line));
+  background: color-mix(in srgb, var(--st-gold) 14%, var(--st-surface));
+  color: var(--st-gold-hi);
+}
+.st-arc-profile-edit-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.st-arc-bazi-hint {
+  margin: 8px 2px 0;
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  line-height: 1.5;
+}
+.st-arc-bazi-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-arc-bazi-ymd {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.st-arc-bazi-ymd .st-arc-field select {
+  text-align: center;
+}
+.st-arc-bazi-note {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.3px;
+}
+.st-arc-bazi-preview {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--st-surface-hi) 65%, var(--st-surface));
+  color: var(--st-ink);
+}
+.st-arc-bazi-preview-empty,
+.st-arc-bazi-preview > p {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.st-arc-bazi-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.st-arc-bazi-facts > div {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+.st-arc-bazi-facts dt {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 11px;
+}
+.st-arc-bazi-facts dd {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.st-arc-bazi-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-arc-bazi-pillars li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--st-surface-hi) 75%, transparent);
+}
+.st-arc-bazi-pillars small {
+  color: var(--st-muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.st-arc-bazi-pillars b {
+  color: var(--st-gold-hi);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.st-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.st-arc-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.st-arc-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st-arc-field > span {
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.st-arc-field input,
+.st-arc-field textarea,
+.st-arc-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  outline: none;
+  background: color-mix(in srgb, var(--st-ground) 54%, var(--st-surface));
+  color: var(--st-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 10px 11px;
+  color-scheme: dark;
+}
+.st-arc-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+.st-arc-field input::placeholder,
+.st-arc-field textarea::placeholder {
+  color: color-mix(in srgb, var(--st-muted) 62%, transparent);
+}
+.st-arc-field input:focus,
+.st-arc-field textarea:focus,
+.st-arc-field select:focus {
+  border-color: var(--st-gold);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--st-gold) 14%, transparent);
+}
+.st-arc-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.st-arc-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--st-gold);
+}
+.st-arc-consent {
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--st-gold) 42%, var(--st-line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-gold) 6%, transparent);
+}
+.st-arc-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.st-arc-inline-btn {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-surface-hi) 78%, transparent);
+  color: var(--st-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.st-arc-inline-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.st-arc-inline-btn-primary {
+  border-color: color-mix(in srgb, var(--st-gold) 68%, var(--st-line));
+  background: color-mix(in srgb, var(--st-gold) 14%, var(--st-surface));
+  color: var(--st-gold-hi);
+}
+.st-arc-inline-btn-danger {
+  border-color: color-mix(in srgb, var(--st-cinnabar) 54%, var(--st-line));
+  color: color-mix(in srgb, var(--st-cinnabar) 64%, var(--st-ink));
+}
+.st-arc-privacy-note {
+  margin: -2px 0 0;
+  color: var(--st-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* ---------- 总览指标：四格单行，格内 图标·数字·文案 ---------- */
+.st-arc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.st-arc-metrics button {
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 0 solid transparent;
+  border-image-source: url('/stage/motifs/frames/hero-a.webp');
+  border-image-repeat: stretch;
+  border-image-slice: 40 140;
+  border-image-width: 8px 22px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--st-surface-hi), var(--st-surface));
+  color: var(--st-muted);
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 4px 12px var(--st-shadow);
+}
+.st-arc-metrics button > svg { color: var(--st-gold); flex: none; }
+.st-arc-metrics button b {
+  color: var(--st-gold-hi);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  flex: none;
+}
+.st-arc-metrics button span {
+  color: var(--st-ink);
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.st-arc-empty-block {
+  margin: 0;
+  padding: 14px 12px;
+  border: 1px dashed var(--st-line);
+  border-radius: 8px;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.st-arc-plain-list,
+.st-arc-thread-list,
+.st-arc-record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st-arc-plain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.st-arc-list-link {
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 11px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-ground) 30%, transparent);
+  color: var(--st-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.st-arc-list-link > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.st-arc-list-link b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.st-arc-list-link small {
+  color: var(--st-muted);
+  font-size: 10px;
+}
+.st-arc-list-link em {
+  flex: none;
+  color: var(--st-gold-hi);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.st-arc-graph-counts {
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.st-arc-graph-counts div {
+  padding: 10px 7px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-ground) 30%, transparent);
+  text-align: center;
+}
+.st-arc-graph-counts dt {
+  color: var(--st-muted);
+  font-size: 10px;
+}
+.st-arc-graph-counts dd {
+  margin: 3px 0 0;
+  color: var(--st-gold-hi);
+  font-size: 18px;
+}
+.st-arc-thread-list {
+  display: flex;
+  flex-direction: column;
+}
+.st-arc-thread-list li {
+  min-width: 0;
+  padding: 9px 0;
+  border-top: 1px dashed var(--st-line);
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: start;
+  gap: 9px;
+}
+.st-arc-thread-list li span {
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  color: var(--st-muted);
+  font-size: 9px;
+  line-height: 20px;
+  text-align: center;
+}
+.st-arc-thread-list li p {
+  min-width: 0;
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ---------- 记忆、关系、生辰条目 ---------- */
+.st-arc-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.st-arc-record-list > li {
+  padding: 12px;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--st-ground) 28%, transparent);
+}
+.st-arc-record-list > li.is-pending {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--st-gold) 54%, var(--st-line));
+}
+.st-arc-record-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st-arc-record-top span {
+  color: var(--st-gold-hi);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.st-arc-record-top em {
+  color: var(--st-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-style: normal;
+}
+.st-arc-record-list > li > p {
+  margin: 8px 0 5px;
+  color: var(--st-ink);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.st-arc-record-list > li > p.st-arc-person-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.st-arc-record-list > li > small {
+  display: block;
+  color: var(--st-muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+.st-arc-record-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-arc-record-actions button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--st-line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--st-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+.st-arc-record-actions button:first-child { color: var(--st-gold-hi); }
+.st-arc-record-actions button.is-danger {
+  color: color-mix(in srgb, var(--st-cinnabar) 62%, var(--st-ink));
+}
+.st-arc-edit-form {
+  padding-top: 2px;
+}
+.st-arc-field-badges {
+  margin: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.st-arc-field-badges span {
+  padding: 4px 8px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  color: var(--st-muted);
+  font-size: 9px;
+}
+
+.st-arc-action-error {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-cinnabar) 58%, var(--st-line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-cinnabar) 16%, var(--st-surface));
+  color: var(--st-ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.st-arc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.st-arc-item {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+/* 卷轴条目：两端鎏金轴头圆点，中为卷面 */
+.st-arc-entry {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 16px;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--st-surface-hi), var(--st-surface));
+  color: var(--st-ink);
+  box-shadow: 0 6px 16px var(--st-shadow);
+}
+.st-arc-entry::before,
+.st-arc-entry::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-gold);
+  opacity: 0.65;
+}
+.st-arc-entry::before { left: -4px; }
+.st-arc-entry::after { right: -4px; }
+.st-arc-entry:active { background: linear-gradient(180deg, var(--st-surface-hi), var(--st-surface-hi)); }
+
+.st-arc-entry-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.st-arc-entry-preview {
+  font-size: 13px;
+  color: var(--st-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.st-arc-entry-date {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--st-muted) 80%, transparent);
+}
+.st-arc-entry-meta {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: color-mix(in srgb, var(--st-muted) 82%, transparent);
+  font-size: 10px;
+}
+.st-arc-case-delete {
+  flex: none;
+  align-self: stretch;
+  width: 42px;
+  min-height: 64px;
+  padding: 0;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--st-ground) 35%, transparent);
+  color: color-mix(in srgb, var(--st-cinnabar) 58%, var(--st-muted));
+  display: grid;
+  place-items: center;
+}
+.st-arc-case-delete:active {
+  background: color-mix(in srgb, var(--st-cinnabar) 10%, transparent);
+}
+
+/* ---------- 「验」印（三态：待验 / 应验 / 未应；热区 ≥48px） ---------- */
+.st-arc-stamp {
+  flex: none;
+  width: 56px;
+  min-height: 64px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--st-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--st-muted);
+}
+.st-arc-stamp-face {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.st-arc-stamp-pending .st-arc-stamp-face {
+  border-style: dashed;
+  opacity: 0.75;
+}
+.st-arc-stamp-hit {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--st-cinnabar) 55%, var(--st-line));
+  color: color-mix(in srgb, var(--st-cinnabar) 78%, var(--st-ink));
+  background: color-mix(in srgb, var(--st-cinnabar) 10%, transparent);
+}
+.st-arc-stamp-miss {
+  border-style: solid;
+  background: color-mix(in srgb, var(--st-muted) 8%, transparent);
+}
+
+/* 盖印动画：印章自上方缩放落下、微微顿住 */
+@keyframes st-arc-stamp-drop {
+  from { transform: scale(1.7); opacity: 0; }
+  60% { transform: scale(0.92); opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+.st-arc-stamp-drop { animation: st-arc-stamp-drop 0.28s ease-out; }
+
+/* ---------- 空态 / 取卷中 / 出错提示 ---------- */
+.st-arc-hint {
+  position: relative;
+  z-index: 1;
+  margin: 28px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--st-muted);
+}
+.st-arc-hint p { margin: 0; }
+.st-arc-empty { margin-top: 44px; }
+
+/* 概况页「案卷」计数取失败时的紧凑提示，不需要空态那么大的留白 */
+.st-arc-metrics-err {
+  margin: 10px auto 0;
+  gap: 10px;
+}
+
+.st-arc-btn {
+  min-height: 48px;
+  padding: 0 26px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--st-surface-hi), var(--st-surface));
+  color: var(--st-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  letter-spacing: 3px;
+  box-shadow: 0 6px 16px var(--st-shadow);
+}
+.st-arc-btn:active { transform: scale(0.97); }
+.st-arc-btn-primary {
+  border-color: var(--st-gold);
+  background: radial-gradient(circle at 35% 28%, var(--st-gold-hi), var(--st-gold) 75%);
+  color: var(--st-ground);
+  font-weight: 700;
+}
+.st-arc-btn-danger {
+  border-color: color-mix(in srgb, var(--st-cinnabar) 58%, var(--st-line));
+  background: color-mix(in srgb, var(--st-cinnabar) 10%, var(--st-surface));
+  color: color-mix(in srgb, var(--st-cinnabar) 62%, var(--st-ink));
+  letter-spacing: 1px;
+}
+
+/* ---------- 卷轴回放：静态对话记录 ---------- */
+.st-arc-replay {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.st-arc-summary-editor {
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 36%, var(--st-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--st-ground) 18%, transparent);
+}
+.st-arc-summary-editor .st-arc-section-head {
+  margin-bottom: 12px;
+}
+.st-arc-replay-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-arc-replay-content > h3 {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--st-line);
+  color: var(--st-gold-hi);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+.st-arc-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 缘主的问 */
+.st-arc-ask {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 25%, var(--st-line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-gold) 8%, transparent);
+  font-size: 14px;
+  line-height: 2;
+}
+.st-arc-ask b {
+  margin-right: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--st-gold-hi);
+}
+
+/* 道长的话：按情绪着色 */
+.st-arc-say {
+  margin: 0;
+  font-size: 15px;
+  line-height: 2;
+}
+.st-arc-emo-calm { color: var(--st-ink); }
+.st-arc-emo-muse { color: color-mix(in srgb, var(--st-ink) 72%, var(--st-muted)); }
+.st-arc-emo-surprise { color: var(--st-gold-hi); }
+.st-arc-emo-grave { color: color-mix(in srgb, var(--st-cinnabar) 45%, var(--st-ink)); }
+.st-arc-emo-delight { color: color-mix(in srgb, var(--st-gold-hi) 70%, var(--st-ink)); }
+.st-arc-emo-admonish { color: color-mix(in srgb, var(--st-cinnabar) 70%, var(--st-ink)); }
+.st-arc-emo-smile { color: color-mix(in srgb, var(--st-gold) 30%, var(--st-ink)); }
+.st-arc-emo-solemn { color: color-mix(in srgb, var(--st-gold) 55%, var(--st-ink)); }
+
+/* 仪式分隔句 */
+.st-arc-ritual {
+  margin: 2px 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--st-muted);
+}
+
+/* 中断备注 */
+.st-arc-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--st-muted);
+}
+
+/* 红线②的存疑标记：这一轮的断语被判定不依盘面。
+   要看得出来，但不必喧宾夺主——话还在，只是别让人当成定论。 */
+.st-arc-retract {
+  padding: 6px 10px;
+  border-left: 2px solid rgba(190, 90, 80, 0.55);
+  background: rgba(190, 90, 80, 0.08);
+  border-radius: 0 4px 4px 0;
+  color: rgba(214, 138, 128, 0.92);
+}
+
+/* ---------- 小卦案卡（chart / huangli） ---------- */
+.st-arc-card {
+  align-self: flex-start;
+  min-width: 200px;
+  max-width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--st-surface-hi), var(--st-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 12%, transparent);
+}
+.st-arc-card-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--st-ink);
+}
+.st-arc-card-arrow {
+  font-size: 13px;
+  color: var(--st-gold);
+}
+.st-arc-card-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--st-muted);
+}
+.st-arc-card-sub-inline {
+  font-size: 12px;
+  color: var(--st-muted);
+}
+
+/* 六根爻线：阳=整线，阴=中断线；旁注 动/世/应/空 */
+.st-arc-hex {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.st-arc-yao-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st-arc-yao {
+  display: block;
+  width: 64px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--st-gold);
+  opacity: 0.85;
+}
+.st-arc-yao-yin {
+  background: linear-gradient(to right, var(--st-gold) 0 40%, transparent 40% 60%, var(--st-gold) 60% 100%);
+}
+.st-arc-yao-marks {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--st-cinnabar);
+}
+
+/* ---------- 卦书卷轴（reading_scroll）分节 ---------- */
+.st-arc-book {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--st-paper) 80%, transparent);
+}
+.st-arc-book-sec h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--st-gold-hi);
+}
+.st-arc-book-sec p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 2;
+  white-space: pre-line;
+}
+
+/* 回放页脚：就此事再问 */
+.st-arc-replay-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+/* 命簿取数中：文字 + 三点跳动，呼应 agh-thinking 那套等待动效 */
+.st-arc-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-arc-loading-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+}
+.st-arc-loading-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--st-gold);
+  animation: st-arc-loading-dot 1s ease-in-out infinite;
+}
+.st-arc-loading-dots i:nth-child(2) { animation-delay: 140ms; }
+.st-arc-loading-dots i:nth-child(3) { animation-delay: 280ms; }
+@keyframes st-arc-loading-dot {
+  0%, 100% { opacity: 0.28; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ---------- 可达性：减少动效时不做落印与按压动画 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .st-arc-stamp-drop { animation: none; }
+  .st-arc-btn:active { transform: none; }
+  .st-arc-loading-dots i { animation: none; opacity: 0.7; }
+}
+
+@media (max-width: 759px) {
+  .st-arc-tabs,
+  .st-arc-body {
+    width: min(560px, calc(100% - 20px));
+  }
+}
+
+/* 桌面：页头略放大（宽度受手机壳约束） */
+@media (min-width: 760px) {
+  .st-arc-head h2 {
+    font-size: 28px;
+    letter-spacing: 10px;
+  }
+  .st-arc-tabs,
+  .st-arc-body,
+  .st-arc-identity {
+    width: calc(100% - 24px);
+  }
+  .st-arc-tabs button {
+    flex-direction: row;
+    gap: 6px;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  .st-arc-body {
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 370px) {
+  .st-arc-head h2 { font-size: 22px; }
+  .st-arc-head p { font-size: 11px; }
+  .st-arc-tabs { margin-top: 10px; }
+  .st-arc-tabs button {
+    min-height: 44px;
+    font-size: 10px;
+  }
+  .st-arc-tabs button svg { width: 14px; height: 14px; }
+  .st-arc-field-row { grid-template-columns: 1fr; }
+  .st-arc-panel { padding: 13px; }
+  .st-arc-item { gap: 6px; }
+  .st-arc-stamp { width: 48px; }
+  .st-arc-case-delete { width: 38px; }
+}
+
+/* 溯源：道长凭哪句原话记下的。
+   没有这一栏，自动长出来的档案就是一堆无从核对的断言——缘主没法判断该不该信。 */
+.st-arc-quote {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid rgba(198, 168, 106, 0.45);
+  background: rgba(198, 168, 106, 0.06);
+  border-radius: 0 3px 3px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(232, 220, 192, 0.72);
+}
+
+/* 记忆总开关。摆在记忆条目抬头下面——缘主看见这些条目的同时就该看见「怎么关」。
+   PIPL 14 条要求同意可撤回且方式便捷：藏在设置二级页里不算便捷。 */
+.st-arc-memory-switch {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(198, 168, 106, 0.22);
+  border-radius: 6px;
+  background: rgba(198, 168, 106, 0.05);
+}
+.st-arc-memory-switch label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(232, 220, 192, 0.92);
+  cursor: pointer;
+}
+.st-arc-memory-switch input { accent-color: #c6a86a; width: 16px; height: 16px; }
+.st-arc-memory-switch p {
+  margin: 6px 0 0 24px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: rgba(232, 220, 192, 0.6);
+}
+/* 「彻底忘掉」不可逆，所以刻意不做成显眼的主按钮：与说明文字同一缩进、
+   压在段落之后，要找才找得到——但找得到。危险操作藏起来是错的，
+   摆在手边同样是错的。 */
+.st-arc-wipe-btn { margin: 10px 0 0 24px; }
+
+/* sep=true 表示这一句另起一段（后端按模型写的空行判出来，见 daozhang.Rhythm）。
+   案卷阁从前不认它，同一段断语在对话页是分段的、在这里是每句一段——
+   同一份文字两种排版，缘主会以为看错了卷。 */
+.st-arc-say.is-para { margin-top: 14px; }
+
+/* ── 「这里是不是变了？」：道长提的更替，等缘主拍板 ──────────────
+   刻意做成并排而不是「新的覆盖旧的」：缘主要看见自己原来写的那句还在，
+   才敢按下「改成新的」。这一屏的全部意义就是**让人来决定**，
+   所以两侧等宽、旧的那侧不做灰化处理——它现在仍然是生效的那一条。 */
+.st-arc-supersede-panel { border-color: rgba(198, 168, 106, 0.4); }
+.st-arc-supersede-hint {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: rgba(232, 220, 192, 0.62);
+}
+.st-arc-supersede-hint b { color: rgba(232, 220, 192, 0.92); font-weight: 600; }
+.st-arc-supersede-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.st-arc-supersede-list > li {
+  padding: 12px;
+  border: 1px solid rgba(198, 168, 106, 0.2);
+  border-radius: 6px;
+  background: rgba(198, 168, 106, 0.04);
+}
+.st-arc-supersede-pair { display: grid; gap: 10px; margin-bottom: 10px; }
+@media (min-width: 640px) {
+  .st-arc-supersede-pair { grid-template-columns: 1fr 1fr; gap: 14px; }
+}
+.st-arc-supersede-side > span {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 220, 192, 0.5);
+  margin-bottom: 4px;
+}
+.st-arc-supersede-side > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(232, 220, 192, 0.9);
+}
+/* 新的那侧给一点强调，但不压过旧的——旧的才是此刻生效的 */
+.st-arc-supersede-side.is-new > p { color: var(--st-ink); }
+.st-arc-supersede-side.is-new { border-left: 2px solid rgba(198, 168, 106, 0.45); padding-left: 10px; }
+@media (max-width: 639px) {
+  .st-arc-supersede-side.is-new { border-left: none; border-top: 1px solid rgba(198, 168, 106, 0.25); padding-left: 0; padding-top: 10px; }
+}

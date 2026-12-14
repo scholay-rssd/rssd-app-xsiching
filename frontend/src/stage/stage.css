@@ -1,0 +1,577 @@
+/* ============================================================
+   舞台样式 · 金石玄墨（重设计提案 §4.2 / §4.5）
+   层级铁律（z-index 约定）：
+     场景 0 → 场景内面板 10 → 引导层 20 → 顶栏 50
+     → 主动弹窗（<dialog> top layer，天然在最上）
+     → 浮动信息（气泡）80 → 全局提示（toast）90
+   规则：除下方「令牌定义区」外，全文件禁止出现裸 hex；
+        组件一律引用 --st-* 令牌；衬线字体走 var(--font-serif)。
+   ============================================================ */
+
+/* ---------- 令牌定义区（唯一允许裸 hex 的区块） ---------- */
+:root {
+  --st-ground: #141109;      /* 舞台底色 · 玄墨 */
+  --st-ground-hi: #1b160d;   /* 底色提亮 · 殿内微光 */
+  --st-surface: #1d1812;     /* 容器面 · 石 */
+  --st-surface-hi: #272016;  /* 容器提亮 */
+  --st-paper: #241d13;       /* 纸面 · 卷轴 */
+  --st-ink: #eae2cd;         /* 墨字（浅） */
+  --st-muted: #a3947a;       /* 次要文字 */
+  --st-gold: #c9a227;        /* 鎏金 */
+  --st-gold-hi: #e3bd51;     /* 鎏金高光 */
+  --st-cinnabar: #a53f2b;    /* 朱砂 */
+  --st-line: #3a3122;        /* 描边暗金 */
+  --st-shadow: rgba(0, 0, 0, 0.55);   /* 投影 */
+  --st-veil: rgba(20, 17, 9, 0.78);   /* 幕布 / 半透底（--st-ground 的透明版） */
+  /* 手机壳尺寸：dialog 顶层也能读到 */
+  --stage-phone-max: 480px;
+  /* 全局顶栏高度（含安全区），内容区不得侵占 */
+  --stage-navbar-h: calc(56px + env(safe-area-inset-top, 0px));
+}
+/* ---------- 令牌定义区结束 ---------- */
+
+/* ============ 舞台根：固定一屏，页面本身永不滚动 ============ */
+
+/* 挂载舞台时锁死 html/body：杀橡皮筋与下拉刷新 */
+html.stage-scroll-lock,
+body.stage-scroll-lock {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.stage-root {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;   /* 兜底 */
+  height: 100dvh;  /* 与大殿一致：用满可视高度 */
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(213, 176, 106, 0.08), transparent 70%),
+    var(--st-ground);
+  color: var(--st-ink);
+  font-family: var(--font-serif);
+  box-shadow: none;
+  /* 减少双击手势延迟，同时保留平移与双指缩放。 */
+  touch-action: manipulation;
+  /* --kb-offset 由 Stage.jsx 依 visualViewport 写入：软键盘遮挡高度 */
+}
+
+.stage-root button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 居中手机宽主内容区：PC 两侧留氛围底，以后再谈加宽 */
+.stage-phone {
+  position: relative;
+  width: min(100%, var(--stage-phone-max));
+  height: 100%;
+  overflow: hidden;
+  background: var(--st-ground);
+  box-shadow: 0 0 0 1px rgba(235, 216, 179, 0.08), 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+.stage-phone__body {
+  position: absolute;
+  inset: var(--stage-navbar-h) 0 0;
+  overflow: hidden;
+}
+
+/* ============ 场景基座 ============ */
+
+.st-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* 场景没能挂载时顶上来的一块：占满内容区、自己不滚，顶栏照旧露在上面 */
+.st-boundary {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 26px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.st-boundary__card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 320px;
+  text-align: center;
+}
+
+.st-boundary__seal {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--st-line);
+  border-radius: 50%;
+  color: var(--st-gold);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 20px;
+}
+
+.st-boundary__title {
+  color: var(--st-gold-hi);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.st-boundary__text {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.st-boundary__act {
+  margin-top: 6px;
+  padding: 9px 22px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  color: var(--st-gold-hi);
+  background: var(--st-surface);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.st-boundary__act:hover:not(:disabled) {
+  border-color: var(--st-gold);
+  background: var(--st-surface-hi);
+}
+
+.st-boundary__act:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* ============ 弹窗五型壳（统一 <dialog> 承载） ============ */
+
+.st-dialog {
+  border: none;
+  padding: 0;
+  color: var(--st-ink);
+  font-family: var(--font-serif);
+  background: transparent;
+}
+.st-dialog::backdrop {
+  background: rgba(8, 6, 2, 0.62);
+}
+
+/* 卷轴/抽屉：遮罩只罩住居中手机壳，两侧氛围底保持可见 */
+.st-scroll::backdrop,
+.st-drawer::backdrop {
+  background:
+    linear-gradient(rgba(8, 6, 2, 0.72), rgba(8, 6, 2, 0.72))
+      center top / min(100vw, var(--stage-phone-max)) 100% no-repeat;
+}
+
+/* 弹窗内通用头部与全局唯一关闭按钮样式（绝不变体） */
+.st-overlay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 6px 6px 16px;
+  border-bottom: 1px dashed var(--st-line);
+  flex: none;
+  min-width: 0;
+}
+.st-overlay-head--bare {
+  justify-content: flex-end;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.st-overlay-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--st-gold-hi);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 关闭键：可点区域 ≥44px，圈中一枚「關」字，像一方小印 */
+.st-close {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 26%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--st-ground) 42%, transparent);
+  color: color-mix(in srgb, var(--st-gold) 62%, var(--st-muted));
+  font-family: var(--font-lishu);
+  font-size: 18px;
+  letter-spacing: 0;
+  line-height: 1;
+  text-indent: 0;
+}
+.st-close:hover,
+.st-close:active {
+  border-color: color-mix(in srgb, var(--st-gold) 52%, transparent);
+  color: var(--st-ink);
+}
+
+/* —— 型一：卷轴（严格落在手机壳内，不撑破） ——
+   顶端必须让开状态栏/刘海：否则真机上关闭按钮压在安全区里点不到。 */
+.st-scroll {
+  --st-scroll-top: env(safe-area-inset-top, 0px);
+  --st-scroll-max-h: calc(100dvh - var(--st-scroll-top) - var(--stage-navbar-h));
+
+  position: fixed;
+  top: var(--st-scroll-top);
+  left: max(0px, calc((100vw - min(100vw, var(--stage-phone-max))) / 2));
+  width: min(100vw, var(--stage-phone-max));
+  height: var(--st-scroll-max-h);
+  max-width: min(100vw, var(--stage-phone-max));
+  max-height: var(--st-scroll-max-h);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.st-scroll[open] {
+  display: flex;
+  flex-direction: column;
+}
+/* 纸：宽度恰好是两只金轴头的内沿之间（素材实测 729/864 = 84.4%），
+   轴身已切成紧边，铺满弹窗宽，于是轴头正好探在纸的两侧之外。 */
+.st-scroll-paper {
+  flex: 1 1 auto;
+  width: 84.4%;
+  min-width: 0;
+  min-height: 0;
+  margin: 11px auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--st-surface-hi), var(--st-paper) 26%, var(--st-paper) 74%, var(--st-surface));
+  border-inline: 1px solid var(--st-line);
+  box-shadow:
+    0 0 44px var(--st-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 14%, transparent);
+  box-sizing: border-box;
+}
+/* 轴：铺满弹窗宽度，压在纸的上下沿，两端轴头因此探出纸面 */
+.st-scroll-rod {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 16px;
+  background: var(--st-rod, url('/stage/motifs/scroll-rod-top.webp')) center / 100% 100% no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+.st-scroll-rod--top { top: 0; }
+.st-scroll-rod--bottom {
+  bottom: 0;
+  --st-rod: url('/stage/motifs/scroll-rod-bottom.webp');
+}
+.st-scroll-head {
+  order: 1;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 6px 4px 14px;
+}
+.st-scroll-body {
+  order: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;             /* 内滚容器 */
+  overscroll-behavior: contain; /* 滚到底不带动页面 */
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 10px calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--kb-offset, 0px));
+  line-height: 1.75;
+  box-sizing: border-box;
+}
+.st-scroll-body > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* —— 型二：中央玉牌（小于下层窗口，金字塔原则） —— */
+.st-jade {
+  margin: auto;
+  width: min(420px, calc(var(--stage-phone-max) - 32px), calc(100vw - 28px));
+  max-height: min(70vh, 70dvh);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--st-surface-hi), var(--st-surface) 55%, var(--st-paper));
+  border: 1px solid var(--st-line);
+  box-shadow:
+    0 24px 60px var(--st-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 22%, transparent);
+}
+.st-jade[open] { display: flex; flex-direction: column; }
+.st-jade--plain {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.st-jade-body {
+  padding: 16px 20px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 2;
+}
+/* 玉牌页脚：正文滚动区之外的一块实底，主行动常驻可见 */
+.st-jade-foot {
+  flex: none;
+  padding: 12px 20px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--st-gold) 16%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--st-surface) 92%, #000),
+    color-mix(in srgb, var(--st-paper) 94%, #000)
+  );
+}
+
+/* —— 设备身份 / 云命簿：沿用中央玉牌，不新增独立登录页面 —— */
+.st-auth-dialog { width: min(430px, calc(100vw - 28px)); }
+.st-auth-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--st-gold);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+.st-auth-body { display: flex; flex-direction: column; gap: 14px; }
+.st-auth-intro {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.st-auth-form { display: grid; gap: 12px; }
+.st-auth-row {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.st-auth-row--code {
+  grid-template-columns: 3.5em minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.st-auth-row > label {
+  color: var(--st-muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-align: left;
+}
+.st-auth-form input {
+  width: 100%;
+  min-height: 46px;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  padding: 0 12px;
+  outline: none;
+  background: color-mix(in srgb, var(--st-ground) 72%, transparent);
+  color: var(--st-ink);
+  font: inherit;
+}
+.st-auth-form input:focus { border-color: var(--st-gold); }
+.st-auth-row--code .st-auth-secondary {
+  flex: none;
+  padding: 0 12px;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.st-auth-message {
+  margin: 0;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.st-auth-message.is-error {
+  border-color: var(--st-cinnabar);
+  color: color-mix(in srgb, var(--st-cinnabar) 45%, var(--st-ink));
+}
+.st-auth-message.is-success {
+  border-color: var(--st-gold);
+  color: var(--st-gold-hi);
+}
+.st-auth-primary,
+.st-auth-secondary {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font: inherit;
+  letter-spacing: 2px;
+}
+.st-auth-primary {
+  border: 1px solid var(--st-gold);
+  background: var(--st-gold);
+  color: var(--st-ground);
+  font-weight: 700;
+}
+.st-auth-secondary {
+  border: 1px solid var(--st-line);
+  background: transparent;
+  color: var(--st-muted);
+}
+.st-auth-primary.is-block { width: 100%; }
+.st-auth-primary:disabled,
+.st-auth-secondary:disabled,
+.st-auth-switch:disabled,
+.st-auth-later:disabled { cursor: wait; opacity: 0.58; }
+.st-auth-switch,
+.st-auth-later {
+  align-self: center;
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--st-gold-hi);
+  font: inherit;
+  font-size: 12px;
+}
+.st-auth-later { color: var(--st-muted); }
+.st-auth-identity {
+  display: grid;
+  gap: 3px;
+  border-block: 1px solid var(--st-line);
+  padding: 10px 0;
+}
+.st-auth-identity span {
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+.st-auth-identity strong {
+  overflow-wrap: anywhere;
+  color: var(--st-ink);
+  font-size: 15px;
+}
+.st-auth-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* —— 型三：底部符纸抽屉（≤1/3 屏高；被软键盘顶起） —— */
+.st-drawer {
+  position: fixed;
+  left: max(0px, calc((100vw - min(100vw, var(--stage-phone-max))) / 2));
+  right: auto;
+  bottom: 0;
+  margin: 0;
+  width: min(100vw, var(--stage-phone-max));
+  max-width: none;
+  max-height: 33vh;
+  max-height: 33dvh;
+  border: 1px solid var(--st-line);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, var(--st-paper), var(--st-surface));
+  box-shadow: 0 -16px 40px var(--st-shadow);
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateY(calc(-1 * var(--kb-offset, 0px))); /* 键盘弹出：抽屉上移，舞台不缩放 */
+}
+.st-drawer[open] { display: flex; flex-direction: column; }
+.st-drawer::before {
+  /* 符纸顶端一道朱砂符头 */
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--st-cinnabar);
+}
+.st-drawer-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 18px 12px;
+  line-height: 2;
+}
+
+/* —— 型四：toast 飘字（墨字金光，1.5-3s 自动消失，不可点） —— */
+.st-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24% + var(--st-toast-i, 0) * 48px);
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  z-index: 90;
+  max-width: 84vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 60%, transparent);
+  background: var(--st-veil);
+  color: var(--st-gold-hi);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 2px;
+  pointer-events: none;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--st-gold) 25%, transparent);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.st-toast-in { opacity: 1; transform: translate(-50%, 0); }
+
+/* —— 型五：签条气泡（术语解释，点空白关闭） —— */
+.st-tip {
+  position: fixed;
+  z-index: 80;
+  max-width: 260px;
+  padding: 10px 14px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-size: 13px;
+  line-height: 1.8;
+  border: 1px solid var(--st-line);
+  border-left: 3px solid var(--st-cinnabar);
+  border-radius: 3px;
+  box-shadow: 0 10px 26px var(--st-shadow);
+}
+.st-tip::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--st-surface);
+  border-right: 1px solid var(--st-line);
+  border-bottom: 1px solid var(--st-line);
+  transform: rotate(45deg);
+}
+
+/* ============ 可达性：减少动效时停用待机动画与过渡 ============ */
+@media (prefers-reduced-motion: reduce) {
+  .st-toast { transition: none; }
+}

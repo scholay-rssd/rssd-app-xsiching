@@ -1,0 +1,782 @@
+/* 对话内特殊组件（今日卦象 / 六爻铜钱 / 命理八字）的共用外壳与各自盘面。
+   外框沿用首页卡片那套金线素材（frames/hero-a.webp），让它们看着仍是同一套器物。 */
+
+.aghw {
+  position: relative;
+  margin-top: 16px;
+  padding: 24px 26px 26px;
+  border-radius: 12px;
+  color: var(--agh-cream, #f4ecdc);
+  background:
+    linear-gradient(160deg, rgba(213, 176, 106, 0.1), transparent 48%),
+    rgba(12, 11, 9, 0.82);
+  /* 金线框走 border-image：卡片再高，四角与描边也不会被拉变形 */
+  border: 0 solid transparent;
+  border-image-source: url('/stage/motifs/frames/hero-a.webp');
+  border-image-slice: 40 140;
+  border-image-width: 22px 74px;
+  border-image-repeat: stretch;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.3),
+    inset 0 1px rgba(255, 255, 255, 0.04);
+  animation: aghw-in 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes aghw-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.aghw.is-loading {
+  min-height: 92px;
+}
+
+.aghw__placeholder {
+  padding: 14px 2px;
+  color: rgba(244, 236, 220, 0.5);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- 抬头 ---------- */
+
+.aghw__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(213, 176, 106, 0.16);
+}
+
+.aghw__seal {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(213, 176, 106, 0.4);
+  border-radius: 8px;
+  color: var(--agh-gold, #d5b06a);
+  background: rgba(213, 176, 106, 0.1);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 16px;
+}
+
+.aghw__title {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.aghw__title small {
+  color: rgba(213, 176, 106, 0.8);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.aghw__title h3 {
+  color: var(--agh-cream, #f4ecdc);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.aghw__stamp {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid rgba(213, 176, 106, 0.28);
+  border-radius: 999px;
+  color: rgba(213, 176, 106, 0.9);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 页脚按钮 ---------- */
+
+.aghw__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.aghw__cta,
+.aghw__ghost {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  transition: 160ms ease;
+  transition-property: opacity, filter, border-color, background-color;
+}
+
+.aghw__cta {
+  border: 0;
+  color: #211b11;
+  background: linear-gradient(180deg, #e2c784, #b99351);
+}
+
+.aghw__cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.aghw__ghost {
+  border: 1px solid rgba(213, 176, 106, 0.34);
+  color: var(--agh-gold, #d5b06a);
+  background: rgba(213, 176, 106, 0.07);
+  font-weight: 500;
+}
+
+.aghw__cta:disabled,
+.aghw__ghost:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.aghw__foot > small {
+  flex: 1 1 100%;
+  color: rgba(244, 236, 220, 0.36);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---------- 卦画 ---------- */
+
+.aghw-guapic {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  width: 74px;
+}
+
+.aghw-guapic b {
+  display: block;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--agh-gold, #d5b06a);
+}
+
+.aghw-guapic b.is-yin {
+  background:
+    linear-gradient(90deg, var(--agh-gold, #d5b06a) 0 38%, transparent 38% 62%, var(--agh-gold, #d5b06a) 62%);
+}
+
+.aghw-guapic b.is-moving {
+  box-shadow: 0 0 10px rgba(213, 176, 106, 0.7);
+}
+
+/* ---------------------------------------------------- 今日卦象 */
+
+.aghw-hl__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0 14px;
+}
+
+.aghw-hl__gua {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+}
+
+.aghw-hl__gua small {
+  color: rgba(244, 236, 220, 0.5);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.aghw-hl__text {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.aghw-hl__guaci {
+  color: var(--agh-cream, #f4ecdc);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.aghw-hl__daxiang {
+  color: rgba(244, 236, 220, 0.62);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.aghw-hl__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.aghw-hl__tags span {
+  padding: 3px 8px;
+  border: 1px solid rgba(213, 176, 106, 0.22);
+  border-radius: 6px;
+  color: rgba(244, 236, 220, 0.7);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.aghw-hl__tags span.is-good {
+  border-color: rgba(213, 176, 106, 0.5);
+  color: var(--agh-gold, #d5b06a);
+  background: rgba(213, 176, 106, 0.1);
+}
+
+.aghw-hl__yiji {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.aghw-hl__yiji > div {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid rgba(213, 176, 106, 0.14);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.aghw-hl__yiji small {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 6px;
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 14px;
+}
+
+.aghw-hl__yiji .is-yi small {
+  color: #e9d9a8;
+  background: rgba(213, 176, 106, 0.2);
+}
+
+.aghw-hl__yiji .is-ji small {
+  color: #e2a897;
+  background: rgba(150, 63, 49, 0.28);
+}
+
+.aghw-hl__yiji p {
+  color: rgba(244, 236, 220, 0.74);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* ---------------------------------------------------- 六爻铜钱 */
+
+.aghw-ly__prompt {
+  padding: 12px 0 2px;
+  color: rgba(244, 236, 220, 0.7);
+  font-family: var(--font-kai, var(--font-sans));
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.aghw-ly__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0 4px;
+}
+
+.aghw-ly__coins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 108px;
+  perspective: 600px;
+}
+
+.aghw-coin {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.aghw-coin img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.6));
+  transition: opacity 200ms ease;
+}
+
+.aghw-coin.is-idle img {
+  opacity: 0.42;
+}
+
+.aghw-coin.is-spinning img {
+  animation: aghw-coin-spin 520ms linear infinite;
+  animation-delay: var(--coin-delay, 0ms);
+  filter: brightness(0.85) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.6));
+}
+
+@keyframes aghw-coin-spin {
+  to { transform: rotateY(360deg); }
+}
+
+.aghw-coin b {
+  min-height: 15px;
+  color: var(--agh-gold, #d5b06a);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.aghw-ly__lines {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(213, 176, 106, 0.16);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.aghw-ly__line {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+}
+
+.aghw-ly__line small {
+  color: rgba(244, 236, 220, 0.4);
+  font-size: 10px;
+}
+
+.aghw-ly__line > span {
+  display: flex;
+  gap: 5px;
+  height: 7px;
+}
+
+.aghw-ly__line > span i {
+  flex: 1;
+  border-radius: 2px;
+  background: rgba(213, 176, 106, 0.16);
+}
+
+.aghw-ly__line.is-set > span i {
+  background: var(--agh-gold, #d5b06a);
+}
+
+.aghw-ly__line.is-moving > span i {
+  box-shadow: 0 0 9px rgba(213, 176, 106, 0.75);
+}
+
+.aghw-ly__line em {
+  color: rgba(244, 236, 220, 0.52);
+  font-family: var(--font-serif);
+  font-size: 10px;
+  font-style: normal;
+  text-align: right;
+}
+
+.aghw-ly__line.is-moving em {
+  color: var(--agh-gold, #d5b06a);
+}
+
+.aghw-ly__result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid rgba(213, 176, 106, 0.2);
+  border-radius: 9px;
+  background: rgba(213, 176, 106, 0.05);
+}
+
+.aghw-ly__result > div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.aghw-ly__result small {
+  color: rgba(213, 176, 106, 0.7);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.aghw-ly__result strong {
+  color: var(--agh-cream, #f4ecdc);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.aghw-ly__result span {
+  color: rgba(244, 236, 220, 0.48);
+  font-family: var(--font-serif);
+  font-size: 11px;
+}
+
+.aghw-ly__result i {
+  color: var(--agh-gold, #d5b06a);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-style: normal;
+  text-align: center;
+}
+
+/* ---------------------------------------------------- 命理八字 */
+
+.aghw-bz__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bz-cols, 4), minmax(0, 1fr));
+  gap: 8px;
+  padding: 16px 0 12px;
+}
+
+.aghw-bz__col {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 11px 6px 10px;
+  border: 1px solid rgba(213, 176, 106, 0.16);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.aghw-bz__col.is-self {
+  border-color: rgba(213, 176, 106, 0.44);
+  background:
+    linear-gradient(180deg, rgba(213, 176, 106, 0.12), transparent 62%),
+    rgba(0, 0, 0, 0.26);
+}
+
+.aghw-bz__col > small {
+  color: rgba(213, 176, 106, 0.76);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.aghw-bz__col b {
+  color: var(--agh-cream, #f4ecdc);
+  font-family: var(--font-lishu, var(--font-serif));
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.aghw-bz__col b[data-wx='木'] { color: #9dc79a; }
+.aghw-bz__col b[data-wx='火'] { color: #dd9b86; }
+.aghw-bz__col b[data-wx='土'] { color: #d8bd8a; }
+.aghw-bz__col b[data-wx='金'] { color: #e3dcc4; }
+.aghw-bz__col b[data-wx='水'] { color: #96b6cd; }
+
+.aghw-bz__col > span {
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: rgba(244, 236, 220, 0.66);
+  background: rgba(213, 176, 106, 0.1);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.aghw-bz__col ul {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+  list-style: none;
+}
+
+.aghw-bz__col li {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  color: rgba(244, 236, 220, 0.56);
+  font-family: var(--font-serif);
+  font-size: 11px;
+}
+
+.aghw-bz__col li i {
+  color: rgba(244, 236, 220, 0.34);
+  font-size: 9px;
+  font-style: normal;
+}
+
+.aghw-bz__col > em {
+  color: rgba(244, 236, 220, 0.3);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+.aghw-bz__wuxing {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.aghw-bz__wuxing > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(213, 176, 106, 0.12);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.aghw-bz__wuxing > div.is-empty {
+  opacity: 0.42;
+}
+
+.aghw-bz__wuxing span {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--agh-gold, #d5b06a) var(--bz-bar, 0%), rgba(213, 176, 106, 0.12) var(--bz-bar, 0%));
+}
+
+.aghw-bz__wuxing small {
+  color: rgba(244, 236, 220, 0.66);
+  font-family: var(--font-serif);
+  font-size: 12px;
+}
+
+.aghw-bz__wuxing b {
+  color: var(--agh-gold, #d5b06a);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 生辰表单 */
+
+.aghw-bz__form {
+  display: grid;
+  gap: 14px;
+  padding: 16px 0 4px;
+}
+
+.aghw-bz__field {
+  display: grid;
+  gap: 7px;
+}
+
+.aghw-bz__field > small {
+  color: rgba(213, 176, 106, 0.76);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.aghw-bz__field input[type='date'] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(213, 176, 106, 0.24);
+  border-radius: 8px;
+  color: var(--agh-cream, #f4ecdc);
+  background: rgba(0, 0, 0, 0.3);
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+.aghw-bz__shichen {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.aghw-bz__gender {
+  display: flex;
+  gap: 8px;
+}
+
+.aghw-bz__shichen button,
+.aghw-bz__gender button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid rgba(213, 176, 106, 0.2);
+  border-radius: 7px;
+  color: rgba(244, 236, 220, 0.7);
+  background: rgba(0, 0, 0, 0.22);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  transition: 150ms ease;
+  transition-property: color, border-color, background-color;
+}
+
+.aghw-bz__gender button {
+  min-width: 74px;
+}
+
+.aghw-bz__shichen button.is-unknown {
+  grid-column: span 2;
+}
+
+.aghw-bz__shichen button:hover,
+.aghw-bz__gender button:hover,
+.aghw-bz__shichen button.is-on,
+.aghw-bz__gender button.is-on {
+  border-color: rgba(213, 176, 106, 0.56);
+  color: var(--agh-gold, #d5b06a);
+  background: rgba(213, 176, 106, 0.12);
+}
+
+/* ---------------------------------------------------- 窄屏 */
+
+@media (max-width: 620px) {
+  .aghw {
+    margin-top: 12px;
+    padding: 12px;
+  }
+
+  .aghw__head {
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  .aghw__seal {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+
+  .aghw__title {
+    gap: 1px;
+  }
+
+  .aghw__title small {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .aghw__title h3 {
+    font-size: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .aghw__stamp {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+
+  .aghw-ly__prompt {
+    padding: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .aghw-ly__stage {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: 8px;
+    padding: 8px 0 0;
+  }
+
+  .aghw-ly__coins {
+    gap: 4px;
+    min-height: 78px;
+  }
+
+  .aghw-coin img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .aghw-coin {
+    gap: 3px;
+  }
+
+  .aghw-coin b {
+    min-height: 13px;
+    font-size: 11px;
+  }
+
+  .aghw-ly__lines {
+    gap: 3px;
+    padding: 7px;
+  }
+
+  .aghw-ly__line {
+    grid-template-columns: 25px minmax(0, 1fr);
+    gap: 6px;
+    min-height: 11px;
+  }
+
+  .aghw-ly__line small {
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .aghw-ly__line > span {
+    height: 6px;
+  }
+
+  .aghw-ly__line em {
+    display: none;
+  }
+
+  .aghw__foot {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .aghw__cta,
+  .aghw__ghost {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  .aghw__foot > small {
+    line-height: 1.45;
+  }
+
+  .aghw-hl__yiji {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aghw-bz__shichen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aghw {
+    animation: none;
+  }
+
+  .aghw-coin.is-spinning img {
+    animation: none;
+    opacity: 0.55;
+  }
+}

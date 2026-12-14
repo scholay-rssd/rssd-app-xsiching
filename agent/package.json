@@ -1,0 +1,27 @@
+{
+  "name": "@8tri/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "道长智能体 + 术数引擎（同一进程）。智能体：单一 qwen3.7-flash OpenAI Chat Completions 多模态工具循环，无子进程、按轮无状态。术数引擎：13 术确定性排盘与断法，禁 LLM 硬算——它是智能体的工具，不是它的替代。",
+  "exports": {
+    "./liuyao": "./src/liuyao.mjs",
+    "./meihua": "./src/meihua.mjs",
+    "./huangli": "./src/huangli.mjs",
+    "./bazi": "./src/bazi.mjs",
+    "./solar": "./src/solar.mjs",
+    "./ganzhi": "./src/ganzhi.mjs"
+  },
+  "scripts": {
+    "start": "bun run src/agent/boot.ts",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "node --import ./test/setup.mjs --test test/*.test.mjs && bun test src/agent",
+    "test:engine": "node --import ./test/setup.mjs --test test/*.test.mjs",
+    "test:agent": "bun test src/agent"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0"
+  }
+}

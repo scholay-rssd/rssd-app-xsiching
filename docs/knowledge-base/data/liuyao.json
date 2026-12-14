@@ -1,0 +1,6296 @@
+{
+  "_meta": {
+    "name": "六爻纳甲装卦全表（64卦）",
+    "description": "京房纳甲装卦：每卦含卦宫、宫五行、世应爻位、六爻纳干支/五行/六亲，附六神起法表与六十甲子旬空表。",
+    "encoding": "卦/爻二进制「下→上 / 阳=1 / 下卦(内卦)在前3位」，与 64-hexagrams.json、app/src/lib/divination.js 对齐。",
+    "keys": "id + binary 双键，可与 64-hexagrams.json 合并。",
+    "source": [
+      "京房《京氏易传》八宫纳甲体例",
+      "《卜筮正宗》(清·王洪绪) 装卦纳甲章",
+      "本仓 docs/knowledge-base/99-数据校验报告.md 默认口径"
+    ],
+    "sourceIds": [
+      "CTP-JINGSHI-SIBU",
+      "SCAN-BUSHI-1889"
+    ],
+    "generatedBy": "docs/knowledge-base/data/generators/build-liuyao.mjs",
+    "generatedAt": "2026-07-20",
+    "anchorsPassed": [
+      "八纯卦纳甲地支-乾=子寅辰午申戌",
+      "八纯卦纳甲地支-坤=未巳卯丑亥酉",
+      "八纯卦纳甲地支-震=子寅辰午申戌",
+      "八纯卦纳甲地支-坎=寅辰午申戌子",
+      "八纯卦纳甲地支-艮=辰午申戌子寅",
+      "八纯卦纳甲地支-巽=丑亥酉未巳卯",
+      "八纯卦纳甲地支-离=卯丑亥酉未巳",
+      "八纯卦纳甲地支-兑=巳卯丑亥酉未",
+      "八纯卦纳干-乾=内甲外壬",
+      "八纯卦纳干-坤=内乙外癸",
+      "八纯卦纳干-震=内庚外庚",
+      "八纯卦纳干-坎=内戊外戊",
+      "八纯卦纳干-艮=内丙外丙",
+      "八纯卦纳干-巽=内辛外辛",
+      "八纯卦纳干-离=内己外己",
+      "八纯卦纳干-兑=内丁外丁",
+      "乾宫含8卦",
+      "乾宫-本宫卦-世6",
+      "乾宫-本宫卦-应3",
+      "乾宫-一世卦-世1",
+      "乾宫-一世卦-应4",
+      "乾宫-二世卦-世2",
+      "乾宫-二世卦-应5",
+      "乾宫-三世卦-世3",
+      "乾宫-三世卦-应6",
+      "乾宫-四世卦-世4",
+      "乾宫-四世卦-应1",
+      "乾宫-五世卦-世5",
+      "乾宫-五世卦-应2",
+      "乾宫-游魂卦-世4",
+      "乾宫-游魂卦-应1",
+      "乾宫-归魂卦-世3",
+      "乾宫-归魂卦-应6",
+      "坤宫含8卦",
+      "坤宫-本宫卦-世6",
+      "坤宫-本宫卦-应3",
+      "坤宫-一世卦-世1",
+      "坤宫-一世卦-应4",
+      "坤宫-二世卦-世2",
+      "坤宫-二世卦-应5",
+      "坤宫-三世卦-世3",
+      "坤宫-三世卦-应6",
+      "坤宫-四世卦-世4",
+      "坤宫-四世卦-应1",
+      "坤宫-五世卦-世5",
+      "坤宫-五世卦-应2",
+      "坤宫-游魂卦-世4",
+      "坤宫-游魂卦-应1",
+      "坤宫-归魂卦-世3",
+      "坤宫-归魂卦-应6",
+      "坎宫含8卦",
+      "坎宫-本宫卦-世6",
+      "坎宫-本宫卦-应3",
+      "坎宫-一世卦-世1",
+      "坎宫-一世卦-应4",
+      "坎宫-二世卦-世2",
+      "坎宫-二世卦-应5",
+      "坎宫-三世卦-世3",
+      "坎宫-三世卦-应6",
+      "坎宫-四世卦-世4",
+      "坎宫-四世卦-应1",
+      "坎宫-五世卦-世5",
+      "坎宫-五世卦-应2",
+      "坎宫-游魂卦-世4",
+      "坎宫-游魂卦-应1",
+      "坎宫-归魂卦-世3",
+      "坎宫-归魂卦-应6",
+      "离宫含8卦",
+      "离宫-本宫卦-世6",
+      "离宫-本宫卦-应3",
+      "离宫-一世卦-世1",
+      "离宫-一世卦-应4",
+      "离宫-二世卦-世2",
+      "离宫-二世卦-应5",
+      "离宫-三世卦-世3",
+      "离宫-三世卦-应6",
+      "离宫-四世卦-世4",
+      "离宫-四世卦-应1",
+      "离宫-五世卦-世5",
+      "离宫-五世卦-应2",
+      "离宫-游魂卦-世4",
+      "离宫-游魂卦-应1",
+      "离宫-归魂卦-世3",
+      "离宫-归魂卦-应6",
+      "巽宫含8卦",
+      "巽宫-本宫卦-世6",
+      "巽宫-本宫卦-应3",
+      "巽宫-一世卦-世1",
+      "巽宫-一世卦-应4",
+      "巽宫-二世卦-世2",
+      "巽宫-二世卦-应5",
+      "巽宫-三世卦-世3",
+      "巽宫-三世卦-应6",
+      "巽宫-四世卦-世4",
+      "巽宫-四世卦-应1",
+      "巽宫-五世卦-世5",
+      "巽宫-五世卦-应2",
+      "巽宫-游魂卦-世4",
+      "巽宫-游魂卦-应1",
+      "巽宫-归魂卦-世3",
+      "巽宫-归魂卦-应6",
+      "艮宫含8卦",
+      "艮宫-本宫卦-世6",
+      "艮宫-本宫卦-应3",
+      "艮宫-一世卦-世1",
+      "艮宫-一世卦-应4",
+      "艮宫-二世卦-世2",
+      "艮宫-二世卦-应5",
+      "艮宫-三世卦-世3",
+      "艮宫-三世卦-应6",
+      "艮宫-四世卦-世4",
+      "艮宫-四世卦-应1",
+      "艮宫-五世卦-世5",
+      "艮宫-五世卦-应2",
+      "艮宫-游魂卦-世4",
+      "艮宫-游魂卦-应1",
+      "艮宫-归魂卦-世3",
+      "艮宫-归魂卦-应6",
+      "兑宫含8卦",
+      "兑宫-本宫卦-世6",
+      "兑宫-本宫卦-应3",
+      "兑宫-一世卦-世1",
+      "兑宫-一世卦-应4",
+      "兑宫-二世卦-世2",
+      "兑宫-二世卦-应5",
+      "兑宫-三世卦-世3",
+      "兑宫-三世卦-应6",
+      "兑宫-四世卦-世4",
+      "兑宫-四世卦-应1",
+      "兑宫-五世卦-世5",
+      "兑宫-五世卦-应2",
+      "兑宫-游魂卦-世4",
+      "兑宫-游魂卦-应1",
+      "兑宫-归魂卦-世3",
+      "兑宫-归魂卦-应6",
+      "震宫含8卦",
+      "震宫-本宫卦-世6",
+      "震宫-本宫卦-应3",
+      "震宫-一世卦-世1",
+      "震宫-一世卦-应4",
+      "震宫-二世卦-世2",
+      "震宫-二世卦-应5",
+      "震宫-三世卦-世3",
+      "震宫-三世卦-应6",
+      "震宫-四世卦-世4",
+      "震宫-四世卦-应1",
+      "震宫-五世卦-世5",
+      "震宫-五世卦-应2",
+      "震宫-游魂卦-世4",
+      "震宫-游魂卦-应1",
+      "震宫-归魂卦-世3",
+      "震宫-归魂卦-应6",
+      "乾为天六亲=子孙,妻财,父母,官鬼,兄弟,父母",
+      "乾为天世6应3",
+      "乾为天=乾宫本宫卦",
+      "姤 binary=011111",
+      "天风姤=乾宫一世卦",
+      "天风姤世1应4",
+      "天风姤纳甲=辛丑辛亥辛酉壬午壬申壬戌",
+      "天风姤六亲=父母子孙兄弟官鬼兄弟父母",
+      "乾宫八卦=乾姤遁否观剥晋大有",
+      "共64卦",
+      "64 binary 唯一",
+      "64 id 唯一",
+      "甲日六神=青龙起",
+      "庚日六神=白虎起",
+      "戊起勾陈/己起螣蛇",
+      "甲子旬空戌亥",
+      "甲午旬空辰巳",
+      "甲寅旬空子丑",
+      "六旬"
+    ],
+    "notes": [
+      "六亲以「宫五行为我」对各爻地支五行取生克：生我=父母、我生=子孙、克我=官鬼、我克=妻财、比和=兄弟。",
+      "世应规律：本宫世上爻(6)、一世(1)、二世(2)、三世(3)、四世(4)、五世(5)、游魂(4)、归魂(3)；应=世+3(1..6环绕)。",
+      "八宫首卦五行即宫五行：乾兑金、坤艮土、坎水、离火、震巽木。"
+    ]
+  },
+  "palaces": [
+    {
+      "index": 1,
+      "palace": "乾宫",
+      "trigram": "乾",
+      "element": "金"
+    },
+    {
+      "index": 2,
+      "palace": "坎宫",
+      "trigram": "坎",
+      "element": "水"
+    },
+    {
+      "index": 3,
+      "palace": "艮宫",
+      "trigram": "艮",
+      "element": "土"
+    },
+    {
+      "index": 4,
+      "palace": "震宫",
+      "trigram": "震",
+      "element": "木"
+    },
+    {
+      "index": 5,
+      "palace": "巽宫",
+      "trigram": "巽",
+      "element": "木"
+    },
+    {
+      "index": 6,
+      "palace": "离宫",
+      "trigram": "离",
+      "element": "火"
+    },
+    {
+      "index": 7,
+      "palace": "坤宫",
+      "trigram": "坤",
+      "element": "土"
+    },
+    {
+      "index": 8,
+      "palace": "兑宫",
+      "trigram": "兑",
+      "element": "金"
+    }
+  ],
+  "naJiaReference": {
+    "note": "八卦纳甲：地支自初爻起6位（八纯卦排布，内卦取0-2、外卦取3-5）；干为内卦/外卦天干。",
+    "trigrams": {
+      "乾": {
+        "zhi": [
+          "子",
+          "寅",
+          "辰",
+          "午",
+          "申",
+          "戌"
+        ],
+        "innerGan": "甲",
+        "outerGan": "壬",
+        "element": "金"
+      },
+      "坤": {
+        "zhi": [
+          "未",
+          "巳",
+          "卯",
+          "丑",
+          "亥",
+          "酉"
+        ],
+        "innerGan": "乙",
+        "outerGan": "癸",
+        "element": "土"
+      },
+      "震": {
+        "zhi": [
+          "子",
+          "寅",
+          "辰",
+          "午",
+          "申",
+          "戌"
+        ],
+        "innerGan": "庚",
+        "outerGan": "庚",
+        "element": "木"
+      },
+      "坎": {
+        "zhi": [
+          "寅",
+          "辰",
+          "午",
+          "申",
+          "戌",
+          "子"
+        ],
+        "innerGan": "戊",
+        "outerGan": "戊",
+        "element": "水"
+      },
+      "艮": {
+        "zhi": [
+          "辰",
+          "午",
+          "申",
+          "戌",
+          "子",
+          "寅"
+        ],
+        "innerGan": "丙",
+        "outerGan": "丙",
+        "element": "土"
+      },
+      "巽": {
+        "zhi": [
+          "丑",
+          "亥",
+          "酉",
+          "未",
+          "巳",
+          "卯"
+        ],
+        "innerGan": "辛",
+        "outerGan": "辛",
+        "element": "木"
+      },
+      "离": {
+        "zhi": [
+          "卯",
+          "丑",
+          "亥",
+          "酉",
+          "未",
+          "巳"
+        ],
+        "innerGan": "己",
+        "outerGan": "己",
+        "element": "火"
+      },
+      "兑": {
+        "zhi": [
+          "巳",
+          "卯",
+          "丑",
+          "亥",
+          "酉",
+          "未"
+        ],
+        "innerGan": "丁",
+        "outerGan": "丁",
+        "element": "金"
+      }
+    }
+  },
+  "sixShen": {
+    "note": "六神(六兽)按日干起，自初爻向上排；顺序 青龙→朱雀→勾陈→螣蛇→白虎→玄武。数组为[初,二,三,四,五,上]。",
+    "startRule": {
+      "甲乙": "青龙",
+      "丙丁": "朱雀",
+      "戊": "勾陈",
+      "己": "螣蛇",
+      "庚辛": "白虎",
+      "壬癸": "玄武"
+    },
+    "byDayGan": {
+      "甲": [
+        "青龙",
+        "朱雀",
+        "勾陈",
+        "螣蛇",
+        "白虎",
+        "玄武"
+      ],
+      "乙": [
+        "青龙",
+        "朱雀",
+        "勾陈",
+        "螣蛇",
+        "白虎",
+        "玄武"
+      ],
+      "丙": [
+        "朱雀",
+        "勾陈",
+        "螣蛇",
+        "白虎",
+        "玄武",
+        "青龙"
+      ],
+      "丁": [
+        "朱雀",
+        "勾陈",
+        "螣蛇",
+        "白虎",
+        "玄武",
+        "青龙"
+      ],
+      "戊": [
+        "勾陈",
+        "螣蛇",
+        "白虎",
+        "玄武",
+        "青龙",
+        "朱雀"
+      ],
+      "己": [
+        "螣蛇",
+        "白虎",
+        "玄武",
+        "青龙",
+        "朱雀",
+        "勾陈"
+      ],
+      "庚": [
+        "白虎",
+        "玄武",
+        "青龙",
+        "朱雀",
+        "勾陈",
+        "螣蛇"
+      ],
+      "辛": [
+        "白虎",
+        "玄武",
+        "青龙",
+        "朱雀",
+        "勾陈",
+        "螣蛇"
+      ],
+      "壬": [
+        "玄武",
+        "青龙",
+        "朱雀",
+        "勾陈",
+        "螣蛇",
+        "白虎"
+      ],
+      "癸": [
+        "玄武",
+        "青龙",
+        "朱雀",
+        "勾陈",
+        "螣蛇",
+        "白虎"
+      ]
+    }
+  },
+  "xunKong": {
+    "note": "旬空(空亡)：以旬首甲X为起，10干配10支，余2支为空亡。perXun为六旬汇总，byGanzhi为每个干支所属旬首及空亡两支。",
+    "perXun": [
+      {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      }
+    ],
+    "byGanzhi": {
+      "甲子": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "乙丑": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "丙寅": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "丁卯": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "戊辰": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "己巳": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "庚午": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "辛未": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "壬申": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "癸酉": {
+        "xunHead": "甲子",
+        "kong": [
+          "戌",
+          "亥"
+        ]
+      },
+      "甲戌": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "乙亥": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "丙子": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "丁丑": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "戊寅": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "己卯": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "庚辰": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "辛巳": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "壬午": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "癸未": {
+        "xunHead": "甲戌",
+        "kong": [
+          "申",
+          "酉"
+        ]
+      },
+      "甲申": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "乙酉": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "丙戌": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "丁亥": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "戊子": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "己丑": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "庚寅": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "辛卯": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "壬辰": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "癸巳": {
+        "xunHead": "甲申",
+        "kong": [
+          "午",
+          "未"
+        ]
+      },
+      "甲午": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "乙未": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "丙申": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "丁酉": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "戊戌": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "己亥": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "庚子": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "辛丑": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "壬寅": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "癸卯": {
+        "xunHead": "甲午",
+        "kong": [
+          "辰",
+          "巳"
+        ]
+      },
+      "甲辰": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "乙巳": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "丙午": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "丁未": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "戊申": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "己酉": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "庚戌": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "辛亥": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "壬子": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "癸丑": {
+        "xunHead": "甲辰",
+        "kong": [
+          "寅",
+          "卯"
+        ]
+      },
+      "甲寅": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "乙卯": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "丙辰": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "丁巳": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "戊午": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "己未": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "庚申": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "辛酉": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "壬戌": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      },
+      "癸亥": {
+        "xunHead": "甲寅",
+        "kong": [
+          "子",
+          "丑"
+        ]
+      }
+    }
+  },
+  "hexagrams": [
+    {
+      "id": 1,
+      "name": "乾",
+      "binary": "111111",
+      "symbol": "䷀",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "乾",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "坤",
+      "binary": "000000",
+      "symbol": "䷁",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "坤",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "屯",
+      "binary": "100010",
+      "symbol": "䷂",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "震",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "蒙",
+      "binary": "010001",
+      "symbol": "䷃",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "坎",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "需",
+      "binary": "111010",
+      "symbol": "䷄",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "乾",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "讼",
+      "binary": "010111",
+      "symbol": "䷅",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "坎",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "师",
+      "binary": "010000",
+      "symbol": "䷆",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "坎",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "比",
+      "binary": "000010",
+      "symbol": "䷇",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "坤",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "小畜",
+      "binary": "111011",
+      "symbol": "䷈",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "乾",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "履",
+      "binary": "110111",
+      "symbol": "䷉",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "兑",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "泰",
+      "binary": "111000",
+      "symbol": "䷊",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "乾",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "否",
+      "binary": "000111",
+      "symbol": "䷋",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "坤",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "同人",
+      "binary": "101111",
+      "symbol": "䷌",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "离",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "大有",
+      "binary": "111101",
+      "symbol": "䷍",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "乾",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "谦",
+      "binary": "001000",
+      "symbol": "䷎",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "艮",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "豫",
+      "binary": "000100",
+      "symbol": "䷏",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "坤",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "随",
+      "binary": "100110",
+      "symbol": "䷐",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "震",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "蛊",
+      "binary": "011001",
+      "symbol": "䷑",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "巽",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "临",
+      "binary": "110000",
+      "symbol": "䷒",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "兑",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "观",
+      "binary": "000011",
+      "symbol": "䷓",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "坤",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "噬嗑",
+      "binary": "100101",
+      "symbol": "䷔",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "震",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "贲",
+      "binary": "101001",
+      "symbol": "䷕",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "离",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "剥",
+      "binary": "000001",
+      "symbol": "䷖",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "坤",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "复",
+      "binary": "100000",
+      "symbol": "䷗",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "震",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "无妄",
+      "binary": "100111",
+      "symbol": "䷘",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "震",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "大畜",
+      "binary": "111001",
+      "symbol": "䷙",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "乾",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "颐",
+      "binary": "100001",
+      "symbol": "䷚",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "震",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "大过",
+      "binary": "011110",
+      "symbol": "䷛",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "巽",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "坎",
+      "binary": "010010",
+      "symbol": "䷜",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "坎",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "离",
+      "binary": "101101",
+      "symbol": "䷝",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "离",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "咸",
+      "binary": "001110",
+      "symbol": "䷞",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "艮",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "恒",
+      "binary": "011100",
+      "symbol": "䷟",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "巽",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "遁",
+      "binary": "001111",
+      "symbol": "䷠",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "艮",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "大壮",
+      "binary": "111100",
+      "symbol": "䷡",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "乾",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "晋",
+      "binary": "000101",
+      "symbol": "䷢",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "坤",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "明夷",
+      "binary": "101000",
+      "symbol": "䷣",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "离",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "家人",
+      "binary": "101011",
+      "symbol": "䷤",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "离",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "睽",
+      "binary": "110101",
+      "symbol": "䷥",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "兑",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "蹇",
+      "binary": "001010",
+      "symbol": "䷦",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "艮",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "解",
+      "binary": "010100",
+      "symbol": "䷧",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "坎",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "损",
+      "binary": "110001",
+      "symbol": "䷨",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "兑",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "益",
+      "binary": "100011",
+      "symbol": "䷩",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "震",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "夬",
+      "binary": "111110",
+      "symbol": "䷪",
+      "palace": "坤宫",
+      "palaceTrigram": "坤",
+      "palaceIndex": 7,
+      "palaceElement": "土",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "乾",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "姤",
+      "binary": "011111",
+      "symbol": "䷫",
+      "palace": "乾宫",
+      "palaceTrigram": "乾",
+      "palaceIndex": 1,
+      "palaceElement": "金",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "巽",
+      "upperTrigram": "乾",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "萃",
+      "binary": "000110",
+      "symbol": "䷬",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "坤",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "升",
+      "binary": "011000",
+      "symbol": "䷭",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "巽",
+      "upperTrigram": "坤",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "困",
+      "binary": "010110",
+      "symbol": "䷮",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "坎",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "井",
+      "binary": "011010",
+      "symbol": "䷯",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "巽",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "革",
+      "binary": "101110",
+      "symbol": "䷰",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "四世卦",
+      "palaceSeq": 5,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "离",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "鼎",
+      "binary": "011101",
+      "symbol": "䷱",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "二世卦",
+      "palaceSeq": 3,
+      "worldLine": 2,
+      "responseLine": 5,
+      "lowerTrigram": "巽",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "震",
+      "binary": "100100",
+      "symbol": "䷲",
+      "palace": "震宫",
+      "palaceTrigram": "震",
+      "palaceIndex": 4,
+      "palaceElement": "木",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "震",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "艮",
+      "binary": "001001",
+      "symbol": "䷳",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "艮",
+      "upperTrigram": "艮",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "element": "水",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "渐",
+      "binary": "001011",
+      "symbol": "䷴",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "艮",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "归妹",
+      "binary": "110100",
+      "symbol": "䷵",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "归魂卦",
+      "palaceSeq": 8,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "兑",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "丰",
+      "binary": "101100",
+      "symbol": "䷶",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "离",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "旅",
+      "binary": "001101",
+      "symbol": "䷷",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "艮",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "巽",
+      "binary": "011011",
+      "symbol": "䷸",
+      "palace": "巽宫",
+      "palaceTrigram": "巽",
+      "palaceIndex": 5,
+      "palaceElement": "木",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "巽",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "element": "水",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "element": "金",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "兑",
+      "binary": "110110",
+      "symbol": "䷹",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "本宫卦",
+      "palaceSeq": 1,
+      "worldLine": 6,
+      "responseLine": 3,
+      "lowerTrigram": "兑",
+      "upperTrigram": "兑",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "element": "水",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": true,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "涣",
+      "binary": "010011",
+      "symbol": "䷺",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "五世卦",
+      "palaceSeq": 6,
+      "worldLine": 5,
+      "responseLine": 2,
+      "lowerTrigram": "坎",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "节",
+      "binary": "110010",
+      "symbol": "䷻",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "一世卦",
+      "palaceSeq": 2,
+      "worldLine": 1,
+      "responseLine": 4,
+      "lowerTrigram": "兑",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "妻财",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "中孚",
+      "binary": "110011",
+      "symbol": "䷼",
+      "palace": "艮宫",
+      "palaceTrigram": "艮",
+      "palaceIndex": 3,
+      "palaceElement": "土",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "兑",
+      "upperTrigram": "巽",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "element": "土",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "element": "火",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "element": "木",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "小过",
+      "binary": "001100",
+      "symbol": "䷽",
+      "palace": "兑宫",
+      "palaceTrigram": "兑",
+      "palaceIndex": 8,
+      "palaceElement": "金",
+      "palaceType": "游魂卦",
+      "palaceSeq": 7,
+      "worldLine": 4,
+      "responseLine": 1,
+      "lowerTrigram": "艮",
+      "upperTrigram": "震",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": true
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "element": "火",
+          "relative": "官鬼",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "element": "金",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "element": "土",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "既济",
+      "binary": "101010",
+      "symbol": "䷾",
+      "palace": "坎宫",
+      "palaceTrigram": "坎",
+      "palaceIndex": 2,
+      "palaceElement": "水",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "离",
+      "upperTrigram": "坎",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "element": "木",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "element": "金",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "element": "土",
+          "relative": "官鬼",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "element": "水",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "未济",
+      "binary": "010101",
+      "symbol": "䷿",
+      "palace": "离宫",
+      "palaceTrigram": "离",
+      "palaceIndex": 6,
+      "palaceElement": "火",
+      "palaceType": "三世卦",
+      "palaceSeq": 4,
+      "worldLine": 3,
+      "responseLine": 6,
+      "lowerTrigram": "坎",
+      "upperTrigram": "离",
+      "lines": [
+        {
+          "position": 1,
+          "name": "初爻",
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "element": "木",
+          "relative": "父母",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 2,
+          "name": "二爻",
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 3,
+          "name": "三爻",
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": true,
+          "isResponse": false
+        },
+        {
+          "position": 4,
+          "name": "四爻",
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "element": "金",
+          "relative": "妻财",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 5,
+          "name": "五爻",
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "element": "土",
+          "relative": "子孙",
+          "isWorld": false,
+          "isResponse": false
+        },
+        {
+          "position": 6,
+          "name": "上爻",
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "element": "火",
+          "relative": "兄弟",
+          "isWorld": false,
+          "isResponse": true
+        }
+      ]
+    }
+  ]
+}

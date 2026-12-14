@@ -1,0 +1,1485 @@
+/* 运营管理台 + 共享盘面（复用 theme.css 令牌）
+   舞台前端不吃这里的样式，仅 admin/* 与 VisualReadingRouter 一族在用。 */
+.serif { font-family: var(--font-serif); }
+.xj-muted { color: var(--text-muted); }
+
+.xj-card {
+  background: var(--bg-surface); border: var(--hairline); border-radius: var(--radius-lg);
+  padding: 22px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 14px;
+}
+
+/* 按钮/输入 */
+.xj-btn {
+  background: var(--gold-gradient); color: #1a1206; font-weight: 700; border: none;
+  padding: 12px 18px; border-radius: var(--radius-md); cursor: pointer; font-size: 15px; font-family: var(--font-sans);
+}
+.xj-btn:disabled { opacity: 0.6; cursor: default; }
+.xj-btn-ghost { background: none; border: var(--hairline); color: var(--text-secondary); padding: 7px 12px; border-radius: var(--radius-md); cursor: pointer; font-size: 13px; }
+.xj-input {
+  background: var(--bg-base); border: var(--hairline); color: var(--text-primary);
+  padding: 11px 13px; border-radius: var(--radius-md); font-size: 15px; font-family: var(--font-sans); width: 100%;
+}
+.xj-input:focus { outline: none; border-color: var(--border-strong); }
+.xj-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.xj-check { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 14px; }
+/* 会削掉一道防线的开关：勾选框本身就得看起来不一样，别混在普通选项里被顺手勾上 */
+.xj-check-danger {
+  color: var(--seal-red); font-weight: 600;
+  border: 1px solid var(--seal-red); border-radius: var(--radius-md);
+  padding: 9px 12px; margin-top: 4px;
+}
+.xj-err { color: var(--seal-red); font-size: 13px; }
+.xj-ok-msg { color: var(--jade); font-size: 13px; }
+
+.xj-section-title { font-size: 19px; color: var(--gold-bright); margin-bottom: 6px; }
+
+/* 后台 */
+
+/* 管理台桌面刻度令牌
+   ——————————————————————————————————————————————————————————
+   下面这一列的值，全部等于改造前文件里的实际写死值。也就是说窄屏（<1240px）
+   渲染逐像素不变，所有桌面刻度一律由文件末尾的 min-width 断点往上盖。
+   架构是「手机当基准、桌面当覆盖层」，对一个 PC 优先的后台来说是反的，这是
+   有意为之：这样评审只需要看宽屏，而且物理上不可能改坏手机端。代价是每加一个
+   组件要写两遍刻度，这笔债记在这里。
+
+   为什么另起 --a-* 而不直接改 theme.css 的 --fs-*：
+   theme.css 是全站唯一事实源，前台舞台也在吃它，而且它是单档固定阶梯；
+   管理台需要五档随宽度变化的 ramp，硬绑上去等于把前台盘面一起拖进响应式。
+   为什么挂在 .xj-admin 而不是 :root：同理，别让前台看见这套值。
+
+   宽度策略（本次改造的根因，别删这段注释）：
+   原来 .xj-admin-page 写死 width: min(1180px, 100%)。1440 屏内容区利用率还有
+   90%，到 1920 掉到 71%，2560 屏只剩 51% —— 整整一半屏幕是空的，右边留白
+   1100px 以上，看起来就是「把手机版放大贴在桌面上」。所以这里不设固定上限
+   （--a-page-max 默认 none），只在 2XL(≥2400) 用 2200px 兜顶防止一行太长。 */
+.xj-admin {
+  display: flex; min-height: 100dvh; background: rgba(5, 7, 9, 0.5);
+
+  /* 骨架 */
+  --a-side-w: 248px;
+  --a-pad-x: clamp(24px, 4vw, 60px);
+  --a-pad-top: 38px;
+  --a-pad-bottom: 72px;
+  --a-page-max: none;
+  --a-page-gap: 22px;
+  --a-gap: 14px;
+  --a-stat-gap: 13px;
+  --a-pad-card: 22px;
+  --a-radius: 10px;
+  --a-topbar-h: 52px;
+  /* 吸顶表头的落点：必须等于顶栏高度，否则表头要么被顶栏压住、要么飘出一条缝 */
+  --a-sticky-top: var(--a-topbar-h);
+
+  /* 表格单元与控件 */
+  --a-cell-py: 14px;
+  --a-cell-px: 15px;
+  --a-ctl-h: 42px;
+  --a-ctl-h-sm: 30px;
+  --a-field-max: 100%;
+  --a-form-w: 680px;
+
+  /* 长文本行宽刹车。摘掉 1180px 的笼子之后，任何一段没设上限的散文默认行为
+     就是铺满 2085px（2560 屏），一行 100 个汉字，眼睛回行必丢行。
+     84ch 在 CJK 下按半角基准算 ≈ 42 个全角字/行。
+     纪律：admin 里将来任何新的长文本，默认都要显式挂上这个变量。 */
+  --a-measure: 84ch;
+
+  /* 栅格列数。这是布局契约，不是可以随手调的数字：
+     总览恒定 4 块面板 ↔ --a-grid-cols 只能取 2 或 4；
+     统计卡恒定 6 张   ↔ --a-stat-cols 只能取 2 / 3 / 6。
+     取别的值会在末行留下孤儿格。加面板/加卡片必须同时改这里。 */
+  --a-grid-cols: 2;
+  --a-stat-cols: 3;
+
+  /* 字号 ramp。今天 admin 通篇 9–13px，比 theme.css 里最小的 --fs-cap(13) 还小，
+     这就是「又小又挤」的字面来源。宽屏档会一路回到 theme 自己的阶梯上。 */
+  --a-fs-nano: 9px;
+  --a-fs-micro: 10px;
+  --a-fs-cap: 11px;
+  --a-fs-cell: 12px;
+  --a-fs-body: 13px;
+  --a-fs-lead: 14px;
+  --a-fs-h3: 17px;
+  --a-fs-h2: 19px;
+  --a-fs-h1: 27px;
+  --a-fs-num: 30px;
+
+  /* 不声明 color-scheme 时，浏览器画的 <select> 展开面板、复选框、滚动条全是
+     系统浅色控件，跟金石玄墨的深色底完全对不上 —— 这就是筛选区「和主题不搭」
+     的全部来源，跟 CSS 写得好不好无关。舞台侧早就是这个写法
+     （stage/scenes/archive.css、components/chat-widgets.css），这里只是补齐。
+     这条有意不锁在桌面断点里：手机端后台的原生下拉同样受益。 */
+  color-scheme: dark;
+  accent-color: var(--gold);
+}
+.xj-admin-side {
+  width: var(--a-side-w); flex: 0 0 var(--a-side-w); height: 100dvh; position: sticky; top: 0;
+  background: rgba(8, 11, 14, 0.94); border-right: var(--hairline); padding: 28px 18px 20px;
+  display: flex; flex-direction: column; gap: 18px; backdrop-filter: blur(18px);
+}
+.xj-admin-brand-wrap { padding: 0 12px 17px; border-bottom: var(--hairline); }
+.xj-admin-brand { color: var(--gold-bright); font-size: 23px; letter-spacing: 4px; }
+.xj-admin-caption { color: var(--text-muted); font-size: 11px; letter-spacing: 3px; margin-top: 4px; }
+.xj-admin-nav { display: flex; flex-direction: column; gap: 5px; }
+.xj-admin-nav a {
+  color: var(--text-secondary); text-decoration: none; padding: 10px 12px;
+  border-radius: var(--radius-md); font-size: 14px; display: flex; align-items: center; gap: 10px;
+}
+.xj-admin-nav a:hover { color: var(--text-primary); background: rgba(255,255,255,0.025); }
+.xj-admin-nav a.active {
+  color: var(--gold-bright); background: rgba(201,169,104,0.11);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+.xj-admin-nav-label { color: var(--text-muted); font-size: 10px; letter-spacing: 2px; padding: 17px 12px 5px; }
+
+/* .xj-admin-main 原本带一个 overflow: auto。那是一个死的滚动容器：它创建了
+   scrollport，自身却没有任何高度约束（flex:1 只会被内容撑高），所以永远不滚。
+   真正的后果是 —— 它的任何 position: sticky 后代（顶栏、吸顶表头）都相对这个
+   不滚的 scrollport 定位，表现为 sticky 完全失效，而且不报错、不留痕迹。
+   横向溢出由 min-width: 0 和 .xj-admin-table-wrap 各自兜住，去掉它没有副作用。
+   这里刻意不改成 height:100dvh + overflow:hidden 的应用外壳：那会改掉浏览器
+   滚动条位置、Ctrl+F 定位、End 键和滚动位置恢复，跟「宽屏比例不对」没有因果关系。 */
+.xj-admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0; }
+/* 原 .xj-admin-main 的内边距整体下放到这里，顶栏才能自己贴边吸顶、
+   不必用负 margin 去抵消父级的 padding。 */
+.xj-admin-main-body { padding: var(--a-pad-top) var(--a-pad-x) var(--a-pad-bottom); }
+.xj-admin-topbar {
+  flex: none; position: sticky; top: 0; z-index: 30; height: var(--a-topbar-h);
+  display: flex; align-items: center; gap: 16px; padding: 0 var(--a-pad-x);
+  /* 必须是不透明底色，半透明的吸顶条会透出下面滚过去的表格行。
+     --elevated 的注释原文就是「天头浮层·模态/吸顶/dock 底」，正是这个用途。 */
+  background: var(--elevated); border-bottom: var(--hairline);
+}
+.xj-admin-topbar > b { color: var(--text-secondary); font-weight: 400; font-size: var(--a-fs-body); }
+.xj-admin-topbar-end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.xj-admin-topbar a { color: var(--text-muted); text-decoration: none; font-size: var(--a-fs-cap); }
+.xj-admin-topbar a:hover { color: var(--gold-bright); }
+.xj-admin-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.xj-admin-user b { color: var(--text-primary); font-weight: 400; font-size: var(--a-fs-cap); overflow-wrap: anywhere; }
+/* 宽度上限从 min(1180px, 100%) 改成不设限（2XL 才用 --a-page-max 兜顶）。
+   1180 那顶帽子就是 2560 屏一半空着的唯一根因，详见文件顶部的宽度策略。 */
+.xj-admin-page {
+  width: 100%; max-width: var(--a-page-max); margin-inline: auto;
+  display: flex; flex-direction: column; gap: var(--a-page-gap);
+}
+.xj-admin-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; min-height: 48px; }
+.xj-admin-title { font-size: 27px; color: var(--gold-bright); letter-spacing: 1px; }
+.xj-admin-title-row p { font-size: 13px; margin-top: 5px; }
+/* 标题行右侧的动作槽。取代原来的 .xj-admin-date —— 那个徽章显示的是「渲染时刻」
+   的日期，而接口只在进页面时拉一次，看久了数字是陈的，界面上却没有任何提示。
+   现在改成「数据截至 时:分 + 刷新」，让陈旧可见、也可解决。 */
+.xj-admin-title-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; flex: none; }
+.xj-admin-stamp { color: var(--text-muted); font-size: var(--a-fs-cap); white-space: nowrap; }
+/* 列数走 --a-stat-cols。base 从原来的 4 列改成 3 列：统计卡要从 4 张增加到 6 张，
+   继续用 4 列会在 980–1240 这一段排成 4+2，末行拖两个孤儿格。
+   不用 auto-fit（末行会把剩下的卡拉成大白格）也不用 auto-fill（2XL 右边空轨）。 */
+.xj-admin-stat-grid { display: grid; grid-template-columns: repeat(var(--a-stat-cols), minmax(0, 1fr)); gap: var(--a-stat-gap); }
+.xj-admin-stat {
+  min-height: 130px; padding: 22px; background: linear-gradient(145deg, rgba(23,28,31,.92), rgba(12,16,19,.9));
+  border: var(--hairline); border-radius: var(--a-radius); display: flex; flex-direction: column; justify-content: flex-end;
+  box-shadow: 0 18px 50px rgba(0,0,0,.25);
+}
+.xj-admin-stat b { color: var(--gold-bright); font-size: 30px; line-height: 1; font-weight: 600; }
+.xj-admin-stat span { color: var(--text-primary); font-size: 13px; margin-top: 11px; }
+.xj-admin-stat small { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
+/* 原名 .xj-admin-grid-2（写死 2 列）。改名是因为列数现在由 --a-grid-cols 决定，
+   名字里再带个 2 就是骗人。总览页原本有两个平级的栅格容器，必须合并成这一个 ——
+   两个独立的 grid 无论 CSS 怎么写都排不进同一行、行高也对不齐，这是总览页宽屏化
+   真正的结构障碍。 */
+.xj-admin-grid {
+  display: grid; grid-template-columns: repeat(var(--a-grid-cols), minmax(0, 1fr)); gap: var(--a-gap);
+  /* 不写 align-items: start 的话，一排里最高的面板会把同排其余面板全撑到等高，
+     只有三行内容的「智能服务」下面会拖出一大片空白。 */
+  align-items: start;
+}
+.xj-admin-panel, .xj-admin-detail {
+  background: rgba(15, 19, 22, 0.9); border: var(--hairline); border-radius: var(--a-radius); padding: var(--a-pad-card);
+  box-shadow: 0 18px 50px rgba(0,0,0,.2);
+}
+.xj-admin-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 17px; }
+.xj-admin-panel-head h2 { font-family: var(--font-serif); color: var(--text-primary); font-size: 17px; font-weight: 500; }
+.xj-admin-panel-head p { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
+.xj-admin-panel-head a { color: var(--gold); text-decoration: none; font-size: 12px; }
+.xj-service-row { display: grid; grid-template-columns: 9px 1fr auto; align-items: center; gap: 10px; padding: 11px 0; border-bottom: var(--hairline); }
+.xj-service-row div { display: flex; flex-direction: column; gap: 2px; }
+.xj-service-row b { font-size: 13px; font-weight: 500; }
+.xj-service-row small { color: var(--text-muted); font-size: 11px; }
+.xj-status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.xj-status-dot.is-ready { background: var(--jade); box-shadow: 0 0 10px rgba(131,164,135,.5); }
+.xj-status-dot.is-warn { background: var(--gold); box-shadow: 0 0 10px rgba(201,169,104,.4); }
+.xj-status-ready, .xj-status-warn { font-size: 11px; }
+.xj-status-ready { color: var(--jade); }
+.xj-status-warn { color: var(--gold); }
+/* 确定性术数引擎的清单。原来这串引擎名被 .length 吃成一个数字「5」，
+   管理员只知道有 5 个、不知道是哪 5 个 —— 数据本来就在手里，白丢了。 */
+.xj-engine-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
+.xj-engine-chips span { color: var(--gold); border: var(--hairline); border-radius: 20px; padding: 3px 9px; font-size: var(--a-fs-micro); }
+.xj-kb-summary b { color: var(--gold-bright); font-size: 20px; }
+.xj-quality-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xj-quality-list div { background: rgba(4,7,9,.42); border-radius: 7px; padding: 13px; display: flex; justify-content: space-between; gap: 12px; }
+.xj-quality-list span { color: var(--text-muted); font-size: 12px; }
+.xj-quality-list b { color: var(--text-primary); }
+.xj-quality-list b.is-good { color: var(--jade); }
+.xj-quality-list b.is-bad { color: var(--seal-red); }
+.xj-quality-list b.is-warn { color: var(--gold); }
+.xj-admin-note { color: var(--text-muted); font-size: 11px; line-height: 1.6; margin-top: 13px; }
+.xj-metric-bars { display: flex; flex-direction: column; gap: 12px; }
+.xj-metric-row { display: grid; grid-template-columns: 72px 1fr 28px; gap: 10px; align-items: center; font-size: 12px; }
+.xj-metric-row > span { color: var(--text-secondary); }
+.xj-metric-row > i { height: 5px; background: rgba(255,255,255,.05); border-radius: 4px; overflow: hidden; }
+.xj-metric-row > i em { display: block; height: 100%; background: var(--gold-gradient); border-radius: 4px; }
+.xj-metric-row > b { text-align: right; color: var(--gold-bright); font-size: 12px; }
+/* 5 列改 3 列，修一个现存 bug：阶段标签一共 6 项，5 列会让第 6 项永远孤零零
+   掉到第二行。3 列排成 3×2 矩阵，在 300–474px 的各档面板宽度下都成立；
+   改 6 列则在最窄的 300px 面板里每格只剩 45px，「等待揭示」必然贴边。 */
+.xj-phase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* V1 那组只有 5 项，3 列会在第二行留一个孤儿格。改用 6 等分轨：前三项各占 2 格、
+   后两项各占 3 格，两行都填满。直接写 5 列则每格只剩 45px，「等待揭示」必然贴边。 */
+.xj-phase-grid.is-five { grid-template-columns: repeat(6, 1fr); }
+.xj-phase-grid.is-five > div { grid-column: span 2; }
+.xj-phase-grid.is-five > div:nth-last-child(-n + 2) { grid-column: span 3; }
+.xj-phase-grid div { background: rgba(4,7,9,.42); border-radius: 7px; padding: 13px 7px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.xj-phase-grid b { color: var(--gold-bright); font-size: 18px; }
+.xj-phase-grid span { color: var(--text-muted); font-size: 10px; }
+.xj-admin-callout {
+  border: 1px solid rgba(201,169,104,.18); border-radius: 9px; background: rgba(201,169,104,.05);
+  padding: 15px 18px; display: flex; align-items: center; gap: 8px; font-size: 12px;
+}
+.xj-admin-callout div { display: flex; flex-direction: column; flex: 1; gap: 3px; }
+.xj-admin-callout div b { color: var(--text-primary); font-weight: 500; }
+.xj-admin-callout div span { color: var(--text-muted); }
+.xj-admin-callout code { color: var(--gold-bright); background: rgba(0,0,0,.24); padding: 4px 8px; border-radius: 5px; }
+.xj-form { gap: 10px; }
+.xj-llm-status { font-size: 13px; }
+
+/* 只读事实表：Agent 写死的运行策略。左键右值，值可换行。 */
+.xj-kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0 0; font-size: 13px; }
+.xj-kv dt { color: var(--text-muted); white-space: nowrap; }
+.xj-kv dd { margin: 0; color: var(--text-primary); }
+.xj-kv dd .xj-muted { margin-left: 6px; }
+.xj-kb-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.xj-kb-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.xj-kb-summary-grid > div {
+  min-height: 105px; padding: 18px; border: var(--hairline); border-radius: 9px;
+  background: linear-gradient(145deg, rgba(23,28,31,.9), rgba(12,16,19,.88));
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.xj-kb-summary-grid b { color: var(--gold-bright); font-size: 25px; font-weight: 500; }
+.xj-kb-summary-grid span { color: var(--text-primary); font-size: 12px; margin-top: 7px; }
+.xj-kb-summary-grid small { color: var(--text-muted); font-size: 10px; margin-top: 3px; }
+.xj-kb-tabs { display: flex; gap: 4px; border-bottom: var(--hairline); overflow-x: auto; }
+.xj-kb-tabs button { color: var(--text-muted); padding: 10px 15px; font-size: 13px; border-bottom: 2px solid transparent; white-space: nowrap; }
+.xj-kb-tabs button:hover { color: var(--text-primary); }
+.xj-kb-tabs button.active { color: var(--gold-bright); border-bottom-color: var(--gold); }
+.xj-kb-browser {
+  display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); min-height: 620px;
+  border: var(--hairline); border-radius: 10px; overflow: hidden; background: rgba(10,13,16,.88);
+}
+.xj-kb-list { max-height: 720px; overflow-y: auto; border-right: var(--hairline); background: rgba(4,7,9,.2); }
+.xj-kb-list > button {
+  display: block; width: 100%; padding: 15px 16px; text-align: left; border-bottom: var(--hairline);
+  color: var(--text-secondary); transition: background .15s ease, box-shadow .15s ease;
+}
+.xj-kb-list > button:hover { background: rgba(255,255,255,.025); }
+.xj-kb-list > button.active { background: rgba(201,169,104,.075); box-shadow: inset 2px 0 0 var(--gold); }
+.xj-kb-list > button > div:first-child { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.xj-kb-list > button b { color: var(--text-primary); font-size: 13px; font-weight: 500; line-height: 1.5; }
+.xj-kb-list > button > div:first-child > span { color: var(--gold); font-size: 10px; border: var(--hairline); border-radius: 20px; padding: 2px 6px; white-space: nowrap; }
+.xj-kb-list > button > p { color: var(--text-muted); font-size: 10px; line-height: 1.6; margin-top: 5px; overflow-wrap: anywhere; }
+.xj-kb-list > button > small { display: block; color: var(--text-muted); font-size: 10px; margin-top: 8px; }
+.xj-kb-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.xj-kb-tags span { color: var(--text-muted); background: rgba(255,255,255,.035); border-radius: 4px; padding: 3px 5px; font-size: 9px; }
+.xj-kb-preview { min-width: 0; min-height: 620px; display: flex; flex-direction: column; background: rgba(13,17,20,.75); }
+.xj-kb-preview.is-empty { align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; }
+.xj-kb-preview > header {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
+  padding: 17px 20px; border-bottom: var(--hairline); flex: none;
+}
+.xj-kb-preview > header div { display: flex; flex-direction: column; gap: 4px; }
+.xj-kb-preview > header b { color: var(--gold-bright); font-size: 14px; font-weight: 500; }
+.xj-kb-preview > header span { color: var(--text-muted); font-size: 10px; overflow-wrap: anywhere; }
+.xj-kb-preview > header em { color: var(--text-muted); font-size: 10px; font-style: normal; white-space: nowrap; }
+.xj-kb-preview > .xj-kb-tags { padding: 0 20px; margin: 14px 0 0; }
+.xj-kb-preview > pre {
+  flex: 1; max-height: 650px; overflow: auto; padding: 20px; color: #aeb7a8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.75;
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2;
+}
+.xj-kb-preview > pre.is-markdown { color: var(--text-secondary); font-family: var(--font-serif); font-size: 13px; line-height: 1.9; }
+.xj-kb-chunk-meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 20px 0; }
+.xj-kb-chunk-meta span { color: var(--text-muted); border: var(--hairline); border-radius: 20px; padding: 3px 7px; font-size: 9px; }
+.xj-kb-pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px; color: var(--text-muted); font-size: 10px; }
+.xj-kb-pagination button { color: var(--gold); border: var(--hairline); border-radius: 5px; padding: 5px 8px; }
+.xj-kb-pagination button:disabled { color: var(--text-muted); opacity: .5; }
+/* 表单容器统一走 --a-form-w。单栏表单不是越宽越好读，所以它随宽度只放到 800px
+   就停；页面多出来的宽度改由 .xj-admin-cols 拿去放右轨（运行状态、提示）。 */
+.xj-kb-settings { width: 100%; max-width: var(--a-form-w); }
+.xj-kb-settings .xj-form { display: flex; flex-direction: column; gap: 10px; }
+.xj-admin-page > .xj-card { max-width: var(--a-form-w); }
+/* 左右分轨的兜底。1400 以下右轨排不到旁边，会落到表单下方——但这一档必须自己
+   给出 flex 与行距：不给的话 .xj-admin-cols 就是个裸 div，原本由 .xj-admin-page
+   提供的行距整个消失，表单也因为不再是它的直接子级而丢掉上面那条宽度上限，
+   在 1280 上摊成 960px 的空卡片。1280/1366 正是桌面档的主力机型，不能漏。 */
+.xj-admin-cols { display: flex; flex-direction: column; gap: var(--a-page-gap); }
+.xj-admin-cols > .xj-card { max-width: var(--a-form-w); }
+.xj-admin-col-side { display: flex; flex-direction: column; gap: var(--a-gap); }
+.xj-admin-filters { display: grid; grid-template-columns: minmax(240px, 1fr) 180px auto; gap: 10px; align-items: center; }
+.xj-admin-filters.is-wide { grid-template-columns: minmax(230px, 1fr) 150px 170px auto; }
+.xj-admin-filters .xj-input { height: 42px; }
+.xj-admin-filters .xj-btn { height: 42px; padding: 0 20px; }
+.xj-admin-table-wrap { overflow: auto; border: var(--hairline); border-radius: 10px; background: rgba(12,16,19,.86); }
+.xj-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.xj-table th, .xj-table td { text-align: left; padding: 9px 10px; border-bottom: var(--hairline); }
+.xj-table th { color: var(--text-muted); font-weight: 500; }
+/* 这条 min-width 是窄屏的横滚兜底（配合 .xj-admin-table-wrap 的 overflow:auto）。
+   必须锁在 1239 以下：桌面档我们自己用 table-layout: fixed 声明了列宽，
+   留着它就是一个没人维护的隐性下限，将来某天列宽算不对了很难查到这里。 */
+@media (max-width: 1239px) {
+  .xj-admin-table { min-width: 820px; }
+}
+.xj-admin-table th { padding: 13px 15px; background: rgba(255,255,255,.018); font-size: 11px; letter-spacing: .5px; white-space: nowrap; }
+.xj-admin-table td { padding: 14px 15px; color: var(--text-secondary); font-size: 12px; vertical-align: middle; }
+.xj-admin-table tbody tr:last-child td { border-bottom: none; }
+.xj-admin-table tbody tr:hover td { background: rgba(201,169,104,.025); }
+.xj-admin-table td > b, .xj-admin-table td > small { display: block; }
+.xj-admin-table td > b { color: var(--text-primary); font-weight: 500; margin-bottom: 3px; }
+.xj-admin-table td > small { color: var(--text-muted); font-size: 10px; margin-top: 3px; }
+/* 截断挂在内层 span 上，不能挂 <td> 自己：td 的 display 一旦不是 table-cell，
+   浏览器会另造一个匿名格子把它裹进去，于是行底边线、hover 底色、选中行的金底
+   全都画在那个矮一截的块上，「所问」这一列会整列出现黑色缺口。 */
+.xj-table-question { max-width: 330px; }
+.xj-table-question > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xj-table-link { color: var(--gold-bright); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration: underline; text-underline-offset: 3px; }
+.xj-empty { color: var(--text-muted) !important; text-align: center !important; padding: 30px !important; }
+.xj-phase, .xj-quality, .xj-role { display: inline-flex; padding: 3px 8px; border-radius: 20px; border: var(--hairline); font-size: 10px; white-space: nowrap; }
+.xj-phase.is-completed, .xj-quality.is-good { color: var(--jade); border-color: rgba(131,164,135,.3); background: rgba(131,164,135,.06); }
+.xj-phase.is-reading, .xj-phase.is-followup, .xj-phase.is-running { color: var(--celestial); border-color: rgba(118,132,210,.32); }
+.xj-phase.is-ready, .xj-phase.is-awaiting_input, .xj-quality.is-warn { color: var(--gold); border-color: rgba(201,169,104,.3); }
+.xj-phase.is-failed, .xj-phase.is-stale { color: var(--seal-red); border-color: rgba(184,84,63,.35); background: rgba(184,84,63,.06); }
+.xj-phase.is-cancelled { color: var(--text-muted); }
+.xj-quality.is-bad { color: var(--seal-red); border-color: rgba(184,84,63,.35); background: rgba(184,84,63,.06); }
+.xj-quality.is-empty { color: var(--text-muted); }
+.xj-role.is-admin { color: var(--gold-bright); border-color: rgba(201,169,104,.35); }
+.xj-role.is-user { color: var(--text-secondary); }
+.xj-admin-detail { display: flex; flex-direction: column; gap: 15px; }
+.xj-detail-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.xj-detail-meta span { background: rgba(4,7,9,.42); border-radius: 6px; padding: 7px 10px; color: var(--text-muted); font-size: 11px; }
+.xj-detail-meta b { color: var(--text-primary); margin-left: 4px; }
+.xj-detail-question { padding: 14px 16px; border-left: 2px solid var(--gold); background: rgba(201,169,104,.04); }
+.xj-detail-question small { color: var(--text-muted); }
+
+@media (min-width: 1000px) {
+  /* 这一档只调令牌，不再直接写 padding / border-radius：
+     内边距已经下放给 .xj-admin-main-body，圆角统一收进 --a-radius。
+     这么改的意义在于 —— 文件末尾那些读 var(--a-radius) 的桌面规则，
+     不会反过来把 <1000px 的 10px 圆角一起带跑成 14px。 */
+  .xj-admin { --a-pad-top: 46px; --a-radius: 14px; }
+  .xj-admin-panel, .xj-admin-detail, .xj-admin-stat { border-color: rgba(212,178,110,.18); background: linear-gradient(145deg, rgba(20,25,28,.94), rgba(10,15,18,.92)); }
+}
+.xj-detail-question p { color: var(--text-primary); margin-top: 5px; line-height: 1.7; }
+.xj-message-list { display: flex; flex-direction: column; gap: 9px; }
+.xj-admin-message { max-width: 86%; padding: 12px 14px; border-radius: 8px; background: rgba(4,7,9,.55); }
+.xj-admin-message.is-user { margin-left: auto; background: rgba(118,132,210,.09); }
+.xj-admin-message span { color: var(--gold); font-size: 10px; }
+.xj-admin-message p { margin-top: 4px; white-space: pre-wrap; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
+.xj-chart-json { border: var(--hairline); border-radius: 7px; overflow: hidden; }
+.xj-chart-json summary { padding: 10px 13px; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+.xj-chart-json pre { max-height: 400px; overflow: auto; padding: 15px; border-top: var(--hairline); background: #07090b; color: #aeb7a8; font-size: 11px; }
+.xj-reading-review { display: flex; flex-direction: column; gap: 12px; }
+.xj-reading-review article { border-top: var(--hairline); padding-top: 14px; }
+.xj-reading-review article > div { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.xj-reading-review article b { font-size: 12px; }
+.xj-reading-review time { color: var(--text-muted); font-size: 10px; margin-left: auto; }
+.xj-reading-review article p { white-space: pre-wrap; color: var(--text-secondary); font-size: 12px; line-height: 1.8; margin-top: 10px; }
+.xj-user-editor { max-width: var(--a-form-w); }
+.xj-agent-trace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.xj-agent-trace-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+.xj-agent-trace { border: var(--hairline); border-radius: 8px; overflow: hidden; background: rgba(4,7,9,.35); }
+.xj-agent-trace > h3 { color: var(--gold-bright); font-size: 14px; font-weight: 500; padding: 13px 15px; border-bottom: var(--hairline); }
+.xj-agent-trace article { display: grid; grid-template-columns: 25px 1fr; gap: 9px; padding: 9px 12px; border-bottom: var(--hairline); }
+.xj-agent-trace article:last-child { border-bottom: 0; }
+.xj-agent-trace article > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--gold); border: 1px solid rgba(201,169,104,.25); font-size: 9px; }
+.xj-agent-trace article > div { min-width: 0; display: flex; flex-direction: column; }
+.xj-agent-trace article b { color: var(--text-secondary); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.xj-agent-trace article small { color: var(--text-muted); font-size: 9px; }
+.xj-agent-trace article p { color: var(--text-secondary); font-size: 10px; line-height: 1.55; margin-top: 4px; }
+.xj-agent-trace article em { color: var(--seal-red); font-size: 9px; font-style: normal; margin-top: 3px; }
+.xj-agent-trace article.is-failed { background: rgba(184,84,63,.04); }
+
+/* 共享盘面 · VisualReadingRouter 与各术 View 的公共底座 */
+.xj-vg-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+}
+.xj-vg-kicker {
+  display: block; color: var(--gold); font-size: 9px; letter-spacing: 2.2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 5px;
+}
+
+.xj-vg {
+  overflow: hidden; background: rgba(10,13,16,.93); border: var(--hairline); border-radius: 12px;
+  box-shadow: 0 28px 80px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.02);
+}
+
+/* 完整盘面分页：盘面与根基各占一页、各自纵向滚动，不再在抽屉里上下堆叠。 */
+.xj-vg--paged { display: flex; min-height: 0; flex-direction: column; }
+.xj-vg-pager {
+  display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  padding: 8px 12px; border-bottom: var(--hairline); background: rgba(5,7,9,.72);
+}
+.xj-vg-pager button {
+  min-height: 44px; border: 1px solid rgba(201,169,104,.16); border-radius: 8px;
+  color: var(--text-secondary); background: rgba(212,178,110,.04); font-size: 14px;
+  transition: color .18s, border-color .18s, background .18s;
+}
+.xj-vg-pager button.is-on {
+  border-color: rgba(239,210,141,.48); color: #241a0a; background: var(--grad-primary); font-weight: 600;
+}
+.xj-vg-track {
+  display: flex; flex: 1 1 auto; min-height: 0; overflow-x: auto; overflow-y: hidden;
+  scroll-behavior: smooth; scroll-snap-type: x mandatory; scrollbar-width: none;
+  overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch;
+}
+.xj-vg-track::-webkit-scrollbar { display: none; }
+.xj-vg-page {
+  width: 100%; min-width: 100%; height: 100%; flex: 0 0 100%; overflow-y: auto;
+  scroll-snap-align: start; scroll-snap-stop: always; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.xj-vg-page > .xj-vg-inspector { min-height: 100%; border-top: 0; }
+.xj-vg-head { padding: 22px 24px; border-bottom: var(--hairline); }
+.xj-vg-head h2 { color: var(--gold-bright); font-size: 23px; font-weight: 500; }
+.xj-vg-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--text-muted); font-size: 10px; }
+.xj-vg-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.xj-vg-legend i { width: 7px; height: 7px; border-radius: 50%; }
+.xj-vg-legend i.fixed { background: var(--gold); }
+.xj-vg-legend i.moving { background: var(--seal-red); box-shadow: 0 0 8px rgba(184,84,63,.6); }
+.xj-vg-legend i.verified { background: var(--jade); box-shadow: 0 0 8px rgba(131,164,135,.55); }
+
+.xj-vg-stage {
+  display: grid; grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
+  gap: 12px; padding: 24px; background:
+    radial-gradient(circle at 25% 5%, rgba(201,169,104,.08), transparent 35%),
+    radial-gradient(circle at 75% 5%, rgba(118,132,210,.06), transparent 35%);
+}
+/* 兜底盘面（未注册 layout_type 时的安全网，按分区朴素铺开） */
+.xj-vg-stage.xj-vg-generic { display: flex; flex-direction: column; gap: 14px; }
+.xj-vg-generic-region { display: flex; flex-direction: column; gap: 8px; }
+.xj-vg-generic-region > small { color: #8fa39c; font-size: 11px; letter-spacing: .08em; }
+.xj-vg-generic-nodes { display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-vg-generic-chip {
+  padding: 8px 13px; border-radius: 8px; text-align: left; font-size: 13px; color: #e9e2cf;
+  border: 1px solid rgba(201,169,104,.19); background: rgba(8,10,12,.46); transition: border-color .18s, transform .18s;
+}
+.xj-vg-generic-chip:hover { border-color: rgba(201,169,104,.5); transform: translateY(-1px); }
+.xj-vg-generic-chip.is-selected { border-color: var(--dao-gold, #d7b969); background: rgba(201,169,104,.12); }
+
+.xj-vg-hex {
+  min-height: 88px; padding: 14px 18px; border: 1px solid rgba(201,169,104,.19);
+  border-radius: 9px; background: linear-gradient(145deg, rgba(201,169,104,.085), rgba(8,10,12,.46));
+  display: grid; grid-template-columns: 1fr auto; align-content: center; text-align: left;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.xj-vg-hex:hover, .xj-vg-node:hover { border-color: var(--border-strong); }
+.xj-vg-hex.is-selected, .xj-vg-node.is-selected {
+  border-color: rgba(239,210,141,.68); background-color: rgba(201,169,104,.09);
+  box-shadow: 0 0 0 1px rgba(201,169,104,.08), 0 12px 35px rgba(0,0,0,.22);
+}
+.xj-vg-hex.changed { border-color: rgba(118,132,210,.22); background: linear-gradient(145deg, rgba(118,132,210,.08), rgba(8,10,12,.46)); }
+.xj-vg-hex small { grid-column: 1 / -1; color: var(--text-muted); font-size: 10px; letter-spacing: 1px; }
+.xj-vg-hex b { color: var(--gold-bright); font-size: 30px; font-weight: 500; line-height: 1.2; }
+.xj-vg-hex.changed b { color: #aeb7eb; }
+.xj-vg-hex > span { align-self: end; color: var(--text-muted); font-size: 11px; }
+.xj-vg-hex.is-static { cursor: default; }
+.xj-vg-transform { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); }
+.xj-vg-transform span { font-size: 9px; letter-spacing: 1px; }
+.xj-vg-transform i { color: var(--gold); font-size: 26px; font-style: normal; }
+
+.xj-vg-lines { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.xj-vg-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.xj-vg-node {
+  min-height: 55px; display: grid; grid-template-columns: 22px 108px minmax(0, 1fr) auto;
+  align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid rgba(142,126,92,.18);
+  border-radius: 7px; background: rgba(5,7,9,.48); text-align: left;
+  transition: border-color .15s ease, background .15s ease;
+}
+.xj-vg-node.changed { border-color: rgba(118,132,210,.13); }
+.xj-vg-row.is-moving .xj-vg-node { background: linear-gradient(90deg, rgba(184,84,63,.105), rgba(5,7,9,.5) 50%); }
+.xj-vg-pos { color: var(--text-muted); font-family: var(--font-serif); font-size: 13px; }
+.xj-vg-yao { width: 100%; height: 11px; display: flex; justify-content: space-between; }
+.xj-vg-yao i { width: 43%; height: 100%; border-radius: 2px; background: var(--gold); }
+.xj-vg-yao i.is-full { width: 100%; }
+.xj-vg-yao.is-moving i { background: var(--seal-red); box-shadow: 0 0 8px rgba(184,84,63,.22); }
+.xj-vg-label { min-width: 0; display: flex; flex-direction: column; }
+.xj-vg-label b { color: var(--text-primary); font-size: 12px; font-weight: 500; }
+.xj-vg-label small { color: var(--text-muted); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xj-vg-marks { color: var(--seal-red); font-size: 10px; letter-spacing: 2px; white-space: nowrap; }
+.xj-vg-link { position: relative; display: flex; align-items: center; justify-content: center; }
+.xj-vg-link i { width: 100%; height: 1px; background: rgba(142,126,92,.21); }
+.xj-vg-link i::after {
+  content: ''; position: absolute; right: 0; top: calc(50% - 3px);
+  border-left: 6px solid rgba(142,126,92,.4); border-top: 3px solid transparent; border-bottom: 3px solid transparent;
+}
+.xj-vg-link span { position: absolute; color: var(--text-muted); background: #0b0e10; padding: 1px 5px; font-size: 8px; }
+.xj-vg-link.is-moving i { height: 2px; background: rgba(184,84,63,.65); box-shadow: 0 0 9px rgba(184,84,63,.3); }
+.xj-vg-link.is-moving i::after { border-left-color: var(--seal-red); }
+.xj-vg-link.is-moving span { color: #d57a65; }
+.xj-vg-world {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--gold); border-top: var(--hairline); margin-top: 4px; padding-top: 15px; font-size: 11px;
+}
+.xj-vg-world > span { border: 1px solid rgba(201,169,104,.35); border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; }
+.xj-vg-world > i { width: 70px; height: 1px; background: rgba(201,169,104,.3); }
+.xj-vg-world > small { color: var(--text-muted); }
+
+.xj-vg-inspector { border-top: var(--hairline); background: rgba(5,7,9,.4); }
+.xj-vg-tabs { display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: var(--hairline); overflow-x: auto; }
+.xj-vg-tabs button { min-height: 44px; color: var(--text-secondary); font-family: var(--font-sans); border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; padding: 9px 15px; font-size: var(--fs-label); white-space: nowrap; background: rgba(212,178,110,.05); transition: color .18s, background .18s; }
+.xj-vg-tabs button:hover { color: var(--gold-bright); background: rgba(212,178,110,.1); }
+.xj-vg-tabs button.active { color: #241a0a; background: var(--grad-primary); font-weight: 600; }
+.xj-vg-detail { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 210px; }
+.xj-vg-detail-facts { padding: 20px 24px; border-right: var(--hairline); }
+.xj-vg-detail-facts > small { color: var(--text-muted); font-size: 9px; letter-spacing: 1px; }
+.xj-vg-detail-facts > h3 { color: var(--gold-bright); font-size: 23px; font-weight: 500; margin: 2px 0 12px; }
+.xj-vg-detail-facts > div { display: flex; justify-content: space-between; gap: 10px; border-top: var(--hairline); padding: 7px 0; font-size: 12px; }
+.xj-vg-detail-facts > div span { color: var(--text-muted); }
+.xj-vg-detail-facts > div b { color: var(--text-secondary); font-weight: 500; text-align: right; }
+.xj-vg-detail-insights { padding: 20px 24px; }
+.xj-vg-detail-insights article { display: flex; flex-direction: column; gap: 11px; }
+.xj-vg-insight-title > span { color: var(--jade); font-size: 9px; letter-spacing: 1.5px; }
+.xj-vg-insight-title h3 { color: var(--text-primary); font-size: 18px; font-weight: 500; }
+.xj-vg-detail-insights p { white-space: pre-wrap; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+.xj-vg-detail-insights blockquote {
+  display: flex; flex-direction: column; gap: 4px; margin: 1px 0 0; padding: 10px 13px;
+  border-left: 2px solid var(--gold); background: rgba(201,169,104,.045);
+}
+.xj-vg-detail-insights blockquote b { color: var(--gold); font-size: 10px; font-weight: 500; }
+.xj-vg-detail-insights blockquote span { color: var(--text-muted); font-family: var(--font-kai, var(--font-sans)); font-size: 14px; line-height: 1.7; }
+/* 盘级洞见：说的是整张盘而不是某一爻（用神取了什么、为什么这么取）。
+   摆在逐爻洞见**之前**并用一条分隔线收住——它是读这一卦的前提，
+   缘主该先看到「按什么在断」，再去点具体哪一爻。 */
+.xj-vg-detail-overall { padding: 18px 24px 16px; border-bottom: 1px solid var(--line); }
+.xj-vg-detail-overall > small { display: block; margin-bottom: 12px; color: var(--text-muted); font-size: 9px; letter-spacing: 1.5px; }
+.xj-vg-detail-overall article { display: flex; flex-direction: column; gap: 7px; }
+.xj-vg-detail-overall article + article { margin-top: 14px; }
+.xj-vg-detail-overall p { white-space: pre-wrap; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+.xj-vg-empty { display: grid; min-height: 160px; place-items: center; color: var(--text-muted); font-size: 11px; text-align: center; }
+
+@media (max-width: 980px) {
+  .xj-admin-stat-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+  .xj-admin-grid { grid-template-columns: 1fr; }
+  .xj-kb-browser { grid-template-columns: 300px minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .xj-vg-stage, .xj-vg-row { grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); gap: 6px; }
+  .xj-vg-stage { padding: 16px; }
+  .xj-vg-node { grid-template-columns: 18px minmax(52px, 78px) minmax(0, 1fr) auto; gap: 6px; padding: 7px; }
+  .xj-vg-link span { display: none; }
+  .xj-vg-detail { grid-template-columns: 170px minmax(0, 1fr); }
+  .xj-admin { flex-direction: column; }
+  .xj-admin-side { width: 100%; height: auto; position: static; flex: none; padding: 15px; gap: 10px; }
+  .xj-admin-brand-wrap { border-bottom: 0; padding: 0 7px 6px; }
+  .xj-admin-brand { font-size: 19px; }
+  .xj-admin-caption { display: none; }
+  .xj-admin-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .xj-admin-nav a { flex: 0 0 auto; }
+  .xj-admin-nav-label { display: none; }
+  /* 顶栏在手机上只留页名和登出，邮箱那一格横条上放不下 */
+  .xj-admin-topbar { padding: 0 15px; gap: 10px; }
+  .xj-admin-user b { display: none; }
+  .xj-admin-main-body { padding: 24px 15px 50px; }
+  .xj-admin-filters, .xj-admin-filters.is-wide { grid-template-columns: 1fr; }
+  .xj-admin-stat { min-height: 110px; padding: 17px; }
+  .xj-admin-callout { align-items: flex-start; flex-wrap: wrap; }
+  .xj-admin-callout div { flex-basis: 100%; }
+  .xj-kb-browser { grid-template-columns: 1fr; }
+  .xj-kb-list { max-height: 360px; border-right: 0; border-bottom: var(--hairline); }
+  .xj-kb-preview, .xj-kb-preview.is-empty { min-height: 460px; }
+  .xj-kb-preview > pre { max-height: 540px; }
+  .xj-agent-trace-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .xj-vg-head { align-items: flex-start; flex-direction: column; padding: 18px; }
+  .xj-vg-legend { gap: 8px; }
+  .xj-vg-stage { padding: 12px; }
+  .xj-vg-hex { min-height: 76px; padding: 10px; display: flex; flex-direction: column; }
+  .xj-vg-hex b { font-size: 24px; }
+  .xj-vg-transform span { display: none; }
+  .xj-vg-transform i { font-size: 19px; }
+  .xj-vg-node { grid-template-columns: 15px minmax(0, 1fr) auto; grid-template-rows: auto auto; min-height: 64px; }
+  .xj-vg-yao { grid-column: 2; width: 100%; height: 9px; }
+  .xj-vg-label { grid-column: 2; }
+  .xj-vg-label small { display: none; }
+  .xj-vg-marks { grid-column: 3; grid-row: 1 / -1; }
+  .xj-vg-world > small { display: none; }
+  .xj-vg-detail { grid-template-columns: 1fr; }
+  .xj-vg-detail-facts { border-right: 0; border-bottom: var(--hairline); }
+  .xj-vg-tabs { padding: 0 12px; }
+  .xj-admin-stat-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .xj-admin-stat b { font-size: 24px; }
+  .xj-quality-list { grid-template-columns: 1fr; }
+  /* 这里原本还有 .xj-phase-grid 的 3 列覆写和 .xj-admin-date 的隐藏，都已删：
+     前者现在就是基础值，留着等于同一件事有两个事实源；后者的类已经不存在了。 */
+  .xj-admin-title-row { align-items: flex-start; }
+  .xj-kb-summary-grid { grid-template-columns: 1fr; }
+  .xj-kb-summary-grid > div { min-height: 88px; }
+}
+
+/* 经典依据可展开原文 + 出处 */
+.xj-evidence span { white-space: pre-line; }
+.xj-evidence-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.xj-evidence-foot cite { font-style: normal; font-size: 10.5px; color: #8fa39c; letter-spacing: .04em; }
+.xj-evidence-toggle { font-family: var(--font-sans); font-size: var(--fs-label); color: var(--gold-bright); background: none; border: none; cursor: pointer; padding: 4px 2px;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.xj-evidence-toggle:hover { text-decoration-color: var(--gold-bright); }
+
+/* ==========================================================================
+   管理台桌面刻度
+   ==========================================================================
+   以下全部只作用于 .xj-admin 子树。
+
+   为什么每条都要写 .xj-admin 前缀：
+   .xj-btn / .xj-input / .xj-table / .xj-card / .xj-label / .xj-check / .xj-form
+   这些基础类今天确实只有 admin 六个页面在用（已 grep 核实，src/stage 与
+   src/shared 引用数为 0），但那是巧合、不是契约 —— product.css 是全局引入的，
+   哪天前台某个页面顺手用了 .xj-btn，这里的桌面刻度就会漏过去。
+   加一层前缀，等于把「桌面刻度只属于管理台」写进选择器里，而不是写在注释里靠人记。
+
+   为什么断点取 1240 / 1400 / 1800 / 2400 而不是 1280 / 1440 / 1920 / 2560：
+   Windows 上经典滚动条要吃掉 17px，1280 的屏实际 CSS 视口只有 1263，
+   断点卡在 1280 会整批漏掉这些机器（1440→1423、1920→1903、2560→2545 同理）。
+   往下让 16px 是刻意的余量。
+   这四档与既有的 max-width: 1000 / 980 / 760 / 480 完全无交集（1000 < 1240），
+   所以改坏窄屏在物理上不可能。
+   ========================================================================== */
+
+/* 全站没有任何 appearance: none（已 grep 确认），<select> 复用 .xj-input 只拿到了
+   背景和边框，箭头仍旧是系统绘制的，深色底上是一个灰色的小三角。自绘一支金色箭头收口。
+   color-scheme 管展开后那层弹窗（系统绘制，CSS 够不到），appearance 管收起时的样子。
+   两者缺一不可 —— 只做一个的话，要么框对了弹层不对，要么反过来。
+   data URI 里 # 必须转义成 %23，否则整条 background 会静默失效（不报错、不生效，
+   最难查的一类）。%23c6a45e 就是 --gold 的字面值，改令牌时记得一起改这里。 */
+.xj-admin select.xj-input {
+  appearance: none; -webkit-appearance: none; padding-right: 36px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c6a45e' stroke-width='1.6' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat; background-position: right 13px center;
+}
+
+/* theme.css 明确关掉了输入框的 focus outline，而 .xj-input:focus 只换了个边框色，
+   在深色底上几乎看不出来。管理台是纯键盘录入的场景，必须补回可见焦点。
+   用 box-shadow 而不是 outline，是为了不和圆角打架（outline 在旧内核上不跟圆角走）。
+   这条不锁桌面断点：键盘可及性在任何宽度都该有，且它只在聚焦时出现，不影响静态观感。 */
+.xj-admin .xj-input:focus,
+.xj-admin .xj-input:focus-visible {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(198, 164, 94, 0.16);
+}
+
+/* ---------- 令牌 ramp：每段只写「这一档变了的值」 ---------- */
+
+/* MD ≥1240 —— 覆盖 1280 / 1366。
+   --a-pad-top 从 ≥1000 档的 46px 回落到 40px 是有意的：这一档起页面上方多了一条
+   吸顶顶栏，顶栏自身的高度已经提供了视觉留白，再叠 46px 会显得头重。 */
+@media (min-width: 1240px) {
+  .xj-admin {
+    --a-pad-x: 36px; --a-pad-top: 40px; --a-pad-bottom: 80px;
+    --a-page-gap: 24px; --a-gap: 16px; --a-stat-gap: 16px; --a-pad-card: 24px;
+    --a-cell-py: 15px; --a-cell-px: 18px;
+    --a-ctl-h: 38px; --a-ctl-h-sm: 32px; --a-topbar-h: 54px;
+    --a-field-max: 480px; --a-form-w: 720px;
+    --a-fs-nano: 10px; --a-fs-micro: 11px; --a-fs-cap: 12px; --a-fs-cell: 13px;
+    --a-fs-body: 14px; --a-fs-lead: 15px; --a-fs-h3: 18px; --a-fs-h2: 20px;
+    --a-fs-h1: 28px; --a-fs-num: 32px;
+    /* --a-radius 这一档仍是 14px，由上面 @media (min-width:1000px) 那段提供，
+       不在这里重复声明，免得同一个值有两个出处。 */
+  }
+}
+
+/* LG ≥1400 —— 覆盖 1440 / 1512 / 1600 / 1680。
+   这一档拿不到宽度红利是事实：原来那顶 1180px 的帽子要到视口约 1420 才开始真正
+   卡住内容，所以 1440 的利用率本来就有 75%。这一档的全部收益在字号和密度上。 */
+@media (min-width: 1400px) {
+  .xj-admin {
+    --a-side-w: 264px; --a-pad-x: 44px; --a-pad-top: 44px;
+    --a-page-gap: 26px; --a-gap: 18px; --a-stat-gap: 18px; --a-pad-card: 26px;
+    --a-cell-py: 16px; --a-cell-px: 20px; --a-topbar-h: 56px;
+    --a-field-max: 520px; --a-form-w: 760px;
+    --a-fs-nano: 11px; --a-fs-micro: 12px; --a-fs-cap: 13px; --a-fs-cell: 14px;
+    --a-fs-body: 15px; --a-fs-h2: 21px; --a-fs-h1: 30px; --a-fs-num: 34px;
+  }
+}
+
+/* XL ≥1800 —— 覆盖 1920 / 2048，本次改造的主要目标档。
+   面板列数在这里才从 2 变 4、统计卡从 3 变 6：更早切会让每格窄到装不下中文标签。
+   字号到这一档基本回到 theme.css 自己的阶梯上（cell=15≈--fs-label，body=16=--fs-body，
+   h2=23=--fs-t，h1=32=--fs-disp），也就是宽屏管理台终于用上了设计系统的正常刻度。 */
+@media (min-width: 1800px) {
+  .xj-admin {
+    --a-side-w: 280px; --a-pad-x: 60px; --a-pad-top: 48px; --a-pad-bottom: 88px;
+    --a-page-gap: 30px; --a-gap: 20px; --a-stat-gap: 20px; --a-pad-card: 30px;
+    --a-radius: 16px; --a-cell-py: 17px; --a-cell-px: 24px;
+    --a-ctl-h: 40px; --a-ctl-h-sm: 34px; --a-topbar-h: 60px;
+    --a-field-max: 560px; --a-form-w: 800px;
+    --a-grid-cols: 4; --a-stat-cols: 6;
+    --a-fs-nano: 12px; --a-fs-cell: 15px; --a-fs-body: 16px; --a-fs-lead: 16px;
+    --a-fs-h3: 20px; --a-fs-h2: 23px; --a-fs-h1: 32px; --a-fs-num: 38px;
+  }
+}
+
+/* 2XL ≥2400 —— 覆盖 2560 / 3440 / 3840。
+   这是唯一设页面宽度上限的一档：2200px 之外再宽，表格一行的视线跨度就超过了
+   人眼一次扫视能跟住的范围，反而更难用。3440 上会居中留白，那是刻意的。 */
+@media (min-width: 2400px) {
+  .xj-admin {
+    --a-side-w: 300px; --a-pad-x: 80px; --a-pad-top: 52px;
+    --a-page-max: 2200px; --a-page-gap: 32px; --a-gap: 22px; --a-stat-gap: 22px;
+    --a-pad-card: 32px; --a-fs-micro: 13px; --a-fs-h1: 34px; --a-fs-num: 40px;
+  }
+}
+
+/* ---------- 桌面组件刻度（≥1240 统一一块） ---------- */
+@media (min-width: 1240px) {
+
+  /* 字重纪律 —— 本次除了字号之外最重要的一条，评审时要先说明，
+     否则第一眼反应会是「怎么变淡了」。这是修渲染缺陷，不是弱化层级。
+     自托管字库（青柳隷書 / 阿里妈妈刀隶体 / LXGW 文楷）共 372 处 @font-face，
+     font-weight 全部是 400 —— 一个粗体字重都没有。代码里现存的 500/600/700
+     因此全部是浏览器合成的伪粗，在 12–16px 的楷体/隶书上会把「魏」「馈」这类
+     字的笔画糊成一坨，这就是「又小又挤」体感里字号之外的另一半。
+     层级差改用色阶（--text-muted → --text-secondary → --text-primary →
+     --gold-bright）和字号来做，不靠字重。
+     只有 >20px 的数字保留 500：数字字形简单，合成量最小，还需要一点分量。
+     这一段刻意锁在桌面档 —— 手机端后台不在本次验收范围内，保持逐像素不变。
+     （.xj-btn 的 700 → 500 不写在这里，而是并进下面「按钮与输入」那条 .xj-btn 规则里，
+      避免同一个选择器在这一块里出现两次、将来改的人只改到其中一处。） */
+  .xj-admin .xj-table th,
+  .xj-admin .xj-admin-table td > b,
+  .xj-admin .xj-admin-panel-head h2,
+  .xj-admin .xj-service-row b,
+  .xj-admin .xj-admin-callout div b,
+  .xj-admin .xj-kb-list > button b,
+  .xj-admin .xj-kb-preview > header b,
+  .xj-admin .xj-agent-trace > h3 { font-weight: 400; }
+
+  /* 数字对齐。CJK 字库不一定带 tnum，所以这只是 best-effort；
+     真正有保证的手段是把时间列换成 --font-mono（见下面的 td.is-time）。 */
+  .xj-admin .xj-admin-stat b,
+  .xj-admin .xj-kb-summary-grid b,
+  .xj-admin .xj-metric-row > b,
+  .xj-admin .xj-phase-grid b,
+  .xj-admin .xj-quality-list b,
+  .xj-admin .xj-admin-table td { font-variant-numeric: tabular-nums; }
+
+  /* ---- 侧栏 ---- */
+  .xj-admin-side { padding: 30px 20px 22px; gap: 20px; }
+  .xj-admin-brand { font-size: 25px; }
+  .xj-admin-caption { font-size: var(--a-fs-cap); }
+  .xj-admin-nav { gap: 6px; }
+  .xj-admin-nav a {
+    font-size: var(--a-fs-lead); padding: 0 13px; height: 42px; gap: 11px;
+  }
+  .xj-admin-nav-label { font-size: var(--a-fs-micro); padding: 18px 13px 6px; }
+  .xj-admin-nav a.active { box-shadow: inset 3px 0 0 var(--gold); }
+
+  /* ---- 标题区 ---- */
+  .xj-admin-title-row { min-height: 64px; gap: 24px; }
+  .xj-admin-title { font-size: var(--a-fs-h1); line-height: 1.25; }
+  /* 一句 30 字的说明横跨 2085px 会和主标题失去从属关系，读起来像两条无关的信息 */
+  .xj-admin-title-row p { font-size: var(--a-fs-body); margin-top: 7px; max-width: var(--a-measure); }
+  .xj-admin .xj-section-title { font-size: var(--a-fs-h2); }
+
+  /* ---- 统计卡 ---- */
+  .xj-admin-stat { min-height: 148px; padding: var(--a-pad-card); }
+  .xj-admin-stat b { font-size: var(--a-fs-num); font-weight: 500; }
+  .xj-admin-stat span { font-size: var(--a-fs-body); margin-top: 13px; }
+  .xj-admin-stat small { font-size: var(--a-fs-cap); margin-top: 5px; }
+
+  /* ---- 面板 ---- */
+  .xj-admin-panel-head { margin-bottom: 20px; }
+  .xj-admin-panel-head h2 { font-size: var(--a-fs-h3); line-height: 1.35; }
+  .xj-admin-panel-head p { font-size: var(--a-fs-cap); margin-top: 5px; }
+  .xj-admin-panel-head a { font-size: var(--a-fs-cap); }
+  .xj-service-row { padding: 13px 0; }
+  .xj-service-row b { font-size: var(--a-fs-body); }
+  .xj-service-row small, .xj-status-ready, .xj-status-warn { font-size: var(--a-fs-cap); }
+  .xj-admin-note { font-size: var(--a-fs-cap); max-width: var(--a-measure); }
+
+  /* 4 块面板并排时，单块面板的净内容宽只有 300px（XL 档实测）。
+     原来的 2 列每格只剩 140px，装不下「模型未配置时降级」这种 8 字标签。
+     改成纵向 4 行，和隔壁「智能服务」的 .xj-service-row 同构，扫读也更顺。 */
+  .xj-quality-list { grid-template-columns: 1fr; gap: 7px; }
+  .xj-quality-list div { padding: 12px 14px; }
+  .xj-quality-list span { font-size: var(--a-fs-cell); }
+
+  /* 原来的 72px 标签列放不下「紫微斗数」四个 15px 的字，28px 数值列放不下四位数。
+     96 / 48 是按最窄面板（净宽 300px）反推的：96+12+bar+12+48 仍给进度条留 132px。 */
+  .xj-metric-row { grid-template-columns: 96px minmax(0, 1fr) 48px; gap: 12px; font-size: var(--a-fs-cell); }
+  .xj-metric-row > i { height: 7px; }
+  .xj-metric-row > b { font-size: var(--a-fs-cell); }
+
+  .xj-phase-grid div { padding: 14px 8px; }
+  .xj-phase-grid b { font-size: 22px; }
+  .xj-phase-grid span { font-size: var(--a-fs-micro); }
+
+  .xj-kb-summary-grid b { font-size: var(--a-fs-num); }
+  .xj-kb-summary-grid span { font-size: var(--a-fs-body); }
+  .xj-kb-summary-grid small { font-size: var(--a-fs-cap); }
+  /* 3 张卡横跨 2085px 毫无意义，每张卡会宽得像横幅 */
+  .xj-kb-summary-grid { max-width: 1100px; }
+
+  /* 默认后台账号属于脚注级信息，横贯整屏会显得比它实际的重要性大得多 */
+  .xj-admin-callout { font-size: var(--a-fs-cell); padding: 16px 20px; }
+  .xj-admin-callout.is-note { max-width: 96ch; }
+
+  /* ---- 表格 ---- */
+  /* 摘掉横滚兜底：桌面档列宽由我们自己声明，不会溢出。
+     这里必须是 visible 而不是 hidden/clip —— overflow 只要不是 visible，
+     吸顶表头就会被这个盒子裁掉，等于白做。
+     代价是 wrap 的圆角不再裁切表格，所以圆角下放到首行首尾单元格。 */
+  .xj-admin .xj-admin-table-wrap { overflow: visible; border-radius: var(--a-radius); }
+
+  .xj-admin .xj-admin-table {
+    min-width: 0;
+    /* 列宽从「浏览器猜」改成「我们声明」。不加这一行，摘掉 1180px 帽子之后多出来的
+       1000px 会被内容最长又没有上限的「更新时间」列吃光，而最该看清的问题文案仍旧
+       卡在 330px 的省略号处 —— 宽度放开了却什么都没改善，是本次最容易漏的一环。 */
+    table-layout: fixed;
+    font-size: var(--a-fs-cell); line-height: 1.5;
+  }
+  .xj-admin .xj-admin-table th {
+    position: sticky; top: var(--a-sticky-top); z-index: 2;
+    background: var(--elevated);   /* 必须不透明，否则滚过去的行会从表头下面透上来 */
+    padding: calc(var(--a-cell-py) - 3px) var(--a-cell-px);
+    font-size: var(--a-fs-cap); letter-spacing: .5px;
+    /* .xj-table 是 border-collapse: collapse，此时边框归表格的边框网格所有、
+       而不是归单元格。后果是表头一旦吸顶，它那条 border-bottom 会留在原地不跟着走，
+       滚动时表头和数据行之间没有任何分界线。用 inset 阴影补一条，它属于单元格自身，
+       一定跟着吸顶走。 */
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .xj-admin .xj-admin-table thead th:first-child { border-top-left-radius: var(--a-radius); }
+  .xj-admin .xj-admin-table thead th:last-child { border-top-right-radius: var(--a-radius); }
+  .xj-admin .xj-admin-table td {
+    padding: var(--a-cell-py) var(--a-cell-px);
+    font-size: var(--a-fs-cell);
+    /* 固定布局下，一个不换行的长邮箱会直接顶出单元格 */
+    overflow-wrap: anywhere;
+  }
+  /* body 全局的 .02em 字距对高密度正文偏松，扫读时字会糊成一片，所以单元格归零。
+     表头刻意不归零：它上面那条规则给的 .5px 是原有的视觉语言（小字号、弱对比的
+     标签行，稍微拉开反而好认）。这里只写 td，是为了不把表头那条静默盖掉 ——
+     两条规则都写 th 的话，后面这条会赢，.5px 变成一行永远不生效的死代码。 */
+  .xj-admin .xj-admin-table td { letter-spacing: 0; }
+  .xj-admin .xj-admin-table td > b { font-size: var(--a-fs-cell); }
+  .xj-admin .xj-admin-table td > small { font-size: var(--a-fs-cap); margin-top: 4px; }
+  /* 时间列走等宽字体：tabular-nums 在 CJK 字库上不一定有，Sarasa Mono SC 才是
+     真正能保证同列时间戳竖直对齐的手段。 */
+  .xj-admin .xj-admin-table td.is-time { font-family: var(--font-mono); font-size: var(--a-fs-cap); color: var(--text-muted); }
+  .xj-admin .xj-table-link { font-size: var(--a-fs-cell); }
+
+  /* 详情面板展开时，必须能看出它对应的是哪一行 */
+  .xj-admin .xj-admin-table tbody tr.is-selected td { background: rgba(201,169,104,.075); }
+  .xj-admin .xj-admin-table tbody tr.is-selected td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+
+  /* 1180px 时代一行只放得下 20 来个汉字所以必须截断；1503px 下两行能装 55 字以上，
+     绝大多数「所问 / 目标」可以完整显示，继续截就是纯损失。
+     -webkit-box 只能加在内层 span 上，加在 <td> 上会把它挤出表格布局（见上面那段）。 */
+  .xj-admin .xj-table-question { max-width: none; }
+  .xj-admin .xj-table-question > span {
+    white-space: normal; overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
+
+  /* 空态在 1500px 宽的表格里是一条飘在正中的细字，给它实体 */
+  /* 只给表格里的空态加高。这个类还用在知识库那条 320px 宽的侧栏、以及卦例复核的
+     一行小字上，一律给 64px 会把它们撑成两块突兀的空白。 */
+  .xj-admin td.xj-empty { padding: 64px 30px !important; }
+  .xj-admin .xj-empty { font-size: var(--a-fs-body); }
+
+  .xj-admin .xj-phase, .xj-admin .xj-quality, .xj-admin .xj-role {
+    font-size: var(--a-fs-micro); padding: 4px 10px;
+  }
+
+  /* 列宽百分比 —— 这是一份需要人维护的清单，不是一次写完就不管的样式。
+     table-layout: fixed 下只有首行 th 的宽度生效，百分比合计 100%。
+     任何人在 <thead> 里插一列、调一次顺序，列宽就会整体错位，而 CSS 不会报错、
+     只会静默变丑。加列时必须同时改三处：<thead>、行渲染、空态的 colSpan。
+     （这些 is-* 类由各页 <table> 自己带上；没带的表格会退化成等宽列，不会溢出。） */
+
+  /* AdminSessions —— 7 列，围绕排队、执行与故障排查组织。 */
+  .xj-admin .is-runs th:nth-child(1) { width: 16%; }   /* 运行 / 用户 */
+  .xj-admin .is-runs th:nth-child(2) { width: 25%; }   /* 用户请求 */
+  .xj-admin .is-runs th:nth-child(3) { width: 14%; }   /* 所属对话 */
+  .xj-admin .is-runs th:nth-child(4) { width: 10%; }   /* 状态 */
+  .xj-admin .is-runs th:nth-child(5) { width: 11%; }   /* 处理记录 */
+  .xj-admin .is-runs th:nth-child(6) { width: 12%; }   /* 开始时间 */
+  .xj-admin .is-runs th:nth-child(7) { width: 12%; }   /* 耗时 / 更新 */
+
+  /* AdminCastings —— 6 列 */
+  .xj-admin .is-castings th:nth-child(1) { width: 10%; }
+  .xj-admin .is-castings th:nth-child(2) { width: 12%; }
+  .xj-admin .is-castings th:nth-child(3) { width: 16%; }
+  .xj-admin .is-castings th:nth-child(4) { width: 32%; }   /* 所问 */
+  .xj-admin .is-castings th:nth-child(5) { width: 14%; }
+  .xj-admin .is-castings th:nth-child(6) { width: 16%; }
+
+  /* AdminUsers —— 6 列 */
+  .xj-admin .is-users th:nth-child(1) { width: 34%; }
+  .xj-admin .is-users th:nth-child(2) { width: 10%; }
+  .xj-admin .is-users th:nth-child(3) { width: 13%; }
+  .xj-admin .is-users th:nth-child(4) { width: 15%; }
+  .xj-admin .is-users th:nth-child(5) { width: 16%; }
+  .xj-admin .is-users th:nth-child(6) { width: 12%; }
+
+  /* ---- 筛选工具条 ---- */
+  /* 从 grid 改成 flex：grid 的 minmax(240px, 1fr) 会让搜索框独吞全部增量，
+     2085px 的内容区里，一个用来搜 8 位 ID 的框占掉了整屏，而真正需要变宽的是
+     那几个选择器（「模型未配置时降级」在 150px 里必然被截）。 */
+  .xj-admin .xj-admin-filters,
+  .xj-admin .xj-admin-filters.is-wide {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    grid-template-columns: none;
+  }
+  .xj-admin .xj-admin-filters > input.xj-input { flex: 0 1 clamp(300px, 24vw, 460px); }
+  /* min-width 按最长选项「模型未配置时降级」6 字加箭头量出；
+     max-width 拦住知识库「全部来源」那个装文件路径的 select 拉出几百 px。
+     刻意用元素选择器而不是新类名 —— AdminKB 的筛选表单一行 JSX 都不用改就能生效。 */
+  .xj-admin .xj-admin-filters > select.xj-input { flex: 0 0 auto; width: auto; min-width: 184px; max-width: 280px; }
+  .xj-admin .xj-admin-filters > .xj-btn { flex: 0 0 auto; }
+  .xj-admin .xj-admin-filters .xj-input { height: var(--a-ctl-h); }
+  .xj-admin .xj-admin-filters .xj-btn { height: var(--a-ctl-h); padding: 0 24px; }
+
+  /* ---- 按钮与输入 ---- */
+  .xj-admin .xj-btn {
+    height: var(--a-ctl-h); padding: 0 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--a-fs-lead);
+    /* 原 700。金底深字需要保留按钮的分量感，所以不像别处一样退到 400，
+       但 700 在 16px 楷体上已经明显发糊（字库没有真粗体，全是合成伪粗）。 */
+    font-weight: 500;
+  }
+  /* 幽灵按钮今天的实际高度只有 29px 左右，是全站最小的点击目标（桌面惯例 32–36），
+     和主按钮并排时尺寸落差也不成体系。 */
+  .xj-admin .xj-btn-ghost {
+    height: var(--a-ctl-h-sm); padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--a-fs-cell);
+  }
+  .xj-admin .xj-input { height: var(--a-ctl-h); padding: 0 14px; font-size: var(--a-fs-lead); }
+  /* 表单里的输入框必须封顶：.xj-input 自带 width:100%，页面宽度放开之后它会横跨
+     2000px，填一个 model 名要横着扫一米，比窄屏还难用。
+     筛选区那几个上面已经单独覆盖过，不受这条影响。 */
+  .xj-admin .xj-form .xj-input, .xj-admin .xj-user-editor .xj-input { max-width: var(--a-field-max); }
+  .xj-admin .xj-label { font-size: var(--a-fs-body); margin-top: 8px; }
+  .xj-admin .xj-check { font-size: var(--a-fs-body); }
+  .xj-admin .xj-err, .xj-admin .xj-ok-msg, .xj-admin .xj-llm-status { font-size: var(--a-fs-body); }
+  .xj-admin .xj-card { padding: var(--a-pad-card); gap: 16px; }
+
+  /* ---- 知识库 ---- */
+  .xj-admin .xj-kb-browser { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); min-height: min(72vh, 880px); }
+  .xj-admin .xj-kb-list { max-height: min(72vh, 880px); }
+  .xj-admin .xj-kb-preview, .xj-admin .xj-kb-preview.is-empty { min-height: min(72vh, 880px); }
+  .xj-admin .xj-kb-preview > pre { max-height: none; font-size: var(--a-fs-cell); }
+  /* 预览区在 2560 屏上有 1600px 宽，长文不封顶就是一行 100 个汉字，眼睛回行会丢行。
+     这是整个管理台唯一真正的「阅读」场景，也是唯一需要 max-width 收窄的地方。 */
+  .xj-admin .xj-kb-preview > pre.is-markdown { font-size: var(--a-fs-lead); line-height: 1.9; max-width: 80ch; }
+  .xj-admin .xj-kb-list > button { padding: 17px 20px; }
+  .xj-admin .xj-kb-list > button b { font-size: var(--a-fs-body); }
+  .xj-admin .xj-kb-list > button > p,
+  .xj-admin .xj-kb-list > button > small { font-size: var(--a-fs-cap); }
+  .xj-admin .xj-kb-list > button > div:first-child > span { font-size: var(--a-fs-micro); }
+  .xj-admin .xj-kb-tags span, .xj-admin .xj-kb-chunk-meta span { font-size: var(--a-fs-nano); }
+  .xj-admin .xj-kb-preview > header b { font-size: var(--a-fs-body); }
+  .xj-admin .xj-kb-preview > header span,
+  .xj-admin .xj-kb-preview > header em { font-size: var(--a-fs-cap); }
+  .xj-admin .xj-kb-tabs button { font-size: var(--a-fs-body); padding: 12px 20px; }
+  .xj-admin .xj-kb-pagination { font-size: var(--a-fs-cap); padding: 16px; }
+  /* ---- 详情区 ---- */
+  /* scroll-margin-top 是配合 scrollIntoView 的：没有它，详情会被吸顶顶栏压住上沿 */
+  .xj-admin .xj-admin-detail { scroll-margin-top: calc(var(--a-sticky-top) + 16px); gap: 17px; }
+  .xj-admin .xj-detail-meta span { font-size: var(--a-fs-cell); padding: 9px 13px; }
+  .xj-admin .xj-detail-question p { font-size: var(--a-fs-body); max-width: var(--a-measure); }
+  .xj-admin .xj-admin-message { max-width: min(86%, 72ch); }
+  .xj-admin .xj-admin-message p { font-size: var(--a-fs-cell); }
+  .xj-admin .xj-admin-message span { font-size: var(--a-fs-micro); }
+  /* 这里装的是 JSON —— 刻意不加 max-width。结构化数据宽比窄好读，和散文相反。 */
+  .xj-admin .xj-chart-json summary { font-size: var(--a-fs-cell); }
+  .xj-admin .xj-chart-json pre { font-size: var(--a-fs-cap); max-height: min(60vh, 680px); }
+  .xj-admin .xj-reading-review article b { font-size: var(--a-fs-cell); }
+  .xj-admin .xj-reading-review time { font-size: var(--a-fs-cap); }
+  .xj-admin .xj-reading-review article p { font-size: var(--a-fs-body); max-width: var(--a-measure); }
+  .xj-admin .xj-agent-trace > h3 { font-size: var(--a-fs-body); }
+  .xj-admin .xj-agent-trace article { grid-template-columns: 28px 1fr; padding: 11px 14px; }
+  .xj-admin .xj-agent-trace article > span { width: 24px; height: 24px; font-size: var(--a-fs-nano); }
+  .xj-admin .xj-agent-trace article b { font-size: var(--a-fs-micro); }
+  .xj-admin .xj-agent-trace article small,
+  .xj-admin .xj-agent-trace article em { font-size: var(--a-fs-nano); }
+  .xj-admin .xj-agent-trace article p { font-size: var(--a-fs-cap); }
+}
+
+/* ---------- 表单页的左右轨 ---------- */
+/* 大模型配置页把连接、预算、工具与视觉参数按顺序放在同一条可扫描的表单轨上。
+   不把表单拉宽（单栏表单越宽越难读，标签和输入框会被拉散），
+   而是把运行状态、硬上限和迁移提示搬到右边这条轨上。
+   右轨吸顶，是为了长表单往下滚时状态始终可见。
+   刻意不做表单内部的「左标签右输入」两栏：其中一个标签
+   会跟预算帮助文案一起被挤成多行；表单里还有条件渲染的密钥与迁移提示，
+   两栏栅格会难以对齐。 */
+@media (min-width: 1400px) {
+  .xj-admin .xj-admin-cols {
+    display: grid; grid-template-columns: minmax(0, var(--a-form-w)) minmax(300px, 420px);
+    gap: var(--a-page-gap); align-items: start;
+  }
+  .xj-admin .xj-admin-col-side {
+    position: sticky; top: calc(var(--a-sticky-top) + var(--a-page-gap));
+    display: flex; flex-direction: column; gap: var(--a-gap);
+  }
+}
+
+/* XL 档的两处单独加码：导航项再高一点（280px 的侧栏配 42px 行会显得扁），
+   知识库左栏也跟着放宽，否则 1600px 的预览区旁边挂一条 400px 的列表会失衡。 */
+@media (min-width: 1800px) {
+  .xj-admin-nav a { height: 46px; }
+  .xj-admin .xj-kb-browser { grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); }
+}
+
+
+/* ── 后台登录页 ────────────────────────────────────────────────
+   这是**后台自己的**入口，不是大殿那个登录弹窗：管理员用账号口令进这里，
+   缘主的手机号/微信/Passkey 进不来（后端在四层上隔开了）。
+   刻意做得朴素——它是运维工具的门，不是产品的门面。 */
+.xj-admin-signin {
+  min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+  background: rgba(8, 11, 14, 0.96); color-scheme: dark; accent-color: var(--gold);
+}
+.xj-admin-signin-card {
+  width: min(360px, 100%); display: flex; flex-direction: column; gap: 10px;
+  padding: 32px 28px; border: var(--hairline); border-radius: 14px;
+  background: rgba(14, 18, 22, 0.9);
+}
+.xj-admin-signin-brand {
+  color: var(--gold-bright); font-size: 23px; letter-spacing: 4px; text-align: center;
+}
+.xj-admin-signin-caption {
+  color: var(--text-muted); font-size: 11px; letter-spacing: 3px;
+  text-align: center; margin-bottom: 14px;
+}
+.xj-admin-signin-label {
+  color: var(--text-muted); font-size: 12px; letter-spacing: 1px; margin-top: 6px;
+}
+.xj-admin-signin-card .xj-btn-primary { margin-top: 16px; height: 42px; }
+.xj-admin-signin-error {
+  /* 用语义色而不是主色：这是「出事了」，不是「重点在这」 */
+  color: var(--danger, #e06c6c); font-size: 13px; line-height: 1.5; margin: 4px 0 0;
+}
+.xj-admin-signin-note {
+  color: var(--text-muted); font-size: 12px; line-height: 1.6;
+  margin: 14px 0 0; text-align: center;
+}
+
+/* ── 管理中心 2.0：运营、监控与配置的统一工作台 ──────────────── */
+.xj-admin {
+  --a-ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --a-panel: #10171c;
+  --a-panel-raised: #141d23;
+  --a-panel-soft: #0c1216;
+  --a-line: rgba(225, 211, 175, .12);
+  --a-line-strong: rgba(225, 211, 175, .22);
+  --a-blue: #6f9fb2;
+  --a-blue-soft: rgba(111, 159, 178, .13);
+  --a-danger: #d87861;
+  --a-warning: #d1a74f;
+  --a-good: #79a981;
+  --a-topbar-h: 60px;
+  background: #080c0f;
+  font-family: var(--a-ui-font);
+  letter-spacing: 0;
+}
+
+.xj-admin :is(button, input, select, textarea) { font-family: inherit; }
+.xj-admin-side {
+  background: #0b1115;
+  border-right-color: var(--a-line);
+  padding-inline: 16px;
+}
+.xj-admin-brand-wrap { border-bottom-color: var(--a-line); }
+.xj-admin-brand { font-family: var(--font-serif); }
+.xj-admin-caption { font-family: var(--a-ui-font); letter-spacing: 2px; }
+.xj-admin-nav { gap: 10px; }
+.xj-admin-nav-group { display: flex; flex-direction: column; gap: 4px; }
+.xj-admin-nav-label {
+  padding: 13px 12px 5px;
+  color: #716e65;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+.xj-admin-nav a {
+  border: 1px solid transparent;
+  color: #aaa598;
+  font-family: var(--a-ui-font);
+  font-weight: 500;
+}
+.xj-admin-nav a:hover { color: #e7dfcd; background: rgba(255, 255, 255, .035); }
+.xj-admin-nav a.active {
+  color: #f0d994;
+  background: rgba(198, 164, 94, .105);
+  border-color: rgba(198, 164, 94, .13);
+}
+.xj-admin-topbar {
+  background: #121a20;
+  border-bottom-color: var(--a-line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+.xj-admin-breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 12px; }
+.xj-admin-breadcrumb b { color: #ddd4c2; font-size: 13px; font-weight: 600; }
+.xj-admin-front-link { display: inline-flex; align-items: center; gap: 5px; }
+.xj-admin-title {
+  color: #eee6d4;
+  font-family: var(--a-ui-font) !important;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+.xj-admin-title-row p { color: #918c81; line-height: 1.6; }
+.xj-admin .xj-card,
+.xj-admin .xj-admin-panel,
+.xj-admin .xj-admin-detail,
+.xj-admin .xj-admin-table-wrap {
+  background: var(--a-panel);
+  border-color: var(--a-line);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .16);
+}
+.xj-admin .xj-input {
+  background: #0a1014;
+  border-color: var(--a-line-strong);
+}
+.xj-admin :is(.xj-input, button, a):focus-visible {
+  outline: 2px solid #e4c875;
+  outline-offset: 2px;
+}
+.xj-admin .xj-btn-ghost { border-color: var(--a-line-strong); }
+.xj-admin .xj-btn-ghost:hover:not(:disabled) { color: #f0d994; background: rgba(198, 164, 94, .07); }
+
+/* 总览标题与全局时间工具条 */
+.xj-dashboard-page { gap: 18px; }
+.xj-dashboard-title-row { align-items: center; }
+.xj-dashboard-refresh { display: inline-flex; align-items: center; gap: 7px; }
+.xj-dashboard-refresh .is-spinning { animation: xj-dashboard-spin .85s linear infinite; }
+@keyframes xj-dashboard-spin { to { transform: rotate(360deg); } }
+
+.xj-dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: var(--a-panel);
+}
+.xj-dashboard-presets {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #090f13;
+}
+.xj-dashboard-presets button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: #979287;
+  font-size: 12px;
+  font-weight: 550;
+}
+.xj-dashboard-presets button:hover { color: #ded5c3; }
+.xj-dashboard-presets button.active {
+  color: #f0d994;
+  background: rgba(198, 164, 94, .13);
+  box-shadow: inset 0 0 0 1px rgba(198, 164, 94, .18);
+}
+.xj-dashboard-date-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.xj-dashboard-date-fields > svg { color: var(--text-muted); margin-right: 2px; }
+.xj-dashboard-date-fields label { position: relative; }
+.xj-dashboard-date-fields label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.xj-dashboard-date-fields :is(input, select) {
+  height: 36px;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 8px;
+  background: #0a1014;
+  color: #dcd3c1;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.xj-dashboard-date-fields input { width: 138px; }
+.xj-dashboard-date-fields select { width: 90px; }
+.xj-dashboard-date-fields .xj-btn { height: 36px; min-width: 64px; padding: 0 15px; font-size: 12px; }
+.xj-dashboard-date-sep { color: var(--text-muted); font-size: 11px; }
+.xj-dashboard-toolbar > .xj-err { flex-basis: 100%; }
+.xj-agent-query-fields {
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--a-line);
+}
+.xj-dashboard-context {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #77746c;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 核心指标 */
+.xj-dashboard-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; transition: opacity .18s ease; }
+.xj-dashboard-kpis.is-loading { opacity: .55; }
+.xj-dashboard-kpi {
+  min-width: 0;
+  min-height: 136px;
+  padding: 18px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: var(--a-panel);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .14);
+  display: flex;
+  flex-direction: column;
+}
+.xj-dashboard-kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #a49f92; }
+.xj-dashboard-kpi-head span { font-size: 12px; font-weight: 600; }
+.xj-dashboard-kpi-head svg { color: #78756d; }
+.xj-dashboard-kpi > b {
+  margin-top: auto;
+  color: #eee4cc;
+  font-size: clamp(27px, 2.1vw, 36px);
+  line-height: 1.1;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+}
+.xj-dashboard-kpi > small { margin-top: 7px; color: #858178; font-size: 11px; line-height: 1.4; }
+.xj-dashboard-kpi.is-good { border-top-color: rgba(121, 169, 129, .6); }
+.xj-dashboard-kpi.is-warning { border-top-color: rgba(209, 167, 79, .7); }
+.xj-dashboard-kpi.is-danger { border-top-color: rgba(216, 120, 97, .72); }
+.xj-dashboard-kpi.is-danger > b { color: #e3947f; }
+
+/* 图表与运营面板 */
+.xj-dashboard-primary-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(310px, .85fr); gap: 12px; }
+.xj-dashboard-secondary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.xj-dashboard-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: var(--a-panel);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .15);
+}
+.xj-dashboard-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.xj-dashboard-panel-head h2 { color: #e9e0ce; font-size: 15px; line-height: 1.35; font-weight: 650; }
+.xj-dashboard-panel-head p { margin-top: 4px; color: #858178; font-size: 11px; line-height: 1.5; }
+.xj-dashboard-panel-head > a,
+.xj-dashboard-panel-head > div + a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #c9ac69;
+  text-decoration: none;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.xj-dashboard-empty { min-height: 190px; display: grid; place-items: center; color: #77746c; font-size: 12px; }
+.xj-dashboard-count { padding: 3px 8px; border-radius: 999px; font-size: 10px; white-space: nowrap; }
+.xj-dashboard-count.is-ready { color: var(--a-good); background: rgba(121, 169, 129, .1); }
+.xj-dashboard-count.is-warning { color: var(--a-warning); background: rgba(209, 167, 79, .1); }
+
+.xj-trend-wrap { min-width: 0; }
+.xj-trend-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin: -4px 0 10px; color: #8d897f; font-size: 10px; }
+.xj-trend-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.xj-trend-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.xj-trend-legend .is-users, .xj-trend-bars .is-users { background: var(--a-blue); }
+.xj-trend-legend .is-castings, .xj-trend-bars .is-castings { background: #c8a65e; }
+.xj-trend-legend .is-runs, .xj-trend-bars .is-runs { background: #879279; }
+.xj-trend-chart { display: grid; grid-template-columns: 36px minmax(0, 1fr); min-height: 246px; }
+.xj-trend-axis { height: 218px; padding: 1px 7px 0 0; display: flex; flex-direction: column; justify-content: space-between; text-align: right; color: #66645e; font-size: 9px; }
+.xj-trend-scroll { min-width: 0; overflow-x: auto; }
+.xj-trend-grid {
+  min-width: 560px;
+  height: 246px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(20px, 1fr);
+  gap: 3px;
+  border-bottom: 1px solid var(--a-line);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 53px, rgba(225, 211, 175, .055) 54px, transparent 55px);
+}
+.xj-trend-bucket { min-width: 0; display: grid; grid-template-rows: 218px 28px; }
+.xj-trend-bars { height: 218px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 2px; }
+.xj-trend-bars i { display: block; width: min(7px, 30%); min-height: 0; border-radius: 3px 3px 0 0; opacity: .88; transition: opacity .15s ease; }
+.xj-trend-bucket:hover .xj-trend-bars i { opacity: 1; }
+.xj-trend-bucket > span { padding-top: 7px; color: #68665f; font-size: 9px; white-space: nowrap; }
+.xj-trend-data { margin-top: 12px; color: #858178; font-size: 11px; }
+.xj-trend-data summary { width: max-content; cursor: pointer; }
+.xj-trend-data > div { max-height: 280px; margin-top: 10px; overflow: auto; border: 1px solid var(--a-line); border-radius: 8px; }
+.xj-trend-data table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.xj-trend-data :is(th, td) { padding: 8px 10px; border-bottom: 1px solid var(--a-line); text-align: right; }
+.xj-trend-data :is(th, td):first-child { text-align: left; }
+.xj-trend-data th { position: sticky; top: 0; background: #121a20; color: #aaa598; font-weight: 600; }
+
+.xj-attention-list { display: flex; flex-direction: column; }
+.xj-attention-list > a {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 15px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--a-line);
+}
+.xj-attention-list > a:hover b { color: #f0d994; }
+.xj-attention-list > a > span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; }
+.xj-attention-list > a > span.is-ready { color: var(--a-good); background: rgba(121, 169, 129, .09); }
+.xj-attention-list > a > span.is-warning { color: var(--a-warning); background: rgba(209, 167, 79, .09); }
+.xj-attention-list > a > span.is-danger { color: var(--a-danger); background: rgba(216, 120, 97, .1); }
+.xj-attention-list > a div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.xj-attention-list b { color: #dcd4c4; font-size: 12px; font-weight: 600; }
+.xj-attention-list small { overflow: hidden; color: #858178; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.xj-attention-list strong { color: #dcd4c4; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.xj-attention-list > a > svg { color: #66645e; }
+.xj-queue-note { margin-top: 14px; color: #77746c; font-size: 10px; }
+
+.xj-share-list { display: flex; flex-direction: column; gap: 11px; }
+.xj-share-row { display: grid; grid-template-columns: minmax(72px, .75fr) minmax(70px, 1.7fr) 42px 45px; gap: 9px; align-items: center; }
+.xj-share-row > span { overflow: hidden; color: #aaa598; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.xj-share-row > i { height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .045); }
+.xj-share-row > i em { display: block; height: 100%; border-radius: inherit; background: #a98e56; }
+.xj-share-row > b { color: #dcd4c4; text-align: right; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.xj-share-row > small { color: #858178; text-align: right; font-size: 10px; font-variant-numeric: tabular-nums; }
+
+.xj-health-list { display: flex; flex-direction: column; }
+.xj-health-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--a-line);
+}
+.xj-health-row:last-child { border-bottom: 0; }
+.xj-health-row[href]:hover b { color: #f0d994; }
+.xj-health-icon { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+.xj-health-icon.is-ready { color: var(--a-good); background: rgba(121, 169, 129, .09); }
+.xj-health-icon.is-warning { color: var(--a-warning); background: rgba(209, 167, 79, .09); }
+.xj-health-row div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.xj-health-row b { color: #dcd4c4; font-size: 12px; font-weight: 600; }
+.xj-health-row small { overflow: hidden; color: #858178; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.xj-health-state { font-size: 10px; }
+.xj-health-state.is-ready { color: var(--a-good); }
+.xj-health-state.is-warning { color: var(--a-warning); }
+.xj-health-row > svg { color: #66645e; }
+
+/* 配置区单独成组，避免运营判断和系统设置混在同一视觉层。 */
+.xj-dashboard-config-zone {
+  padding: 20px;
+  border: 1px solid rgba(111, 159, 178, .22);
+  border-radius: 12px;
+  background: #0e171c;
+}
+.xj-dashboard-config-zone > header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.xj-dashboard-config-icon { width: 36px; height: 36px; display: grid; place-items: center; flex: none; border-radius: 10px; color: #88adbb; background: var(--a-blue-soft); }
+.xj-dashboard-config-zone h2 { color: #e5ddcd; font-size: 15px; font-weight: 650; }
+.xj-dashboard-config-zone header p { margin-top: 3px; color: #77746c; font-size: 10px; }
+.xj-dashboard-config-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.xj-config-row {
+  min-width: 0;
+  min-height: 70px;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto 15px;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--a-line);
+  border-radius: 9px;
+  background: #0a1115;
+  color: inherit;
+  text-decoration: none;
+}
+.xj-config-row:hover { border-color: rgba(111, 159, 178, .35); background: #0c151a; }
+.xj-config-dot { width: 7px; height: 7px; border-radius: 50%; }
+.xj-config-dot.is-ready { background: var(--a-good); }
+.xj-config-dot.is-warning { background: var(--a-warning); }
+.xj-config-row div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.xj-config-row b { color: #dcd4c4; font-size: 12px; font-weight: 600; }
+.xj-config-row small { overflow: hidden; color: #858178; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.xj-config-row > span:not(.xj-config-dot) { color: #84a990; font-size: 10px; white-space: nowrap; }
+.xj-config-row > svg { color: #66645e; }
+
+.xj-dashboard-meta {
+  padding: 13px 16px;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+  color: #77746c;
+  background: rgba(12, 18, 22, .62);
+  font-size: 10px;
+}
+.xj-dashboard-meta summary { color: #969186; cursor: pointer; font-weight: 600; }
+.xj-dashboard-meta > div { display: grid; gap: 5px; margin-top: 12px; }
+.xj-dashboard-meta b { color: #aaa598; font-weight: 600; }
+
+@media (max-width: 1599px) {
+  .xj-dashboard-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xj-dashboard-config-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1199px) {
+  .xj-dashboard-primary-grid { grid-template-columns: 1fr; }
+  .xj-dashboard-secondary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xj-dashboard-secondary-grid > :last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .xj-admin-nav-group { display: contents; }
+  .xj-admin-breadcrumb > span, .xj-admin-breadcrumb > svg, .xj-admin-front-link { display: none; }
+  .xj-dashboard-title-row { align-items: flex-start; }
+  .xj-dashboard-toolbar { align-items: flex-start; }
+  .xj-dashboard-presets { width: 100%; overflow-x: auto; }
+  .xj-dashboard-presets button { flex: 1 0 auto; }
+  .xj-dashboard-date-fields { width: 100%; }
+  .xj-dashboard-date-fields > svg, .xj-dashboard-date-sep { display: none; }
+  .xj-dashboard-date-fields label { flex: 1 1 calc(50% - 4px); }
+  .xj-dashboard-date-fields input, .xj-dashboard-date-fields select { width: 100%; }
+  .xj-dashboard-date-fields .xj-dashboard-grain { flex-basis: calc(100% - 72px); }
+  .xj-dashboard-context { flex-direction: column; gap: 3px; }
+  .xj-dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .xj-dashboard-kpi { min-height: 118px; padding: 14px; }
+  .xj-dashboard-secondary-grid { grid-template-columns: 1fr; }
+  .xj-dashboard-secondary-grid > :last-child { grid-column: auto; }
+  .xj-dashboard-config-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 430px) {
+  .xj-dashboard-title-row { flex-direction: column; }
+  .xj-dashboard-kpis { grid-template-columns: 1fr; }
+  .xj-dashboard-kpi { min-height: 108px; }
+  .xj-share-row { grid-template-columns: minmax(68px, .8fr) minmax(60px, 1.4fr) 36px; }
+  .xj-share-row > small { display: none; }
+}

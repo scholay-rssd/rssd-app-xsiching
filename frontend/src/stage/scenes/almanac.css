@@ -1,0 +1,668 @@
+/* ============================================================
+   黄历场景（/almanac）专属样式，由 Almanac.jsx 引入。
+   规则：类名一律 st-alm-* 前缀；颜色只用 stage.css 的 --st-* 令牌
+   （含 color-mix 调和），全文件禁裸 hex。
+   ============================================================ */
+
+/* 场景基座：中央留给这一页黄历，四角让给 HUD。
+   背景接正式素材 /stage/almanac/bg.webp，上罩半透玄墨纱；
+   素材缺失时 url 层不上画，纱与 background-color 合成即原有渐变兜底。 */
+.st-alm {
+  /* 日用 + 万年历同页，宽度按月历七列留足 */
+  --st-alm-w: 440px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--st-ground-hi) 55%, transparent), color-mix(in srgb, var(--st-ground) 82%, transparent) 66%),
+    url('/stage/almanac/bg.webp') center / cover no-repeat;
+  background-color: var(--st-ground);
+  padding:
+    10px
+    12px
+    max(12px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.st-alm-wrap {
+  width: min(var(--st-alm-w), 100%);
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.st-alm-stack {
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 4px;
+}
+
+/* ============ 一张纸：日用 + 月历连成一体 ============ */
+
+.st-alm-paper {
+  width: 100%;
+  flex: none;
+  overflow: visible;
+  border-radius: 8px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--st-ink) 94%, var(--st-gold)),
+    var(--st-ink) 30%,
+    color-mix(in srgb, var(--st-ink) 88%, var(--st-paper))
+  );
+  color: var(--st-ground);
+  text-align: center;
+  box-shadow:
+    0 18px 44px var(--st-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 25%, transparent);
+  transform-origin: 50% 0;
+  animation: st-alm-flip 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.st-alm-sheet {
+  width: calc(100% - 16px);
+  margin: 0 8px;
+  padding: 8px 12px 14px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  /* 日用黄历：略暖的纸色底，与下方月历区分 */
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--st-gold) 10%, transparent),
+      color-mix(in srgb, var(--st-paper) 14%, transparent) 55%,
+      transparent
+    );
+  transition: opacity 120ms ease;
+}
+.st-alm-sheet.is-stale {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* 翻页拟物：进场自挂历上沿轻轻翻落一次 */
+@keyframes st-alm-flip {
+  0% { transform: rotateX(-26deg); opacity: 0.2; }
+  55% { transform: rotateX(6deg); opacity: 1; }
+  100% { transform: rotateX(0deg); opacity: 1; }
+}
+
+/* 顶端封条 + 两只装订孔：玄墨底鎏金字，与舞台同调的匾额 */
+.st-alm-band {
+  position: relative;
+  margin: 0 0 10px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--st-ground-hi) 86%, var(--st-gold)),
+    var(--st-ground)
+  );
+  color: color-mix(in srgb, var(--st-gold) 84%, var(--st-ink));
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--st-gold) 40%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 14px;
+  letter-spacing: 8px;
+  text-indent: 8px; /* 抵掉末字后的字距，视觉居中 */
+}
+.st-alm-band i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--st-gold) 52%, var(--st-ground));
+  box-shadow: inset 0 1px 2px var(--st-shadow);
+}
+
+/* ============ 万年历：接在日用区下方，同纸但色调略冷 ============ */
+
+.st-alm-month {
+  width: calc(100% - 16px);
+  margin: 6px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 10px;
+  border-radius: 8px;
+  border-top: 0;
+  /* 月历：偏玄墨冷底，对比上方暖纸黄历 */
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--st-ground) 16%, transparent),
+      color-mix(in srgb, var(--st-ground) 28%, transparent)
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--st-ground) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--st-gold) 12%, transparent);
+  color: var(--st-ground);
+}
+
+.st-alm-monthbar {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.st-alm-monthbar b {
+  color: color-mix(in srgb, var(--st-ground) 92%, var(--st-ink));
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+.st-alm-monthbar button {
+  display: grid;
+  min-height: 32px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--st-ground) 22%, var(--st-ink));
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--st-ground) 66%, var(--st-ink));
+  background: transparent;
+}
+.st-alm-monthbar button:hover {
+  border-color: var(--st-cinnabar);
+  color: var(--st-cinnabar);
+}
+
+.st-alm-weekhead,
+.st-alm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.st-alm-weekhead {
+  padding-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--st-ground) 18%, var(--st-ink));
+}
+.st-alm-weekhead span {
+  color: color-mix(in srgb, var(--st-ground) 52%, var(--st-ink));
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.st-alm-weekhead span.is-weekend {
+  color: color-mix(in srgb, var(--st-cinnabar) 78%, var(--st-ink));
+}
+
+.st-alm-grid {
+  gap: 0;
+  padding-top: 2px;
+}
+.st-alm-cell {
+  display: grid;
+  min-height: 40px;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  padding: 3px 1px 2px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: color-mix(in srgb, var(--st-ground) 88%, var(--st-ink));
+}
+.st-alm-cell.is-blank {
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.st-alm-cell b {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.st-alm-cell small {
+  color: color-mix(in srgb, var(--st-ground) 48%, var(--st-ink));
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  /* 一格只容三四个字，长节日名收窄不换行 */
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.st-alm-cell small.is-jieqi {
+  color: color-mix(in srgb, var(--st-gold) 72%, var(--st-ink));
+}
+.st-alm-cell small.is-festival {
+  color: var(--st-cinnabar);
+}
+.st-alm-cell.is-weekend b {
+  color: color-mix(in srgb, var(--st-cinnabar) 62%, var(--st-ink));
+}
+.st-alm-cell:hover {
+  border-color: color-mix(in srgb, var(--st-ground) 24%, var(--st-ink));
+}
+.st-alm-cell.is-selected {
+  border-color: color-mix(in srgb, var(--st-gold) 62%, var(--st-ink));
+  background: color-mix(in srgb, var(--st-gold) 14%, transparent);
+}
+/* 今日：朱砂圈出来，一眼能找到 */
+.st-alm-cell.is-today {
+  border-color: var(--st-cinnabar);
+  background: color-mix(in srgb, var(--st-cinnabar) 12%, transparent);
+}
+.st-alm-cell.is-today b {
+  color: var(--st-cinnabar);
+  font-weight: 600;
+}
+
+.st-alm-monthempty {
+  display: grid;
+  gap: 8px;
+  place-items: center;
+  padding: 24px 0;
+  color: color-mix(in srgb, var(--st-ground) 56%, var(--st-ink));
+  font-size: 13px;
+}
+
+.st-alm-monthfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--st-ground) 20%, var(--st-ink));
+}
+.st-alm-monthfoot button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--st-ground) 22%, var(--st-ink));
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--st-ground) 70%, var(--st-ink));
+  background: transparent;
+  font-size: 12px;
+}
+.st-alm-monthfoot small {
+  color: color-mix(in srgb, var(--st-ground) 44%, var(--st-ink));
+  font-family: var(--font-kai);
+  font-size: 11px;
+}
+
+/* ============ 日期大字 + 建除十二神 ============ */
+
+.st-alm-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.st-alm-daynum {
+  font-size: clamp(52px, 15vw, 64px);
+  line-height: 1;
+  font-weight: 700;
+  color: var(--st-cinnabar);
+}
+.st-alm-datemeta {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--st-ground) 66%, var(--st-ink));
+}
+.st-alm-ganzhi {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--st-ground);
+}
+.st-alm-monthzhi { font-size: 12px; letter-spacing: 1px; } /* 月建来源注记 */
+
+.st-alm-jianchu {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.st-alm-jianchu small {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-indent: 3px;
+  color: color-mix(in srgb, var(--st-ground) 55%, var(--st-ink));
+}
+.st-alm-jianchu b {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--st-cinnabar);
+  color: var(--st-cinnabar);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+.st-alm-jianchu em {
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--st-ground) 66%, var(--st-ink));
+}
+
+/* ============ 时下节气：名号大字 ============ */
+
+.st-alm-jieqi {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--st-ground) 28%, var(--st-ink));
+}
+.st-alm-jieqi small {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: color-mix(in srgb, var(--st-ground) 55%, var(--st-ink));
+}
+.st-alm-jieqi b {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 8px;
+  text-indent: 2px;
+  color: var(--st-ground);
+}
+
+/* ============ 宜/忌：左右并排；标签左、事项右双列 ============ */
+
+.st-alm-yiji {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--st-ground) 28%, var(--st-ink));
+}
+.st-alm-yi,
+.st-alm-ji {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  min-width: 0;
+}
+.st-alm-yi h3,
+.st-alm-ji h3 {
+  margin: 2px 0 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  flex: none;
+}
+.st-alm-yi h3 {
+  background: var(--st-cinnabar);
+  color: var(--st-ink);
+}
+.st-alm-ji h3 {
+  background: var(--st-ground);
+  color: var(--st-ink);
+}
+.st-alm-yi ul,
+.st-alm-ji ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1.65;
+  text-align: left;
+}
+.st-alm-yi li { color: var(--st-cinnabar); }
+.st-alm-ji li { color: var(--st-ground); }
+
+/* ============ 今日签到 ============ */
+
+.st-alm-signin {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 44px; /* 热区接近 48px，同页叠月历时略收 */
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--st-gold) 72%, var(--st-ground));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--st-gold) 90%, var(--st-ink)),
+    color-mix(in srgb, var(--st-gold) 76%, var(--st-ground))
+  );
+  color: var(--st-ground);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  text-indent: 6px;
+  box-shadow: 0 6px 14px var(--st-shadow);
+}
+.st-alm-signin:active { transform: translateY(1px); }
+.st-alm-signin:disabled {
+  background: color-mix(in srgb, var(--st-ink) 72%, var(--st-ground));
+  border-color: color-mix(in srgb, var(--st-ground) 26%, var(--st-ink));
+  color: color-mix(in srgb, var(--st-ground) 55%, var(--st-ink));
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+
+/* ============ 今日卦签 ============ */
+
+.st-alm-qian {
+  position: relative;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--st-ground) 28%, var(--st-ink));
+}
+.st-alm-qian-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+.st-alm-qian-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--st-ground);
+}
+.st-alm-qian-head span {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--st-ground) 55%, var(--st-ink));
+}
+
+.st-alm-qian-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+/* 卦画：六爻自下而上，阴爻中断 */
+.st-alm-guapic {
+  flex: none;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.st-alm-guapic b {
+  display: block;
+  width: 42px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--st-ground);
+}
+.st-alm-guapic b.st-alm-yao-yin {
+  background: linear-gradient(
+    to right,
+    var(--st-ground) 0 40%,
+    transparent 40% 60%,
+    var(--st-ground) 60% 100%
+  );
+}
+
+.st-alm-qian-text {
+  min-width: 0;
+  text-align: center;
+}
+.st-alm-qian-text b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--st-ground);
+}
+.st-alm-qian-quote {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--st-ground);
+}
+.st-alm-qian-daxiang {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+  color: color-mix(in srgb, var(--st-ground) 62%, var(--st-ink));
+}
+
+.st-alm-qian-yiji {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 0 88px; /* 给右下角「存图分享」让位 */
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.st-alm-qian-yi { color: var(--st-cinnabar); }
+.st-alm-qian-ji { color: var(--st-ground); }
+
+.st-alm-qian-empty {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--st-ground) 62%, var(--st-ink));
+}
+
+/* 右下角「存图分享」：文字钮，热区仍 ≥48px */
+.st-alm-share {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--st-cinnabar);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.st-alm-share:active { color: color-mix(in srgb, var(--st-cinnabar) 70%, var(--st-ground)); }
+.st-alm-share:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.st-alm-ask {
+  min-height: 40px;
+  margin-top: 8px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--st-ground) 38%, var(--st-ink));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--st-ground);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-decoration: none;
+}
+.st-alm-ask:active {
+  border-color: var(--st-cinnabar);
+  color: var(--st-cinnabar);
+}
+
+/* 页脚一句：整张纸最底 */
+.st-alm-foot {
+  margin: 0;
+  padding: 8px 16px 12px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: color-mix(in srgb, var(--st-ground) 50%, var(--st-ink));
+}
+
+/* ============ 加载 / 出错兜底（同一张纸的姿态） ============ */
+
+.st-alm-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  text-align: center;
+  padding: 20px 16px;
+}
+.st-alm-fallback p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 2;
+  letter-spacing: 1px;
+  color: var(--st-ground);
+}
+.st-alm-retry {
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1px solid var(--st-cinnabar);
+  background: transparent;
+  color: var(--st-cinnabar);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+.st-alm-retry:active { color: color-mix(in srgb, var(--st-cinnabar) 70%, var(--st-ground)); }
+
+/* 桌面：黄历纸面略放大（宽度受手机壳约束） */
+@media (min-width: 760px) {
+  .st-alm-wrap {
+    width: 100%;
+  }
+  .st-alm-paper {
+    box-shadow:
+      0 24px 64px var(--st-shadow),
+      inset 0 0 0 1px color-mix(in srgb, var(--st-gold) 25%, transparent);
+  }
+}
+
+/* ============ 可达性：减少动效时翻页直落、按压不位移 ============ */
+@media (prefers-reduced-motion: reduce) {
+  .st-alm-paper { animation: none; }
+  .st-alm-signin:active { transform: none; }
+}

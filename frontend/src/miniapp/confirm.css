@@ -1,0 +1,60 @@
+/* 应用内确认框（src/miniapp/confirm.js），配色取 stage.css 的玄墨 / 鎏金 / 朱砂 */
+.xj-confirm {
+  /* 居中写死：全局样式把 dialog 的 margin 清零后，浏览器默认的 margin:auto 居中就没了 */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 48px));
+  padding: 22px 20px 16px;
+  border: 1px solid var(--st-line, #3a3122);
+  border-radius: 10px;
+  background: var(--st-surface, #1d1812);
+  color: var(--st-ink, #eae2cd);
+  box-shadow: 0 18px 48px var(--st-shadow, rgba(0, 0, 0, 0.55));
+}
+
+.xj-confirm::backdrop {
+  background: var(--st-veil, rgba(20, 17, 9, 0.78));
+}
+
+.xj-confirm__text {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.xj-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.xj-confirm__btn {
+  min-width: 76px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--st-line, #3a3122);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--st-muted, #a3947a);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.xj-confirm__btn--ok {
+  border-color: var(--st-cinnabar, #a53f2b);
+  background: var(--st-cinnabar, #a53f2b);
+  color: #f6eedb;
+}
+
+.xj-confirm__btn:focus-visible {
+  outline: 2px solid var(--st-gold-hi, #e3bd51);
+  outline-offset: 2px;
+}

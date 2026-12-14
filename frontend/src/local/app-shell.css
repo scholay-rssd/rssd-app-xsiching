@@ -1,0 +1,27 @@
+/* APP 包的「原生手感」：只在本地模式由 boot.jsx 引入，网页版不加载。
+   长按按钮/图片不弹系统菜单、不出蓝色点按高光；道长的正文仍可长按选中复制。 */
+html {
+  -webkit-text-size-adjust: 100%;
+  background: #070c10;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+a,
+header,
+nav,
+[role='tab'],
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

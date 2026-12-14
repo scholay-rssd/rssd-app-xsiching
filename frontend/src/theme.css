@@ -1,0 +1,285 @@
+/* 全站统一设计令牌 —— 丹青道藏（宣纸典籍）
+   收敛原四套调色板（theme/dao-flat/reading-views/palace）为唯一一套。
+   旧令牌名保留为别名，指向新令牌，保证迁移期不破。 */
+:root {
+  /* —— 底与面（漆案夜色 + 宣纸正典）—— */
+  --lacquer: #061017;        /* 世界底·玄夜墨青 */
+  --ink-page: #101820;       /* 导航/面板实底·黑漆青影 */
+  --elevated: #182128;       /* 天头浮层·模态/吸顶/dock 底 */
+  --paper: #ede1c8;          /* 宣纸卷面·仅正典 surface（解读/典籍/起卦仪台）*/
+  --paper-hi: #f3ead7;       /* 宣纸高光 */
+
+  /* —— 金（泥金唯一品牌金；三金收敛于此）—— */
+  --gold: #c6a45e;
+  --gold-bright: #eed38a;
+  /* 金属鎏金渐变：上亮下沉，模拟受光的凸起金面 */
+  --grad-primary: linear-gradient(158deg, #f9e1a0 0%, #edcc84 28%, #d9b56a 54%, #ba9550 78%, #9a7838 100%);
+  /* 浮雕立面：凸起(受光顶边+沉底内影) / 按下(内压) —— 让按钮有体积、不扁平 */
+  --relief-raised: inset 0 1px 0 rgba(255, 247, 216, 0.6), inset 0 -2px 4px rgba(120, 78, 20, 0.42);
+  --relief-pressed: inset 0 3px 7px rgba(88, 56, 12, 0.55), inset 0 1px 0 rgba(120, 78, 20, 0.3);
+  --sheen: linear-gradient(180deg, rgba(255, 252, 240, 0.4), rgba(255, 252, 240, 0) 42%);
+
+  /* —— 朱砂 / 石青 / 语义色（accent 与吉凶彻底分离）—— */
+  --cinnabar: #a84838;       /* 朱砂·钤印/朱批圈点（非语义凶色）*/
+  --stone: #4f8790;          /* 石青·场所色/链接冷色 */
+  --good: #6e9e76;           /* 石绿·吉/生（唯一绿）*/
+  --bad: #cc6a54;            /* 赭朱·凶（唯一凶红）*/
+  --warn: #d9a63c;           /* 雄黄·平/需注意（唯一琥珀）*/
+  --neutral-fill: rgba(183, 169, 135, 0.16); /* 中性徽标底 */
+
+  /* —— 文字 —— */
+  --text-primary: #f1e7d2;   /* 素笺白·墨底正文 */
+  --text-ink: #2a2116;       /* 松烟墨·宣纸正文（与纸≥7:1）*/
+  --text-secondary: #b8ad94; /* 月影赭墨·副文 */
+  --text-muted: #8e887a;     /* 天头地脚·元数据（禁承载可点动作）*/
+
+  /* —— 界行（乌丝栏/朱丝栏）—— */
+  --line: rgba(198, 164, 94, 0.28);
+  --line-strong: rgba(198, 164, 94, 0.54);
+  --rule-red: rgba(168, 58, 44, 0.42);   /* 朱丝栏·输入框边 */
+
+  /* —— 字体分工：
+     隶书 = 品牌/标题/卡片展示
+     楷体 = 正文、导航、表单与输入（字库全，避免打字缺字）——
+
+     隶书这一档没有一款字库能同时喂饱简繁：
+       青柳隷書しも   繁体★★★★★ 简体★★（日文隶书，简化字大量缺字；自托管 /fonts/aoyagi-reisho）
+       阿里妈妈刀隶体 简体★★★★★ 繁体★（GB2312 6763 字，无繁体；切简体时注入）
+     所以按简/繁开关换字库，繁体走青柳、简体走刀隶体，见文件末尾的
+     :root[data-hanzi='s']。缺字时统一降到文楷，不要落到 Noto 分片上等加载。
+
+     每档最前面的 Core / Ext 是「首屏关键字集」：界面常驻文字被单独切成两个小文件，
+     Core 随首屏预载、Ext 渲染到才下载，靠这两位挡在前面，首页不必再从几百个分片里
+     凑出 1.7MB。它们只含界面文字，缺字就顺着栈往下落到分片表——所以顺序不能动，
+     Core 必须在 Ext 前，Ext 必须在原字库名前。产物见 tools/fonts/。 */
+  --font-lishu:
+    'Aoyagi Reisho Core',
+    'Aoyagi Reisho Ext',
+    '青柳隷書しも',
+    'Libian SC',
+    'Baoli SC',
+    'STLiti',
+    'LiSu',
+    '华文隶书',
+    '隶书',
+    /* 缺字（如「运」）降文楷：它对本项目 6909 个汉字覆盖 100%，是真正的兜底 */
+    'LXGW WenKai Core',
+    'LXGW WenKai Ext',
+    'LXGW WenKai',
+    'Kaiti SC',
+    'KaiTi',
+    serif;
+  --font-kai:
+    'LXGW WenKai Core',
+    'LXGW WenKai Ext',
+    'LXGW WenKai',
+    'Kaiti SC',
+    'STKaiti',
+    'KaiTi',
+    '楷体',
+    'Songti SC',
+    serif;
+  --font-serif: var(--font-lishu);
+  --font-sans: var(--font-kai);
+  --font-mono: 'Sarasa Mono SC', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* —— 字号阶梯（隶书略放大一档，笔画横扁更易读）—— */
+  --fs-cap: 13px; --fs-label: 15px; --fs-body: 16px;
+  --fs-tsm: 18px; --fs-t: 23px; --fs-disp: 32px; --fs-hero: 48px;
+
+  /* —— 圆角 / 间距 —— */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --space-md: 16px;
+  --space-lg: 24px;
+
+  /* —— 立面（glow 严格配给：仅可交互/当前态/断语）—— */
+  --e1: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --e2: 0 6px 18px rgba(212, 178, 110, 0.24), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --e-paper: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(120, 90, 40, 0.14);
+  --shadow-card: 0 22px 68px rgba(0, 0, 0, 0.54);
+  --shadow-glow: 0 0 24px rgba(212, 178, 110, 0.18);
+  --gold-gradient: var(--grad-primary);
+  --hairline: 1px solid var(--line);
+
+  /* —— 旧令牌别名（迁移期兼容，逐屏替换后可清）—— */
+  --bg-base: var(--lacquer);
+  --bg-surface: var(--ink-page);   /* 原 rgba .88 叠底发灰 → 改不透明 */
+  --bg-elevated: var(--elevated);
+  --bg-glass: rgba(14, 11, 7, 0.64);
+  --border-ink: var(--line);
+  --border-strong: var(--line-strong);
+  --seal-red: var(--cinnabar);
+  --jade: var(--good);
+  --celestial: var(--stone);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-kai);
+  color: var(--text-primary);
+  background: #050b11;
+  line-height: 1.65;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 输入场景一律楷体，避免隶书缺字 */
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  font-family: var(--font-kai);
+  letter-spacing: 0.02em;
+}
+
+/* iOS 会放大小于 16px 的可编辑控件；移动端统一守住输入基线。 */
+@media (max-width: 720px) {
+  :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+    font-size: 16px;
+  }
+}
+
+/* 水墨山水底图：固定、低透明、向下渐隐融入纯色，保证内容可读 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/bg-landscape.webp') center top / cover no-repeat;
+  opacity: 0.22;
+  z-index: -2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 38%,
+    rgba(0, 0, 0, 0.18) 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 38%,
+    rgba(0, 0, 0, 0.18) 78%,
+    transparent 100%
+  );
+}
+
+/* 顶部暖光 + 整体压暗，让山水沉入氛围 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 9, 12, 0.18) 0%, rgba(7, 9, 12, 0.5) 48%, rgba(7, 9, 12, 0.9) 100%),
+    linear-gradient(105deg, rgba(118, 132, 210, 0.08), transparent 36%, rgba(131, 164, 135, 0.06));
+  z-index: -1;
+  pointer-events: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+/* 键盘可达焦点态（原全站缺失）：任何按钮/链接/输入聚焦都有一致金环 */
+:where(button, a, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+:where(input, textarea, select):focus-visible {
+  outline: none;
+}
+
+input,
+textarea,
+select {
+  font-family: var(--font-kai);
+  color: inherit;
+}
+
+::selection {
+  background: rgba(198, 162, 94, 0.3);
+}
+
+/* 细滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-ink) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-ink);
+  border-radius: 4px;
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+/* 简体模式：换成简化字覆盖完整的隶书（GB2312 6763 字），
+   否则青柳那套（日文隶书）会大面积缺字。
+   字库自托管在 /fonts/alimama-daoliti/（按字频切片投放），由 hanzi.js 在切到简体时才注入。
+   最前面两位是它的关键字集：界面文字立刻就有字形，正文用到的分片在后面按需补，
+   否则一按「简」要等字体下完才出字。 */
+:root[data-hanzi='s'] {
+  --font-lishu:
+    'Alimama DaoLiTi Core',
+    'Alimama DaoLiTi Ext',
+    'Alimama DaoLiTi',
+    '阿里妈妈刀隶体',
+    'Libian SC',
+    'STLiti',
+    'LiSu',
+    '华文隶书',
+    '隶书',
+    'LXGW WenKai Core',
+    'LXGW WenKai Ext',
+    'LXGW WenKai',
+    'Kaiti SC',
+    'KaiTi',
+    serif;
+}
+
+/* 通用淡入 */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fadeUp 0.5s ease both;
+}

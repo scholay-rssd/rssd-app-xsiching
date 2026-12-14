@@ -1,0 +1,959 @@
+{
+  "_meta": {
+    "name": "知识库来源注册表",
+    "description": "记录知识库可执行规则使用的官方标准、古籍底本、转录文本与交叉实现；来源等级不等于内容真伪，而是其可承担的裁决角色。",
+    "version": "1.0.0",
+    "reviewedAt": "2026-07-20",
+    "policyDocument": "../16-来源、版本与口径治理.md",
+    "tierDefinitions": {
+      "A": "官方标准、官方历书或权威科研机构的一手资料",
+      "B": "有明确馆藏与版本信息的古籍影印本，或能回指明确扫描底本的数字文本",
+      "C": "底本或校勘责任不完整的转录与文本镜像，仅用于定位和交叉核对",
+      "D": "现代开源实现或数据集，仅用于回归比较"
+    }
+  },
+  "sources": [
+    {
+      "id": "STD-GB-T-33661-2017",
+      "title": "GB/T 33661-2017 农历的编算和颁行",
+      "kind": "national-standard",
+      "tier": "A",
+      "publisher": "国家市场监督管理总局国家标准全文公开系统",
+      "edition": "GB/T 33661-2017，现行",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=E107EA4DE9725EDF819F33C60A44B296",
+      "retrievedAt": "2026-07-20",
+      "license": "官方公开查阅；本项目只保存元数据、链接与事实摘要",
+      "usage": [
+        "civil-calendar",
+        "calendar-validation"
+      ],
+      "status": "active",
+      "supports": [
+        "农历编排、计算与颁行的国家标准身份及状态"
+      ],
+      "limitations": [
+        "术数换年、换日和吉凶规则不属于该标准"
+      ]
+    },
+    {
+      "id": "PMO-GB33661-INTERPRETATION",
+      "title": "国家标准《农历的编算和颁行》解读材料",
+      "kind": "official-guidance",
+      "tier": "A",
+      "publisher": "中国科学院紫金山天文台",
+      "edition": "官方解读材料，5页",
+      "url": "https://pmo.cas.cn/xwdt2019/kpdt2019/202203/P020240201504886119982.pdf",
+      "retrievedAt": "2026-07-20",
+      "license": "中国科学院机构公开资料；引用与摘要使用",
+      "usage": [
+        "civil-calendar",
+        "calendar-validation"
+      ],
+      "status": "active",
+      "supports": [
+        "北京时间、朔日、冬至月、无中气置闰、精度与日期表示"
+      ],
+      "limitations": [
+        "不是术数算法说明"
+      ]
+    },
+    {
+      "id": "PMO-OFFICIAL-CALENDAR",
+      "title": "历书查询与官方日历资料",
+      "kind": "official-almanac",
+      "tier": "A",
+      "publisher": "中国科学院紫金山天文台",
+      "edition": "历书查询入口，含年度日历与1900-2025年日历资料",
+      "url": "https://www.pmo.cas.cn/xwdt2019/kpdt2019/202203/t20220309_6386774.html",
+      "retrievedAt": "2026-07-20",
+      "license": "中国科学院机构公开资料；用于人工查阅与测试对照",
+      "usage": [
+        "calendar-golden-data"
+      ],
+      "status": "active",
+      "supports": [
+        "公历农历对照、官方节气和日历回归"
+      ],
+      "limitations": [
+        "公开入口当前未覆盖未来全部年份"
+      ]
+    },
+    {
+      "id": "PMO-CALENDAR-TERMS",
+      "title": "历书基本术语简介",
+      "kind": "official-reference",
+      "tier": "A",
+      "publisher": "中国科学院紫金山天文台",
+      "edition": "机构科普资料",
+      "url": "https://www.pmo.cas.cn/xwdt2019/kpdt2019/202203/t20220314_6389637.html",
+      "retrievedAt": "2026-07-20",
+      "license": "中国科学院机构公开资料；引用与摘要使用",
+      "usage": [
+        "calendar-terminology"
+      ],
+      "status": "active",
+      "supports": [
+        "阴阳历定义、朔望月、二十四节气、中气与置闰术语"
+      ],
+      "limitations": [
+        "科普解释不替代标准全文"
+      ]
+    },
+    {
+      "id": "CTP-ZHOUYI-WUYINGDIAN",
+      "title": "周易正义",
+      "kind": "digital-critical-text",
+      "tier": "B",
+      "publisher": "中国哲学书电子化计划",
+      "edition": "《武英殿十三经注疏》本《周易正义》数字底本，URN ctp:book-of-changes",
+      "url": "https://ctext.org/book-of-changes",
+      "retrievedAt": "2026-07-20",
+      "license": "引用须链接对应 CTP 页面；禁止自动化批量下载",
+      "usage": [
+        "zhouyi-text",
+        "bagua",
+        "hexagram-arbitration"
+      ],
+      "status": "active",
+      "supports": [
+        "周易卦爻辞、彖象、系辞、说卦、序卦、杂卦"
+      ],
+      "limitations": [
+        "本项目不得批量抓取 CTP 页面"
+      ]
+    },
+    {
+      "id": "CTP-JINGSHI-SIBU",
+      "title": "京氏易传",
+      "kind": "digital-critical-text",
+      "tier": "B",
+      "publisher": "中国哲学书电子化计划",
+      "edition": "《四部丛刊初编》本《京氏易传》，URN ctp:jingshi-yizhuan",
+      "url": "https://ctext.org/jingshi-yizhuan",
+      "retrievedAt": "2026-07-20",
+      "license": "引用须链接对应 CTP 页面；禁止自动化批量下载",
+      "usage": [
+        "jingfang",
+        "eight-palaces",
+        "najia"
+      ],
+      "status": "active",
+      "supports": [
+        "京房八宫体系及相关纳甲传统的底本核查"
+      ],
+      "limitations": [
+        "后世六爻断法仍需后世术数书底本"
+      ]
+    },
+    {
+      "id": "CTP-LIJI-YUELING",
+      "title": "礼记正义·月令",
+      "kind": "digital-critical-text",
+      "tier": "B",
+      "publisher": "中国哲学书电子化计划",
+      "edition": "《武英殿十三经注疏》本《礼记正义·月令》数字底本",
+      "url": "https://ctext.org/liji/yue-ling/zh",
+      "retrievedAt": "2026-07-20",
+      "license": "引用须链接对应 CTP 页面；禁止自动化批量下载",
+      "usage": [
+        "wuxing",
+        "seasonal-correspondence"
+      ],
+      "status": "active",
+      "supports": [
+        "月令、四时与五行类属的古典文本依据"
+      ],
+      "limitations": [
+        "不直接支持现代命理量化权重"
+      ]
+    },
+    {
+      "id": "SCAN-MEIHUA-1925",
+      "title": "梅花易数",
+      "kind": "facsimile",
+      "tier": "B",
+      "publisher": "文明书局发行；中国国家图书馆藏；Wikimedia Commons 提供扫描",
+      "edition": "民国十四年（1925）文明书局本，232页",
+      "url": "https://commons.wikimedia.org/wiki/File:NLC416-12jh005426-44577_%E6%A2%85%E8%8A%B1%E6%98%93%E6%95%B8.pdf",
+      "retrievedAt": "2026-07-20",
+      "license": "文件页标示为公版扫描；按文件页许可使用",
+      "usage": [
+        "meihua"
+      ],
+      "status": "active",
+      "supports": [
+        "卦数、爻数、年月日時起例、体用生克等版本内规则"
+      ],
+      "limitations": [
+        "题署作者和成书年代不因本扫描而获得学术定论"
+      ]
+    },
+    {
+      "id": "SCAN-SANMING-1578",
+      "title": "三命通会",
+      "kind": "facsimile",
+      "tier": "B",
+      "publisher": "国立中央图书馆藏；Wikimedia Commons 提供扫描",
+      "edition": "明万历六年（1578）刊本，十二卷",
+      "url": "https://commons.wikimedia.org/wiki/File:NCL-06589_1_%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83.pdf",
+      "retrievedAt": "2026-07-20",
+      "license": "文件页标示为公版扫描；按文件页许可使用",
+      "usage": [
+        "bazi",
+        "ganzhi",
+        "nayin"
+      ],
+      "status": "active",
+      "supports": [
+        "子平规则、干支、纳音及版本内歌诀"
+      ],
+      "limitations": [
+        "现代量化旺衰和自动取用神不由该书直接给出"
+      ]
+    },
+    {
+      "id": "SCAN-BUSHI-1889",
+      "title": "卜筮正宗十四卷",
+      "kind": "facsimile",
+      "tier": "B",
+      "publisher": "国家哲学社会科学文献中心来源扫描；Wikimedia Commons 提供文件页",
+      "edition": "清光绪十五年（1889）仁记扫叶山房重刻本",
+      "url": "https://commons.wikimedia.org/wiki/Category:%E5%8D%9C%E7%AD%AE%E6%AD%A3%E5%AE%97",
+      "retrievedAt": "2026-07-20",
+      "license": "各册文件页标示公版扫描；按文件页许可使用",
+      "usage": [
+        "liuyao",
+        "najia",
+        "six-relatives"
+      ],
+      "status": "active",
+      "supports": [
+        "六爻装卦、世应、六亲、用神等清代版本内规则"
+      ],
+      "limitations": [
+        "需要继续把结构化字段绑定到具体册页"
+      ]
+    },
+    {
+      "id": "TEXT-YUANHAI-CTP",
+      "title": "渊海子平",
+      "kind": "community-transcription",
+      "tier": "C",
+      "publisher": "中国哲学书电子化计划 Wiki",
+      "edition": "在线转录，当前未锁完整扫描底本",
+      "url": "https://ctext.org/wiki.pl?chapter=524726&if=gb",
+      "retrievedAt": "2026-07-20",
+      "license": "按 CTP 页面条款引用并附链接",
+      "usage": [
+        "bazi-search",
+        "cross-check"
+      ],
+      "status": "reference-only",
+      "supports": [
+        "定位月令、日主、藏干等关键词以回查扫描本"
+      ],
+      "limitations": [
+        "不得单独裁决异文或密集规则表"
+      ]
+    },
+    {
+      "id": "TEXT-ZIWEI-WIKISOURCE",
+      "title": "紫微斗数全书",
+      "kind": "community-transcription",
+      "tier": "C",
+      "publisher": "维基文库",
+      "edition": "在线转录，页面标示为清朝公版作品",
+      "url": "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8",
+      "retrievedAt": "2026-07-20",
+      "license": "页面文本 CC BY-SA 4.0；原作公版状态以页面说明为准",
+      "usage": [
+        "ziwei-search",
+        "cross-check"
+      ],
+      "status": "reference-only",
+      "supports": [
+        "安身命例、五行局、星曜规则的转录定位"
+      ],
+      "limitations": [
+        "未登记明确扫描底本，不足以单独裁决四化、庙旺与闰月分歧"
+      ]
+    },
+    {
+      "id": "IMPL-IZTRO-GITHUB",
+      "title": "iztro",
+      "kind": "open-source-implementation",
+      "tier": "D",
+      "publisher": "SylarLong / GitHub",
+      "edition": "Git 提交 106d038cc5a30d6aff8fd987f7ed79090b6ad7ff（2026-07-20 核对）",
+      "url": "https://github.com/SylarLong/iztro/tree/106d038cc5a30d6aff8fd987f7ed79090b6ad7ff",
+      "retrievedAt": "2026-07-20",
+      "license": "MIT（固定提交中的 LICENSE）",
+      "usage": [
+        "ziwei-regression"
+      ],
+      "status": "active",
+      "supports": [
+        "紫微排盘的现代交叉实现与回归差异发现"
+      ],
+      "limitations": [
+        "不是古籍底本，不能单独证明传统规则"
+      ]
+    },
+    {
+      "id": "DATA-HZD-ANCIENT-TEXT",
+      "title": "chinese-ancient-text 周易/易传 JSON",
+      "kind": "open-text-dataset",
+      "tier": "C",
+      "publisher": "hanzhaodeng / GitHub",
+      "edition": "Git 提交 01a1183cd9bbc243bb156967043c32b6685c0d2f",
+      "url": "https://github.com/hanzhaodeng/chinese-ancient-text/tree/01a1183cd9bbc243bb156967043c32b6685c0d2f",
+      "retrievedAt": "2026-07-20",
+      "license": "截至复核日未发现仓库级 LICENSE；仅作内部可复现输入，公开再分发前须另行确认",
+      "usage": [
+        "hexagram-build"
+      ],
+      "status": "license-review",
+      "supports": [
+        "周易与易传的机器可读初始文本"
+      ],
+      "limitations": [
+        "异文必须回到 CTP 扫描底本仲裁"
+      ],
+      "artifacts": [
+        {
+          "path": "_raw/hzd__周易.json",
+          "sha256": "77882d20ec92d4ad758965b978ead48afa6b339b909fe7e2fc535b020eedda60"
+        },
+        {
+          "path": "_raw/hzd__易传.json",
+          "sha256": "0ef81ee2dbed77326fc5a5d49b1f6da7f2e962cc08e29eb0eb29e22cae5223f4"
+        }
+      ]
+    },
+    {
+      "id": "DATA-OPEN-ICHING",
+      "title": "open-iching JSON",
+      "kind": "open-text-dataset",
+      "tier": "D",
+      "publisher": "john-walks-slow / GitHub",
+      "edition": "Git 提交 4c5f00f8cb62c6e0d2471243d28150b473ef592f",
+      "url": "https://github.com/john-walks-slow/open-iching/tree/4c5f00f8cb62c6e0d2471243d28150b473ef592f",
+      "retrievedAt": "2026-07-20",
+      "license": "截至复核日未发现仓库级 LICENSE；仅作内部交叉输入，公开再分发前须另行确认",
+      "usage": [
+        "hexagram-cross-check"
+      ],
+      "status": "license-review",
+      "supports": [
+        "卦爻辞、彖象的机器交叉比较"
+      ],
+      "limitations": [
+        "不承担异文最终裁决"
+      ],
+      "artifacts": [
+        {
+          "path": "_raw/iching__iching.json",
+          "sha256": "7fe029a32c51f2da39d702f8064825262cfd3a7d004353738cd893b0a017ab10"
+        },
+        {
+          "path": "_raw/ichuan__tuan.json",
+          "sha256": "14453a0ef7d3b1dc05e65c0d272dd97104375ba315364b70105353ada73d1668"
+        },
+        {
+          "path": "_raw/ichuan__xiang.json",
+          "sha256": "e346a62a41107f35f7e33955cf018b11749d80781847e681a088c2ee3412cc98"
+        },
+        {
+          "path": "_raw/ichuan__xu.json",
+          "sha256": "84b7ab9a992d687b9d1a3c2a61b24d738ed1163a900d37bb2897cd414ef2d7e0"
+        }
+      ]
+    },
+    {
+      "id": "NOAA-SOLAR-CALC",
+      "title": "NOAA Solar Calculation Resources",
+      "kind": "official-technical-reference",
+      "tier": "A",
+      "publisher": "NOAA Global Monitoring Laboratory",
+      "edition": "旧版太阳计算器与 General Solar Position Calculations",
+      "url": "https://gml.noaa.gov/grad/solcalc/",
+      "retrievedAt": "2026-07-20",
+      "license": "美国政府机构公开技术资料",
+      "usage": [
+        "equation-of-time-reference"
+      ],
+      "status": "historical",
+      "supports": [
+        "当前均时差实现的公式来源说明"
+      ],
+      "limitations": [
+        "NOAA 已声明该计算器不再维护，不得作为长期唯一精度依据"
+      ]
+    },
+    {
+      "id": "JPL-HORIZONS",
+      "title": "JPL Horizons On-Line Ephemeris System",
+      "kind": "official-ephemeris",
+      "tier": "A",
+      "publisher": "NASA Jet Propulsion Laboratory, Solar System Dynamics Group",
+      "edition": "Horizons API v1.3（页面标示 2025-06）",
+      "url": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+      "retrievedAt": "2026-07-20",
+      "license": "NASA/JPL 公开服务；按服务说明引用查询与检索日期",
+      "usage": [
+        "astronomy-cross-validation"
+      ],
+      "status": "active",
+      "supports": [
+        "太阳和月球位置、星历事件的独立高精度交叉验证"
+      ],
+      "limitations": [
+        "不是中国农历编排规则来源；查询时必须明确时间尺度和观测中心"
+      ]
+    },
+    {
+      "id": "REG-HOLIDAY-2024-SC795",
+      "title": "全国年节及纪念日放假办法（2024 年修订）",
+      "kind": "official-regulation",
+      "tier": "A",
+      "publisher": "中国政府网（国务院令第795号）",
+      "edition": "2024年11月8日国务院第45次常务会议通过，2024年11月12日公布，自2025年1月1日起施行",
+      "url": "https://www.gov.cn/zhengce/content/202411/content_6986380.htm",
+      "retrievedAt": "2026-08-05",
+      "license": "官方公开发布；本项目只保存元数据、链接与条文摘要",
+      "usage": [
+        "statutory-holiday"
+      ],
+      "status": "active",
+      "supports": [
+        "全体公民放假的七个节日及其天数（春节4天含除夕、劳动节2天、国庆3天）",
+        "部分公民放假的四个节日及其对象与时长"
+      ],
+      "limitations": [
+        "只定假日与天数，不含逐年的调休与补班日期（那由国务院办公厅每年另发通知）",
+        "不涉择吉宜忌"
+      ]
+    },
+    {
+      "id": "REG-HOLIDAY-ARRANGE-2026",
+      "title": "国务院办公厅关于2026年部分节假日安排的通知",
+      "kind": "official-regulation",
+      "tier": "A",
+      "publisher": "中国政府网（国办发明电〔2025〕7号）",
+      "edition": "2025年11月4日发布，适用于 2026 年",
+      "url": "https://www.gov.cn/zhengce/content/202511/content_7047090.htm",
+      "retrievedAt": "2026-08-05",
+      "license": "官方公开发布；本项目只保存元数据、链接与安排摘要",
+      "usage": [
+        "statutory-holiday"
+      ],
+      "status": "active",
+      "supports": [
+        "2026 年七个假期的放假起止日期与补班日期"
+      ],
+      "limitations": [
+        "**逐年**文件，只对 2026 年有效；次年安排一般在前一年 11 月前后另行发布，届时须补录"
+      ]
+    },
+    {
+      "id": "CTP-XIEJI-BIANFANG",
+      "title": "钦定协纪辨方书",
+      "kind": "digital-critical-text",
+      "tier": "B",
+      "publisher": "中国哲学书电子化计划",
+      "edition": "《钦定四库全书》本影像",
+      "url": "https://ctext.org/library.pl?if=gb&res=6135&remap=gb",
+      "retrievedAt": "2026-08-05",
+      "license": "引用须链接对应 CTP 页面；禁止自动化批量下载",
+      "usage": [
+        "huangli",
+        "jianchu"
+      ],
+      "status": "active",
+      "supports": [
+        "建除十二神、值神与择吉宜忌的清代官修底本身份"
+      ],
+      "limitations": [
+        "各家通书宜忌条目小异；本项目只锁其为通书系口径的来源，未逐条比对卷页",
+        "传统民俗内容，不作现代生活的行为建议"
+      ]
+    },
+    {
+      "id": "WS-YUELING-72HOU",
+      "title": "月令七十二候集解",
+      "kind": "digital-critical-text",
+      "tier": "C",
+      "publisher": "维基文库",
+      "edition": "题元·吴澄；页面未注明底本",
+      "url": "https://zh.wikisource.org/wiki/%E6%9C%88%E4%BB%A4%E4%B8%83%E5%8D%81%E4%BA%8C%E5%80%99%E9%9B%86%E8%A7%A3",
+      "retrievedAt": "2026-08-05",
+      "license": "CC BY-SA / 公有领域文本",
+      "usage": [
+        "jieqi",
+        "phenology"
+      ],
+      "status": "active",
+      "supports": [
+        "二十四节气三候（七十二候）的通行文本"
+      ],
+      "limitations": [
+        "维基文库页面未注明底本，异文无法据以裁决，故列 C 级",
+        "七十二候更早见于《逸周书·时训解》；本表未逐条比对两者异同",
+        "物候是古人对节令的描述，不是生物学事实，也不作天气预报用"
+      ]
+    },
+    {
+      "id": "RMLT-GUDAI-JISHI",
+      "title": "协日正时：我国古代的计时制度",
+      "kind": "scholarly-column",
+      "tier": "C",
+      "publisher": "人民论坛（人民日报社）",
+      "edition": "2025-04-17 第 07 版；作者李忠林（陕西师范大学历史文化学院教授）",
+      "url": "https://paper.people.com.cn/rmlt/pc/content/202504/17/content_30080950.html",
+      "retrievedAt": "2026-08-05",
+      "license": "公开报刊数字版；本项目只保存链接与事实摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "日晷测得的是真太阳时（视太阳时）：「日晷通过测定太阳在白天的运行位置确定时刻，因而所得为真太阳时」",
+        "古代授时是日晷定午正、漏刻守时——民用时刻因此跟随视太阳时，这是术数时辰以视太阳时为准的历史依据"
+      ],
+      "limitations": [
+        "是现代学者综述而非一手史料，未给出各代漏刻校准周期的原始记载",
+        "文章只论至清代，未涉及近代标准时区的采用"
+      ]
+    },
+    {
+      "id": "RMRB-SHOUSHI",
+      "title": "授时中心的北京时间",
+      "kind": "official-media-report",
+      "tier": "C",
+      "publisher": "人民日报",
+      "edition": "2023-01-14 第 06 版·特别报道",
+      "url": "https://paper.people.com.cn/rmrb/html/2023-01/14/nw.D110000renmrb_20230114_4-06.htm",
+      "retrievedAt": "2026-08-05",
+      "license": "公开报刊数字版；本项目只保存链接与事实摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "北京时间的基准经线：「将全国标准时间定在首都北京所在的东八区区时，即东经120度经线所在的地方时，也就是『北京时间』」",
+        "缺经度时经度差项取 0 等价于以 120°E 为基准，因为记录下来的钟点本就以它为基准"
+      ],
+      "limitations": [
+        "是科普报道而非授时标准文本；1979 年后北京时间由原子时保持，与地方平太阳时只在定义沿革上相关"
+      ]
+    },
+    {
+      "id": "NAOJ-SOLARTIME",
+      "title": "暦Wiki／太陽時（視太陽時・平均太陽時・均時差）",
+      "kind": "official-technical-reference",
+      "tier": "A",
+      "publisher": "国立天文台 暦計算室",
+      "edition": "暦Wiki 在线条目",
+      "url": "https://eco.mtk.nao.ac.jp/koyomi/wiki/C2C0CDDBBBFE.html",
+      "retrievedAt": "2026-08-05",
+      "license": "日本国立天文台公开技术资料",
+      "usage": [
+        "equation-of-time-reference",
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "视太阳时 = 平太阳时 + 均时差 的定义关系",
+        "均时差只依日期、与观测地经度无关——缺出生地时它仍然算得出来，这是缺经度口径的关键前提"
+      ],
+      "limitations": [
+        "是天文定义，不含任何术数口径判断"
+      ]
+    },
+    {
+      "id": "FOURPILLARS-ADJUST",
+      "title": "誕生日時の調整（地方時差・均時差・サマータイム）について",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "四柱推命ネクスト",
+      "edition": "在线条目",
+      "url": "https://fourpillars.app/post/adjustment",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与引文摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "命式的时基目标是视太阳时而非平太阳时，故均时差必须计入：「誕生日時は、平均太陽時を用いて記録された時刻です。一方、四柱推命の命式は、視太陽時に基づいて算出します。そのため、命式を計算する際には、誕生日時から『均時差』の影響を取り除いてやる必要があるのです」"
+      ],
+      "limitations": [
+        "日本流派的排盘工具站，非古籍；未讨论出生地不明时如何取值"
+      ]
+    },
+    {
+      "id": "SENJUTSU-JISA",
+      "title": "四柱推命で使用する時差（地方時差・均時差・真太陽時）について",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "大久保占い研究室",
+      "edition": "在线条目",
+      "url": "https://www.senjutsu.jp/labo/4pillar/time-difference",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与引文摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "地方時差与均時差应一并施加：「実際は生まれた時間から地方時差を加減して、さらに均時差を加えれば十分でしょう」"
+      ],
+      "limitations": [
+        "作者同时主张「正しい時刻よりも当たる時刻で占うことが大事」并推荐试排定盘，理论强度有限",
+        "未处理出生地不明的情形"
+      ]
+    },
+    {
+      "id": "JUXIAN-TRUESOLAR",
+      "title": "怎麼算真太陽時",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "聚賢館文化有限公司（羅量）",
+      "edition": "在线条目",
+      "url": "https://www.juxian.com.hk/r006/",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与事实摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "港台实务把真太阳时拆成三项修正：夏令时、经度时差（每度 4 分）、地球自转时差（即均时差，按出生月日查表）"
+      ],
+      "limitations": [
+        "商业命理机构页面，无古籍引证；未处理出生地不明的情形"
+      ]
+    },
+    {
+      "id": "ZHIZHEN-MINGLI",
+      "title": "《命理概念》修订版·真太阳时",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "至真斋主（新浪博客）",
+      "edition": "修订版在线条目",
+      "url": "https://blog.sina.com.cn/s/blog_4ef912550102w56r.html",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与引文摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "换算次序与公式：先求当地平太阳时，再「当地真太阳时＝当地平太阳时＋真平太阳时差」",
+        "经度不确定时的处理是补一个经度而不是不换算：「如果不能确定某地的经度，一个粗略的计算办法就是找到与之比较邻近的城市确定时差值」"
+      ],
+      "limitations": [
+        "个人博客词条，无版本与校勘责任；「找邻近城市」只覆盖经度不确定，未覆盖出生地完全未知"
+      ]
+    },
+    {
+      "id": "FATEBOOK-TRUESOLAR",
+      "title": "真太陽時與命盤的關係",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "惟馨堂陳教授命理與陽宅風水專業中心",
+      "edition": "在线条目",
+      "url": "https://www.fatebook.cc/fatebook/fate/fate10033.html",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与引文摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "两术共用同一条时基：「中國紫微斗數與子平八字學都是依據人出生時，出生地的『真太陽時』來排盤」"
+      ],
+      "limitations": [
+        "所给公式只有经度差一项（真太陽時＝北京時間＋(經度−120)×4），实为地方平太阳时，未含均时差——援引它只取「两术同轴」这一点，不取其公式"
+      ]
+    },
+    {
+      "id": "LIFEDNA-TRUESOLAR",
+      "title": "真太陽時？平太陽時？日光節約？（答客問）",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "LifeDNA（林士欽）",
+      "edition": "在线条目",
+      "url": "https://www.lifedna.com.tw/blog/c326.html",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与事实摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "反方立场存证：紫微斗数是「虛星盤」，主张按法定生辰排盘，连夏令时一小时都不扣，更不必计均时差"
+      ],
+      "limitations": [
+        "主张的是两术都不校，并未主张两术使用不同时基；论证以流派见解为主，无古籍或天文依据"
+      ]
+    },
+    {
+      "id": "JASONLEE-ZIWEI",
+      "title": "紫微斗數需要考慮真太陽時嗎？",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "紫微分析研究室（痞客邦）",
+      "edition": "在线条目",
+      "url": "https://jasonlee0404.pixnet.net/blog/post/337460501",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与事实摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "反方立场存证：命盘星曜皆虚星、斗数近于卦象，故时辰精度不必执着，不需考虑真太阳时"
+      ],
+      "limitations": [
+        "个人博客；未讨论与八字口径的关系，也未主张两术使用不同时基"
+      ]
+    },
+    {
+      "id": "ZIWEIHEALING-PAIPAN",
+      "title": "紫微斗數排盤校正全攻略：真太陽時、日光節約時間、日月合朔是什麼？",
+      "kind": "practitioner-reference",
+      "tier": "C",
+      "publisher": "紫微心光",
+      "edition": "在线条目",
+      "url": "https://ziwei-healing.work/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E6%8E%92%E7%9B%A4%E6%A0%A1%E6%AD%A3%E5%85%A8%E6%94%BB%E7%95%A5%EF%BC%9A%E7%82%BA%E4%BB%80%E9%BA%BC%E4%BD%A0%E7%9A%84%E5%91%BD%E7%9B%A4%E7%B8%BD%E6%98%AF%E7%AE%97/",
+      "retrievedAt": "2026-08-05",
+      "license": "公开网页；本项目只保存链接与引文摘要",
+      "usage": [
+        "true-solar-time-convention"
+      ],
+      "status": "active",
+      "supports": [
+        "紫微一侧的正方立场：排盘要做两项校正——「計算真太陽時主要有兩個步驟：時區經度差和真平太陽時差」",
+        "均时差量级与本库实测一致：「這個誤差在一年中大約在 −14～+16分鐘之間變動」（本库 2026 年实算 −14.22 ~ +16.49 分）"
+      ],
+      "limitations": [
+        "商业教学站页面，无古籍引证；未处理出生地不明的情形"
+      ]
+    },
+    {
+      "id": "SCAN-ZIWEI-NANYANGTANG",
+      "title": "新鋟希夷陳先生紫微斗數全書",
+      "kind": "facsimile",
+      "tier": "B",
+      "publisher": "日本国立公文書館デジタルアーカイブ（内閣文庫）",
+      "edition": "冊一：請求番号 子060-0001，件名「新鋟希夷陳先生紫微斗数全書１」，利用制限「公開」，IIIF manifest 129 幅。**冊二（子060-0002）的 item URL 尚未定位**，而庙旺表在卷五、属冊二。另注：「明南陽堂刊本／宋陳摶撰・明潘希尹補輯・楊一宇恭閱・書林葆和堂葉梓行」这组书志**不见于该馆著录**（著录只有件名/請求番号/冊次/記述レベル/利用制限/二次利用），系据书格 shuge.org 与 archive.org 上传者描述转述，引用时须回到卷端牌記自核。",
+      "url": "https://www.digital.archives.go.jp/item/4468520",
+      "retrievedAt": "2026-08-06",
+      "license": "该馆二次利用条件见 https://www.digital.archives.go.jp/secondary-use ；已确认**元数据为 CC0 1.0**，图像本身的条款页面未逐条载明，引用前须按该规约页复核。",
+      "usage": [
+        "ziwei-cross-check"
+      ],
+      "status": "reference-only",
+      "supports": [
+        "《紫微斗數全書》存在明代刊本系统这一事实，以及卷五「論諸星同位垣各司所宜分別富貴貧賤夭壽」是庙旺分级的底本篇目",
+        "证伪 TEXT-ZIWEI-WIKISOURCE：抽读明刊本紫微、天府两条，与维基文库转录本的分级不一致（寅、酉、辰戌归属均不同），故转录本不可作庙旺真值"
+      ],
+      "limitations": [
+        "**不得据此填写 BRIGHTNESS_TABLE。** 本轮只对紫微、天府两颗星做了独立复核（各 1 格来源影像），其余十二颗主星均为单遍影像判读、未二次校对、未核叶次；其中天梁一条自相矛盾（同一支同时出现在廟与旺）、文曲未读到、七殺有格被裁切遮住。以单遍判读填 168 格，与引擎明令拒绝的「凭记忆补格子」是同一类错。",
+        "定位 URL 指向冊一，而庙旺表在冊二，直接引用会指错册",
+        "书志字段来自二手著录，非馆藏记录原文（见 edition）"
+      ]
+    },
+    {
+      "id": "CTP-DZ-YUXIAJI",
+      "title": "許真君玉匣記",
+      "kind": "digital-critical-text",
+      "tier": "B",
+      "publisher": "中国哲学书电子化计划（ctext.org）",
+      "edition": "《正統道藏》第1108冊·續道藏，一卷。序末署「宣德八年龍集癸丑夏四月朔旦，耕筆齋吳子謹書序」",
+      "url": "https://ctext.org/library.pl?if=gb&res=85155",
+      "retrievedAt": "2026-08-06",
+      "license": "引用须链接对应 CTP 页面；禁止自动化批量下载",
+      "usage": [
+        "huangli-cross-check"
+      ],
+      "status": "reference-only",
+      "supports": [
+        "《玉匣記》确有可核的道藏本，可用于说明「托名许真君的通书系确实存在」这一谱系事实"
+      ],
+      "limitations": [
+        "**道藏本通篇没有二十八宿。** 它的正文是六十甲子逐日「諸神在天／在人間地府」的祭祀宜忌。所以它撑不起 huangli.json 里以《玉匣記》标注二十八宿吉凶分歧的那处引用——把它挂到 ershibaXiu 上等于伪造出处。",
+        "带二十八宿值日吉凶歌的那支《玉匣記》通书系全本无底本、无责任者、无许可声明，且自述托名诸葛亮/鬼谷子/张天师等，属不可登记来源；不得据它补 luckDivergence 的 yuxiajiSchool 一栏",
+        "《四庫全書總目》卷109 協紀辨方書提要对「諸妄托許真君《玉匣記》者」明言「從刪削」——官修择吉书自己就不采它，引用时须一并说明"
+      ]
+    },
+    {
+      "id": "UNICODE-UNIHAN-17",
+      "title": "Unihan Database (Unicode 17.0.0)",
+      "kind": "open-text-dataset",
+      "tier": "A",
+      "publisher": "Unicode Consortium",
+      "edition": "17.0.0；Unihan.zip sha256 = f7a48b2b545acfaa77b2d607ae28747404ce02baefee16396c5d2d7a8ef34b5e（本次实下核对一致）",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
+      "retrievedAt": "2026-08-06",
+      "license": "Unicode License v3；随包分发，允许再分发与派生",
+      "usage": [
+        "xingming-cross-check"
+      ],
+      "status": "reference-only",
+      "supports": [
+        "kKangXi（Unihan_DictionaryIndices.txt，70342 条）给出《康熙字典》页码，可作逐字回查的定位索引——xingming-strokes.json 现有 426 字 **426/426** 都能查到页码"
+      ],
+      "limitations": [
+        "**kTotalStrokes 不是康熙笔画，不得整表导入。** 拿它比对本仓库已核的 426 字：相同 197、不同 229，相同率仅 46.2%（张 11 vs 7、刘 15 vs 6、马 10 vs 3、罗 20 vs 8、邓 19 vs 4）。导进去会让过半的字算错，而引擎会以为 complete=true 照常出吉凶——比现在「缺字就撤掉结论」严重得多。",
+        "kRSKangXi 字段在 17.0 已不存在（全部 8 个数据文件命中 0 次）"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "domain": "历法与时间",
+      "status": "verified-rules-experimental-implementation",
+      "sourceIds": [
+        "STD-GB-T-33661-2017",
+        "PMO-GB33661-INTERPRETATION",
+        "PMO-OFFICIAL-CALENDAR",
+        "JPL-HORIZONS",
+        "NAOJ-SOLARTIME",
+        "RMLT-GUDAI-JISHI",
+        "RMRB-SHOUSHI",
+        "FOURPILLARS-ADJUST",
+        "SENJUTSU-JISA",
+        "JUXIAN-TRUESOLAR",
+        "ZHIZHEN-MINGLI",
+        "FATEBOOK-TRUESOLAR",
+        "LIFEDNA-TRUESOLAR",
+        "JASONLEE-ZIWEI",
+        "ZIWEIHEALING-PAIPAN"
+      ],
+      "gap": "本项目算法尚未完成1900-2100官方日历全量回归，也未证明事件时刻达到1秒级；真太阳时口径（含缺经度按120°E估）的命理依据只有 C 级实务文献与天文定义，尚无 A/B 级古籍直接规定「时辰以视太阳时为准」，此判断由「古代授时用日晷」间接推出"
+    },
+    {
+      "domain": "周易与八卦",
+      "status": "edition-locked",
+      "sourceIds": [
+        "CTP-ZHOUYI-WUYINGDIAN",
+        "DATA-HZD-ANCIENT-TEXT",
+        "DATA-OPEN-ICHING"
+      ],
+      "gap": "文本修订仍需补到具体卷页"
+    },
+    {
+      "domain": "六爻纳甲",
+      "status": "edition-locked",
+      "sourceIds": [
+        "CTP-JINGSHI-SIBU",
+        "SCAN-BUSHI-1889"
+      ],
+      "gap": "密集规则需逐字段绑定册页",
+      "inEngine": [
+        "liuyao"
+      ]
+    },
+    {
+      "domain": "梅花易数",
+      "status": "edition-locked",
+      "sourceIds": [
+        "SCAN-MEIHUA-1925"
+      ],
+      "gap": "作者归属和不同传本差异不作无依据裁决",
+      "inEngine": [
+        "meihua",
+        "cezi"
+      ]
+    },
+    {
+      "domain": "八字",
+      "status": "edition-locked",
+      "sourceIds": [
+        "SCAN-SANMING-1578",
+        "TEXT-YUANHAI-CTP"
+      ],
+      "gap": "渊海子平尚缺完整可核扫描底本；自动旺衰与用神不属于已验证硬规则",
+      "inEngine": [
+        "bazi"
+      ]
+    },
+    {
+      "domain": "紫微斗数",
+      "status": "partial-school-locked",
+      "sourceIds": [
+        "TEXT-ZIWEI-WIKISOURCE",
+        "SCAN-ZIWEI-NANYANGTANG",
+        "IMPL-IZTRO-GITHUB"
+      ],
+      "gap": "庙旺落陷表仍只有 13 格（太阳 5、太阴 8），其余 155 格引擎标 kb-gap 并撤结论。2026-08 已定位到合格底本 SCAN-ZIWEI-NANYANGTANG（明刊本，卷五「論諸星同位垣…」逐星圈字标廟旺），但**只复核了紫微、天府两颗**，其余为单遍影像判读且有自相矛盾条目，故未据以补表——补表须先做逐星二次校读。另有一条更要紧的发现：现有那 13 格（标 source=kb）与明刊本对不上，例如太阳巳位 KB 作「庙」而明刊本作「旺」、太阴亥子 KB 作「旺」而明刊本作「廟」，看着像把廟旺合并后的现代口径——**这两格也应当降级复核，不能当已锁定的锚点**。四化、闰月分歧同样未解。",
+      "inEngine": [
+        "ziwei"
+      ]
+    },
+    {
+      "domain": "黄历（择吉宜忌）",
+      "status": "overview-only",
+      "sourceIds": [
+        "PMO-CALENDAR-TERMS"
+      ],
+      "gap": "建除十二值与节气有传统与国标依据；**综合宜忌无统一公开算法**，现行实现只出建除口径下的常见宜忌，未锁定单一通书底本。未完成前不得宣称「权威黄历」（KB 16 §98）。",
+      "inEngine": [
+        "huangli"
+      ],
+      "engineBasis": "agent/src/huangli.mjs：节气与月建按太阳视黄经精确判定（与八字同一口径，有国标依据）；宜忌为通书口径的常见条目，盘上 note 已声明「未含值神/二十八宿/神煞综合」。"
+    },
+    {
+      "domain": "姓名五格",
+      "status": "overview-only",
+      "sourceIds": [
+        "UNICODE-UNIHAN-17"
+      ],
+      "gap": "五格数理源自近代日本熊崎氏一派，中文世界传本众多且互相矛盾；笔画认定（康熙字典 vs 简体）本身就有分歧。康熙笔画表现收 426 字，缺字时引擎撤掉全部吉凶（不按 0 计）。2026-08 核实：Unihan 的 kTotalStrokes **不是**康熙笔画，与本仓库已核的 426 字仅 46.2% 相同，整表导入会让过半算错且引擎察觉不到，故拒绝导入；可用的是 kKangXi 页码（426/426 命中），据它逐字回查《康熙字典》页面才是正路，但那是逐字人工核对的工作量。按体系另立底本和专篇前，这一术只作参考展示。",
+      "inEngine": [
+        "xingming"
+      ],
+      "engineBasis": "agent/src/xingming.mjs：笔画取自内置字表，查不到的字如实列进 unresolved 而不猜；三才五格按熊崎氏常见口径。"
+    },
+    {
+      "domain": "风水（八宅游年）",
+      "status": "overview-only",
+      "sourceIds": [],
+      "gap": "八宅游年八星的排法各家一致度较高，但命卦起法（尤其女命与 2000 年后）存在分歧；玄空飞星完全未做。缺明确底本。",
+      "inEngine": [
+        "fengshui"
+      ],
+      "engineBasis": "agent/src/fengshui.mjs：命卦按立春换年起（盘上带 yearBoundary 说明），游年八星查表；只出方位吉凶，不涉及形峦与理气。"
+    },
+    {
+      "domain": "三式（奇门·六壬）",
+      "status": "overview-only",
+      "sourceIds": [],
+      "gap": "奇门的拆补/置闰、六壬的月将起课在各派间分歧很大，现有资料多为二手整理。缺逐派可核底本，**这两术的盘只宜作结构展示，不宜当作定论**。",
+      "inEngine": [
+        "qimen",
+        "liuren"
+      ],
+      "engineBasis": "agent/src/qimen.mjs 用拆补法定局；agent/src/daliuren.mjs 按月将加时起四课、贼克法取三传。两者的分歧点都写在盘上的 note 里。"
+    },
+    {
+      "domain": "求签",
+      "status": "overview-only",
+      "sourceIds": [],
+      "gap": "签谱为本平台原创，不托古、不冒充任何庙宇签谱——因此不存在底本问题，但也不该被当作传统术数看待。",
+      "inEngine": [
+        "qiufu"
+      ],
+      "engineBasis": "agent/src/qiufu.mjs：48 签，服务端透明随机抽取，与生辰卦象无关；盘上 note 已如实声明。"
+    }
+  ],
+  "rejectedSourceClasses": [
+    "搜索结果摘要",
+    "未回指底本的百科条目",
+    "论坛、问答、自媒体与营销文章",
+    "未锁版本的开源实现",
+    "无法说明版本、责任者和许可的转载"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "8tri-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5185 --host",
+    "media:portal": "node ../tools/assets/render-portal-media.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build": "oxlint && node --test test/*.test.mjs && vite build",
+    "preview": "vite preview --port 5185",
+    "lint": "oxlint",
+    "build:app": "VITE_LOCAL_MODE=1 vite build && cap sync ios",
+    "build:miniapp": "VITE_MINIAPP=1 vite build && node miniapp/package.mjs",
+    "build:miniapp:debug": "MINI_APP_DEBUG=1 VITE_MINIAPP=1 vite build && node miniapp/package.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "oxlint": "^1.42.0",
+    "playwright": "^1.61.1",
+    "vite": "^5.4.11"
+  }
+}

@@ -1,0 +1,626 @@
+/* 记忆库：固定浏览视窗；图谱壳改由案卷正文区撑满剩余高度 */
+
+.st-mem-vault {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: min(62dvh, 520px);
+  max-height: min(62dvh, 520px);
+  min-height: min(62dvh, 520px);
+  overflow: hidden;
+  /* 底边距对齐金框，避免内容贴边被裁 */
+  padding: 16px 14px 22px;
+  box-sizing: border-box;
+}
+
+.st-mem-graph-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px 14px 22px;
+  box-sizing: border-box;
+}
+
+.st-mem-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+}
+.st-mem-toolbar-title {
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+.st-mem-toolbar-actions {
+  display: flex;
+  gap: 6px;
+}
+.st-mem-toolbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 14%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-surface-hi) 70%, transparent);
+  color: var(--st-ink);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.st-mem-toolbtn:disabled {
+  opacity: 0.45;
+}
+.st-mem-toolbtn--graph {
+  border-color: color-mix(in srgb, var(--st-gold) 45%, transparent);
+  color: color-mix(in srgb, var(--st-gold-hi) 80%, var(--st-ink));
+}
+.st-mem-toolbtn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.st-mem-split {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--st-surface) 55%, transparent);
+}
+
+/* —— 左：时间索引（点选高亮；长按拖 scrub，类微信通讯录） —— */
+.st-mem-rail-wrap {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.st-mem-rail {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  border-right: 1px solid color-mix(in srgb, var(--st-ink) 8%, transparent);
+  background: color-mix(in srgb, var(--st-ground) 40%, var(--st-surface));
+  scrollbar-width: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.st-mem-rail::-webkit-scrollbar {
+  display: none;
+}
+.st-mem-rail.is-scrubbing {
+  background: color-mix(in srgb, var(--st-gold) 8%, var(--st-surface));
+}
+.st-mem-rail.is-scrubbing .st-mem-tick.is-on {
+  transform: scale(1.12);
+}
+
+.st-mem-tick {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.38;
+  transition: opacity 160ms ease, transform 160ms ease, background 160ms ease;
+  touch-action: none;
+}
+.st-mem-tick time {
+  color: var(--st-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.st-mem-tick.is-on {
+  opacity: 1;
+  transform: scale(1.08);
+  background: color-mix(in srgb, var(--st-gold) 12%, transparent);
+}
+.st-mem-tick.is-on time {
+  color: var(--st-ink);
+  font-weight: 700;
+  font-size: 11px;
+}
+.st-mem-tick.is-fact:not(.is-on) {
+  opacity: 0.28;
+}
+
+/* —— 右：短视频整卡 —— */
+.st-mem-feed {
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.st-mem-feed::-webkit-scrollbar {
+  display: none;
+}
+
+.st-mem-card {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+  padding: 12px 14px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--st-ink) 6%, transparent);
+}
+.st-mem-card--empty {
+  align-items: center;
+  justify-content: center;
+  border-bottom: 0;
+}
+
+.st-mem-empty {
+  margin: 8px 4px;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.st-mem-doc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+}
+.st-mem-doc-head h3 {
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.3;
+}
+.st-mem-doc-titles {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.st-mem-doc-meta {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+.st-mem-field-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.st-mem-field-badges span {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 12%, transparent);
+  border-radius: 999px;
+  color: var(--st-muted);
+  font-size: 11px;
+}
+.st-mem-seal-hint {
+  margin: 0 0 8px;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.st-mem-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+/* 记忆卡标题旁的编辑/删除：比档案页通用 inline 按钮更紧凑 */
+.st-mem-doc-actions .st-arc-inline-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.st-mem-doc-actions .st-arc-inline-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.st-mem-title-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 14%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--st-surface-hi) 70%, transparent);
+  color: var(--st-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.st-mem-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.st-mem-kinds button {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 12%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 11px;
+}
+.st-mem-kinds button.is-on {
+  border-color: color-mix(in srgb, var(--st-gold) 50%, transparent);
+  color: var(--st-ink);
+  background: color-mix(in srgb, var(--st-gold) 12%, transparent);
+}
+.st-mem-filters {
+  flex: none;
+  margin: -2px 0 2px;
+}
+
+/* —— 问卦记录操作条 —— */
+.st-mem-case-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 预言应验印：卡片右下角圆形印；待验黄 / 应验绿 / 未应验红 */
+.st-mem-md--prophecy {
+  min-height: 0;
+}
+.st-mem-case-stamp {
+  --st-stamp-tone: var(--st-gold);
+  position: sticky;
+  bottom: 10px;
+  z-index: 2;
+  box-sizing: border-box;
+  flex: none;
+  align-self: flex-end;
+  width: 76px;
+  height: 76px;
+  margin: auto 2px 2px auto;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px dashed color-mix(in srgb, var(--st-stamp-tone) 55%, var(--st-line));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--st-stamp-tone) 14%, transparent), transparent 55%),
+    color-mix(in srgb, var(--st-stamp-tone) 10%, var(--st-surface));
+  color: color-mix(in srgb, var(--st-stamp-tone) 78%, var(--st-ink));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--st-ink) 6%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transform: rotate(-12deg);
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.st-mem-case-stamp span {
+  pointer-events: none;
+  max-width: 3.2em;
+}
+.st-mem-case-stamp.is-pending {
+  --st-stamp-tone: var(--st-gold-hi);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.st-mem-case-stamp.is-pending span {
+  max-width: none;
+}
+.st-mem-case-stamp:active:not(.is-pulse) {
+  transform: rotate(-12deg) scale(0.94);
+}
+.st-mem-case-stamp.is-hit {
+  --st-stamp-tone: #5fad6e;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--st-stamp-tone) 78%, var(--st-line));
+  color: color-mix(in srgb, var(--st-stamp-tone) 92%, var(--st-ink));
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--st-stamp-tone) 22%, transparent), transparent 60%),
+    color-mix(in srgb, var(--st-stamp-tone) 14%, var(--st-surface));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--st-stamp-tone) 22%, transparent),
+    0 4px 12px color-mix(in srgb, var(--st-stamp-tone) 18%, transparent);
+}
+.st-mem-case-stamp.is-miss {
+  --st-stamp-tone: var(--st-cinnabar);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--st-stamp-tone) 78%, var(--st-line));
+  color: color-mix(in srgb, var(--st-stamp-tone) 92%, var(--st-ink));
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--st-stamp-tone) 22%, transparent), transparent 60%),
+    color-mix(in srgb, var(--st-stamp-tone) 14%, var(--st-surface));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--st-stamp-tone) 20%, transparent),
+    0 4px 12px color-mix(in srgb, var(--st-stamp-tone) 16%, transparent);
+}
+.st-mem-case-stamp.is-pulse {
+  animation: st-mem-stamp-drop 0.34s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+@keyframes st-mem-stamp-drop {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) translateY(-18px) scale(1.45);
+    filter: blur(0.4px);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-14deg) translateY(2px) scale(0.92);
+    filter: blur(0);
+  }
+  78% {
+    transform: rotate(-10deg) translateY(-1px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-12deg) translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-mem-case-stamp.is-pulse {
+    animation: none;
+  }
+  .st-mem-case-stamp:active:not(.is-pulse) {
+    transform: rotate(-12deg);
+  }
+}
+
+.st-mem-editor {
+  width: 100%;
+  min-height: 160px;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 12%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-surface-hi) 55%, transparent);
+  color: var(--st-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  resize: none;
+}
+.st-mem-md {
+  flex: 1;
+  min-height: 0;
+  color: var(--st-ink);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.st-mem-dossier {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.st-mem-dossier-row {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.st-mem-dossier-row > span {
+  color: var(--st-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding-top: 2px;
+}
+.st-mem-dossier-row > strong {
+  color: var(--st-ink);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.st-mem-dossier-pillars {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.st-mem-dossier-row.is-notes > strong {
+  font-weight: 450;
+  color: color-mix(in srgb, var(--st-ink) 88%, transparent);
+  white-space: pre-wrap;
+}
+
+.st-mem-birth-preview {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 10%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-surface-hi) 50%, transparent);
+  display: grid;
+  gap: 6px;
+}
+.st-mem-birth-preview p {
+  margin: 0;
+  color: var(--st-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.st-mem-birth-preview b {
+  display: inline-block;
+  min-width: 2.5em;
+  margin-right: 8px;
+  color: var(--st-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.st-mem-related {
+  flex: none;
+  margin-top: auto;
+  display: grid;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--st-ink) 8%, transparent);
+}
+
+.st-mem-related small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--st-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.st-mem-related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-mem-related button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--st-ink) 12%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-surface-hi) 55%, transparent);
+  color: color-mix(in srgb, var(--st-ink) 88%, transparent);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-mem-related button em {
+  flex: none;
+  color: var(--st-muted);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.st-mem-related button:hover {
+  border-color: color-mix(in srgb, var(--st-gold) 50%, transparent);
+  color: var(--st-gold);
+}
+.st-mem-md h3,
+.st-mem-md h4,
+.st-mem-md h5,
+.st-mem-md h6 {
+  margin: 0.8em 0 0.35em;
+  letter-spacing: 1px;
+}
+.st-mem-md p { margin: 0 0 0.7em; }
+.st-mem-md ul,
+.st-mem-md ol { margin: 0 0 0.7em; padding-left: 1.2em; }
+.st-mem-md blockquote {
+  margin: 0 0 0.7em;
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--st-gold) 45%, transparent);
+  color: var(--st-muted);
+}
+
+/* 编辑层盖在 feed 上，暂停滑动切换 */
+.st-mem-composer {
+  position: absolute;
+  inset: 0 0 0 52px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 16px;
+  overflow: auto;
+  background: color-mix(in srgb, var(--st-surface) 96%, transparent);
+  backdrop-filter: blur(6px);
+}
+.st-mem-split.is-composing .st-mem-feed,
+.st-mem-split.is-composing .st-mem-rail-wrap {
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+.st-mem-graph-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.st-mem-graph-body .st-graph {
+  height: 100%;
+}
+
+@media (max-width: 420px) {
+  .st-mem-vault {
+    height: min(58dvh, 480px);
+    max-height: min(58dvh, 480px);
+    min-height: min(58dvh, 480px);
+    padding: 14px 12px 20px;
+  }
+  .st-mem-graph-shell {
+    padding: 14px 12px 20px;
+  }
+  .st-mem-split {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+  .st-mem-composer {
+    inset: 0 0 0 46px;
+  }
+  .st-mem-doc-head {
+    flex-direction: column;
+  }
+  .st-mem-doc-actions {
+    justify-content: flex-start;
+  }
+}
