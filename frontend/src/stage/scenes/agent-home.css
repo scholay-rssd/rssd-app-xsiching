@@ -6496,3 +6496,207 @@
   color: rgba(232, 220, 192, 0.78);
   white-space: nowrap;
 }
+
+/* ==================================================================
+   宽屏（电脑）：≥1100px
+   手机上这一页从上到下是：六张常用问卦、道长横幅、三种问卦方式。
+   电脑上内容收在 1320px 宽的版心里：道长横幅通栏在上，
+   下面左边是六张常用问卦（三列两行），右边是三种问卦方式。
+   ================================================================== */
+@media (min-width: 1100px) {
+  .agh-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    /* 行高随内容：窗口矮时整页可滚，不让横幅压到下面的卡片上 */
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "hero hero"
+      "common ritual";
+    align-content: safe center;
+    gap: 22px 26px;
+    padding: 28px max(32px, calc((100% - 1320px) / 2)) 36px;
+  }
+
+  .agh-home > .agh-home-hero {
+    grid-area: hero;
+    height: clamp(240px, 36vh, 440px);
+    margin-bottom: 0;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .agh-home > .agh-home-section {
+    grid-area: common;
+    margin: 0;
+    align-self: stretch;
+  }
+
+  .agh-home > .agh-home-section--tail {
+    grid-area: ritual;
+  }
+
+  .agh-home-common {
+    height: 100%;
+    gap: 12px;
+    grid-auto-rows: 1fr;
+  }
+
+  .agh-home-card {
+    aspect-ratio: auto;
+    min-height: clamp(116px, 15vh, 176px);
+    padding: 22px 18px;
+  }
+
+  /* 卡面：字在左，图在右，互不相压 */
+  .agh-home-card {
+    align-items: flex-start;
+    padding: 22px 32% 22px 24px;
+  }
+
+  .agh-home-card__body {
+    align-items: flex-start;
+  }
+
+  .agh-home-card strong {
+    align-self: flex-start;
+    font-size: 26px;
+  }
+
+  .agh-home-card small {
+    align-self: flex-start;
+    max-width: none;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .agh-home-card .agh-home-rule {
+    margin: 0;
+    align-self: flex-start;
+    background: linear-gradient(90deg, rgba(213, 176, 106, 0.62), transparent);
+  }
+
+  .agh-home-card::before {
+    top: 16%;
+    right: 7%;
+    bottom: 16%;
+    width: 24%;
+  }
+
+  .agh-home-card small,
+  .agh-home-ritual__feature small,
+  .agh-home-ritual__side small {
+    font-size: 13px;
+  }
+
+  .agh-home-ritual {
+    gap: 12px;
+  }
+
+  .agh-home-ritual__stack {
+    gap: 12px;
+  }
+
+  .agh-home-ritual__side strong {
+    font-size: 24px;
+  }
+
+  .agh-home-hero__copy {
+    gap: 18px;
+    padding: 32px 12px 32px 56px;
+  }
+
+  .agh-home-hero__copy h1,
+  .agh-home-hero__line {
+    font-size: 40px;
+  }
+
+  .agh-home-hero__cta {
+    min-height: 46px;
+    padding: 0 26px;
+    font-size: 16px;
+  }
+}
+
+/* 宽屏 · 准备与对话：左右分栏。
+   道长立在左栏，右栏是说明卡、近问、入口滑轨、输入框和对话。
+   手机上这些都叠在道长身上；电脑上地方够，字不必再压着人像。 */
+@media (min-width: 1100px) {
+  .agh-root {
+    --agh-wide-edge: max(32px, calc((100% - 1320px) / 2));
+    --agh-wide-side: clamp(340px, 30vw, 460px);
+    --agh-wide-main: calc(var(--agh-wide-edge) + var(--agh-wide-side) + 28px);
+  }
+
+  .agh-portrait-wrap,
+  .agh-root--prep .agh-portrait-wrap,
+  .agh-root--engaged .agh-portrait-wrap {
+    left: calc(var(--agh-wide-edge) + var(--agh-wide-side) / 2);
+    bottom: 0;
+    width: calc(var(--agh-wide-side) + 80px);
+    height: min(88%, 780px);
+    opacity: 1;
+  }
+
+  .agh-prep-top {
+    top: 24px;
+    left: var(--agh-wide-main);
+    right: var(--agh-wide-edge);
+  }
+
+  .agh-thread-top {
+    left: var(--agh-wide-main);
+    right: var(--agh-wide-edge);
+  }
+
+  .agh-thread {
+    left: var(--agh-wide-main);
+    right: var(--agh-wide-edge);
+  }
+
+  .agh-root--engaged .agh-thread {
+    background: none;
+  }
+
+  .agh-thread__inner {
+    width: 100%;
+  }
+
+  .agh-composer-wrap,
+  .agh-composer-wrap--engaged {
+    left: var(--agh-wide-main);
+    right: var(--agh-wide-edge);
+    bottom: calc(24px + var(--kb-offset, 0px));
+  }
+
+  /* 近问和入口滑轨在手机上左右出血贯穿整屏，这里收回右栏之内 */
+  .agh-prep-history,
+  .agh-prep-bar {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .agh-prep-history,
+  .agh-thread-top .agh-prep-history {
+    border-radius: 14px;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1100px) {
+  .agh-prep-dock.agh-prep-dock--vision {
+    grid-template-columns: 128px minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    padding: 14px;
+  }
+
+  .agh-prep-dock--vision .agh-prep-dock__media {
+    width: 128px;
+    min-height: 128px;
+  }
+
+  .agh-prep-dock--vision .agh-send {
+    width: 52px;
+    height: 52px;
+  }
+
+}

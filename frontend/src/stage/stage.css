@@ -575,3 +575,20 @@ body.stage-scroll-lock {
 @media (prefers-reduced-motion: reduce) {
   .st-toast { transition: none; }
 }
+
+/* ============ 宽屏（电脑）外壳 ============
+   手机上整站是一条 480px 的竖栏。到了电脑上，外壳放开到整个窗口：顶栏通栏，
+   场景各自按宽屏重排（见各场景样式表末尾的「宽屏」一节）。
+   弹出的卷轴、抽屉、玉牌仍按 --stage-phone-max 居中，那是它们合适的阅读宽度。 */
+@media (min-width: 1100px) {
+  .stage-phone {
+    width: 100%;
+    box-shadow: none;
+  }
+
+  /* 手机上遮罩只罩住居中的那一栏；外壳放开后要罩住整个窗口 */
+  .st-scroll::backdrop,
+  .st-drawer::backdrop {
+    background: rgba(8, 6, 2, 0.72);
+  }
+}
