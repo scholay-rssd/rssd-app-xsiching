@@ -6498,12 +6498,12 @@
 }
 
 /* ==================================================================
-   宽屏（电脑）：≥1100px
+   宽屏（电脑）：≥1000px
    手机上这一页从上到下是：六张常用问卦、道长横幅、三种问卦方式。
    电脑上内容收在 1320px 宽的版心里：道长横幅通栏在上，
    下面左边是六张常用问卦（三列两行），右边是三种问卦方式。
    ================================================================== */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .agh-home {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
@@ -6620,7 +6620,7 @@
 /* 宽屏 · 准备与对话：左右分栏。
    道长立在左栏，右栏是说明卡、近问、入口滑轨、输入框和对话。
    手机上这些都叠在道长身上；电脑上地方够，字不必再压着人像。 */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .agh-root {
     --agh-wide-edge: max(32px, calc((100% - 1320px) / 2));
     --agh-wide-side: clamp(340px, 30vw, 460px);
@@ -6682,7 +6682,7 @@
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .agh-prep-dock.agh-prep-dock--vision {
     grid-template-columns: 128px minmax(0, 1fr) auto;
     gap: 10px 16px;
@@ -6699,4 +6699,177 @@
     height: 52px;
   }
 
+}
+
+/* ==================================================================
+   平板：768–999px
+   排布同手机（六卡、道长横幅、三种问卦方式自上而下），
+   主栏放宽后把字号、留白和卡面按这个宽度放大；卡面同电脑端，字在左、图在右。
+   ================================================================== */
+@media (min-width: 768px) and (max-width: 999.98px) {
+  .agh-home {
+    padding: 20px 24px 32px;
+  }
+
+  .agh-home-common,
+  .agh-home-ritual,
+  .agh-home-ritual__stack {
+    gap: 12px;
+  }
+
+  .agh-home-card {
+    aspect-ratio: auto;
+    min-height: 124px;
+    align-items: flex-start;
+    padding: 20px 32% 20px 22px;
+  }
+
+  .agh-home-card__body {
+    align-items: flex-start;
+  }
+
+  .agh-home-card strong {
+    align-self: flex-start;
+    font-size: 25px;
+  }
+
+  .agh-home-card small {
+    align-self: flex-start;
+    max-width: none;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .agh-home-card .agh-home-rule {
+    margin: 0;
+    align-self: flex-start;
+    background: linear-gradient(90deg, rgba(213, 176, 106, 0.62), transparent);
+  }
+
+  .agh-home-card::before {
+    top: 16%;
+    right: 7%;
+    bottom: 16%;
+    width: 24%;
+  }
+
+  .agh-home-hero {
+    margin-bottom: 16px;
+  }
+
+  .agh-home-hero__copy {
+    gap: 16px;
+    padding: 28px 8px 28px 40px;
+  }
+
+  .agh-home-hero__copy h1,
+  .agh-home-hero__line {
+    font-size: 36px;
+  }
+
+  .agh-home-hero__cta {
+    min-height: 44px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+
+  .agh-home-ritual__feature strong {
+    font-size: 38px;
+  }
+
+  .agh-home-ritual__side strong {
+    font-size: 26px;
+  }
+
+  .agh-home-ritual__feature small,
+  .agh-home-ritual__side small {
+    font-size: 14px;
+  }
+
+  /* 准备与对话：贴边的留白放宽，正文和输入框不必顶到屏幕边 */
+  .agh-prep-top {
+    top: 20px;
+    left: 24px;
+    right: 24px;
+  }
+
+  .agh-composer-wrap,
+  .agh-composer-wrap--engaged {
+    left: 24px;
+    right: 24px;
+    bottom: calc(20px + var(--kb-offset, 0px));
+  }
+
+  .agh-prep-history,
+  .agh-prep-bar {
+    margin-right: -24px;
+    margin-left: -24px;
+  }
+
+  .agh-prep-history {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .agh-thread-top .agh-prep-history {
+    margin: 0;
+  }
+
+  .agh-thread__inner {
+    width: calc(100% - 64px);
+    max-width: 760px;
+  }
+
+  .agh-prep-dock.agh-prep-dock--vision {
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    padding: 14px;
+  }
+
+  .agh-prep-dock--vision .agh-prep-dock__media {
+    width: 120px;
+    min-height: 120px;
+  }
+
+  .agh-prep-dock--vision .agh-send {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* 宽屏但窗口不大（横屏平板、小笔记本）：横幅和立绘收矮，让首页一屏放得下 */
+@media (min-width: 1000px) {
+  .agh-home-ritual__feature strong {
+    font-size: clamp(22px, 2.5vw, 30px);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1000px) and (max-height: 820px) {
+  .agh-home {
+    gap: 16px 20px;
+    padding-top: 16px;
+    padding-bottom: 20px;
+  }
+
+  .agh-home > .agh-home-hero {
+    height: 210px;
+  }
+
+  .agh-home-hero__portrait {
+    height: 128%;
+  }
+
+  .agh-home-hero__copy h1,
+  .agh-home-hero__line {
+    font-size: 32px;
+  }
+
+  .agh-home-card {
+    min-height: 104px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
 }

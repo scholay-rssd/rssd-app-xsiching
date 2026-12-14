@@ -1445,10 +1445,10 @@
   .st-arc-supersede-side.is-new { border-left: none; border-top: 1px solid rgba(198, 168, 106, 0.25); padding-left: 0; padding-top: 10px; }
 }
 
-/* ============ 宽屏（电脑）：≥1100px ============
+/* ============ 宽屏（电脑）：≥1000px ============
    手机上从上到下：标题、身份条、五个页签横排、内容。
    电脑上版心 1120px：页签竖排成左侧栏，内容在右。 */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .st-archive {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
