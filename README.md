@@ -24,6 +24,9 @@
 | iOS 应用 | `npm run build:app` | 用户自己填模型密钥，从手机直连模型服务 |
 | 微应用 | `npm run build:miniapp` | 经所在平台的通道转发 |
 
+挂到站点上的包用 `npm run build:site` 构建（产物在 `dist-site/`）：入口页由站点在 `/` 和下面这些路径上给出，
+其余文件放在站点的 `/apps/divination/` 下，图片、字体的地址在构建和渲染时补上这个前缀（`src/site/assets.js`）。
+
 网站版占用的路径：`/`、`/codex`、`/almanac`、`/dossier`、`/account`。`/archive` 是站上文章的地址，
 应用不占用，导航里的"文庫"指向它。
 
@@ -60,7 +63,6 @@ npm run test:engine
 ## 还没做的
 
 - 账号和案卷还只存在访客自己的浏览器里。接入 RSSD Center 的通行证和存储之后才能跨设备。
-- 应用的图片、字体用的是站点根路径（`/stage/`、`/fonts/` 等），挂到站点上时要和站点的发布目录对一遍。
 - `src/dev/` 里仍有原后端管理接口的模拟数据，页面已经不用。
 
 设计见 rssd 仓库的 `docs/app-sites.md`。

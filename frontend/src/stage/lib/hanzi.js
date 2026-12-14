@@ -15,7 +15,8 @@ for (let i = 0; i < T2S_PACKED.length; i += 2) {
 
 const STORAGE_KEY = 'stage.hanzi'
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE'])
-const SIMPLIFIED_FONT_CSS = '/fonts/alimama-daoliti.css'
+// 网站版里字体在 /apps/<应用 id>/ 下（BASE_URL），其余构建是根路径
+const SIMPLIFIED_FONT_CSS = `${import.meta.env.BASE_URL || '/'}fonts/alimama-daoliti.css`
 
 // 文本节点 → { from: 转换前原文, to: 我们写进去的值 }。
 // 记 to 是为了分辨「这节点还是我们写的那个值」还是「React 又重写过了」，

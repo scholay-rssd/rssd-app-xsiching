@@ -7,6 +7,7 @@
     "dev": "VITE_SITE_MODE=1 vite --port 5185 --host",
     "test": "node --test test/*.test.mjs",
     "build": "oxlint && node --test test/*.test.mjs && VITE_SITE_MODE=1 vite build",
+    "build:site": "VITE_SITE_MODE=1 VITE_BASE=/apps/divination/ vite build --outDir dist-site",
     "preview": "vite preview --port 5185",
     "lint": "oxlint",
     "build:app": "VITE_LOCAL_MODE=1 vite build && cap sync ios",
