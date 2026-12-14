@@ -16,6 +16,9 @@ import { platformModelFetch } from '../miniapp/modelBridge.js'
 import { createSiteModelFetch } from '../site/modelBridge.js'
 import { describeModelFailure, takeModelFailure, trackModelFetch } from './modelFailure.js'
 import { getPlatform, inPlatform, platformDisplayName } from '../miniapp/platform.js'
+import { guaEntries } from './codexGua.js'
+// 这份表本来就随 Agent 的术数表打进包里（agentRuntime.js），这里再引一次不增加体积
+import hexagramBook from '../../../docs/knowledge-base/data/hexagrams-full.json'
 import { createMockDatabase } from '../dev/mockFixtures.js'
 import {
   dispatchMockRoute,
@@ -502,6 +505,12 @@ export function installLocalApi() {
     if (method === 'GET' && url.pathname.startsWith('/api/huangli')) {
       const almanac = await localHuangli(url)
       if (almanac) return almanac
+    }
+    // 图鉴：六十四卦录用随包的卦爻辞全集（见 codexGua.js）。其余各册在网页后端里出自
+    // codex_entries 表，这里没有那张表——返回空册，不让开发用的 Mock 条目出现在正式页面上。
+    if (method === 'GET' && url.pathname.startsWith('/api/codex/')) {
+      if (url.pathname !== '/api/codex/gua') return json({ entries: [] })
+      return json({ entries: guaEntries(hexagramBook.hexagrams) })
     }
     try {
       return await dispatchMockRoute(runtime, url, method, input, init)

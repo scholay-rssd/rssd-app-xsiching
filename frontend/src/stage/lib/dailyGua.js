@@ -43,10 +43,21 @@ function hashStr(s) {
   return h
 }
 
+// hashStr 的低位几乎只由末尾几个字符决定，直接对 64 取模时一年里有二十来卦从不出现。
+// 取模前再搅一遍（murmur3 的收尾），让每一位都受整串影响。
+function mix(h) {
+  h ^= h >>> 16
+  h = Math.imul(h, 0x85ebca6b)
+  h ^= h >>> 13
+  h = Math.imul(h, 0xc2b2ae35)
+  h ^= h >>> 16
+  return h >>> 0
+}
+
 /** 日期 + 日干支做确定性 hash：同日恒同卦。 */
 export function pickDailyGua(list, iso, dayGanzhi = '') {
   if (!Array.isArray(list) || !list.length) return null
-  return list[hashStr(`${iso}#${dayGanzhi || ''}`) % list.length]
+  return list[mix(hashStr(`${iso}#${dayGanzhi || ''}`)) % list.length]
 }
 
 // 三画卦 → 自下而上爻列（1=阳 0=阴）
