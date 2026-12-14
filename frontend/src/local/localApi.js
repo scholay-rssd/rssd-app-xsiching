@@ -16,6 +16,7 @@ import { platformModelFetch } from '../miniapp/modelBridge.js'
 import { createSiteModelFetch } from '../site/modelBridge.js'
 import { describeModelFailure, takeModelFailure, trackModelFetch } from './modelFailure.js'
 import { getPlatform, inPlatform, platformDisplayName } from '../miniapp/platform.js'
+import { visionAnalyze, visionCapabilities } from './localVision.js'
 import { createMockDatabase } from '../dev/mockFixtures.js'
 import {
   dispatchMockRoute,
@@ -34,6 +35,8 @@ const SITE = import.meta.env.VITE_SITE_MODE === '1'
 // 微应用 iframe 是不透明源，location.origin 为 "null"，不能拿来当相对地址的基准
 const URL_BASE = 'https://app.invalid'
 const nowIso = () => new Date().toISOString()
+const SAMPLE_CREATED_AT = '2025-10-08T08:00:00+08:00'
+const SERVER_ONLY = ['/api/admin', '/api/auth/sms', '/api/auth/passkey', '/api/entitlement', '/api/cultivation/stats', '/api/account']
 
 const json = (data, status = 200) => new Response(status === 204 ? null : JSON.stringify(data), {
   status,
@@ -49,6 +52,7 @@ function freshDatabase() {
     nickname: (MINIAPP && platformDisplayName()) || null,
     phone_masked: null,
     email: 'local@device',
+    created_at: nowIso(),
     login_methods: [],
   }
   db.local = {}
@@ -60,7 +64,10 @@ function loadDatabase() {
     const stored = JSON.parse(localStorage.getItem(DB_KEY) || 'null')
     if (stored && typeof stored === 'object') {
       const base = freshDatabase()
-      return { ...base, ...stored, local: stored.local || {}, pendingAsks: stored.pendingAsks || {} }
+      const db = { ...base, ...stored, local: stored.local || {}, pendingAsks: stored.pendingAsks || {} }
+      // 早先的版本把开发样例里的注册时间存进了本机，那不是这位缘主的；换成这次启动的时间
+      if (db.user?.created_at === SAMPLE_CREATED_AT) db.user = { ...db.user, created_at: base.user.created_at }
+      return db
     }
   } catch { /* 坏数据就当首次启动 */ }
   return freshDatabase()
@@ -407,6 +414,37 @@ async function runTurn({ id, body, cfg, pending, detail, emit }) {
 const localDateKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
+/**
+ * 生辰换算：公历 → 农历文案 + 四柱。与 backend/app/routers/huangli.py 的 birth_convert 同口径：
+ * 没给时辰就不给时柱（引擎缺 hour 时按正午算，照原样回传等于替缘主认下一个「午时」）。
+ */
+async function localBirth(url) {
+  const date = url.searchParams.get('date') || ''
+  const time = url.searchParams.get('time')
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+  const probe = day ? new Date(Date.UTC(+day[1], +day[2] - 1, +day[3])) : null
+  if (!probe || probe.getUTCFullYear() !== +day[1] || probe.getUTCMonth() !== +day[2] - 1 || probe.getUTCDate() !== +day[3]) {
+    throw json({ detail: '日期格式不正确，请使用 YYYY-MM-DD。' }, 422)
+  }
+  let hour = 12
+  let minute = 0
+  if (time !== null && time !== '') {
+    const clock = /^(\d{2}):(\d{2})$/.exec(time)
+    if (!clock || +clock[1] > 23 || +clock[2] > 59) throw json({ detail: '时间格式不正确，请使用 24 小时制，例如 09:30。' }, 422)
+    hour = +clock[1]
+    minute = +clock[2]
+  }
+  const hourKnown = time !== null && time !== ''
+  const result = await callEngine('/calendar/birth', { year: +day[1], month: +day[2], day: +day[3], hour, minute })
+  result.hourKnown = hourKnown
+  if (!hourKnown) {
+    result.pillars = (result.pillars || []).filter((pillar) => pillar.name !== '时柱')
+    result.pillarsText = result.pillars.map((pillar) => pillar.ganzhi).join(' ')
+    result.solar = { ...result.solar, hour: null, minute: null, text: `${+day[1]}年${+day[2]}月${+day[3]}日` }
+  }
+  return result
+}
+
 async function localHuangli(url) {
   try {
     if (url.pathname === '/api/huangli/today') {
@@ -422,11 +460,14 @@ async function localHuangli(url) {
       const month = Number(url.searchParams.get('month'))
       return json(await callEngine('/huangli/month', { year, month }))
     }
+    if (url.pathname === '/api/huangli/birth') return json(await localBirth(url))
   } catch (error) {
+    if (error instanceof Response) return error
     console.error('[local] 黄历引擎出错', error)
     return json({ detail: '黄历暂时排不出来。' }, 500)
   }
-  return null // 其余（如 /birth）仍走 mock
+  // 没有别的黄历接口。不落到开发用的 Mock 上：那边的黄历和生辰是写死的样例。
+  return json({ detail: 'Not Found' }, 404)
 }
 
 // ── 安装 ──────────────────────────────────────────────────────────────
@@ -500,11 +541,37 @@ export function installLocalApi() {
       return json({ items: [], window_hours: 24 })
     }
     if (method === 'GET' && url.pathname.startsWith('/api/huangli')) {
-      const almanac = await localHuangli(url)
-      if (almanac) return almanac
+      return localHuangli(url)
+    }
+    // 图观：真的把图交给模型看（见 localVision.js）。本机不存图，所以没有「已保存的照片」。
+    if (url.pathname === '/api/v2/vision/capabilities' && method === 'GET') return visionCapabilities()
+    if (url.pathname === '/api/v2/vision/analyze' && method === 'POST') {
+      const form = init.body instanceof FormData ? init.body : (input instanceof Request ? await input.clone().formData() : new FormData())
+      return visionAnalyze(Object.fromEntries(form.entries()), init.signal || (input instanceof Request ? input.signal : undefined))
+    }
+    if (url.pathname === '/api/v2/vision/photos' && method === 'GET') return json({ retention_days: 0, photos: [] })
+    if (url.pathname.startsWith('/api/v2/vision/')) return json({ detail: 'Not Found' }, 404)
+    // 这些接口属于网页后端（管理台、手机号和微信登录、会员额度、全站起卦统计）。本机没有它们，
+    // 开发用的 Mock 却会给出一套编好的样例数据——一律答「没有」，让页面走各自的空状态。
+    // 本机没有可绑定的登录方式，也没有别的已登录设备（APP 的账号页读这三条）
+    if (method === 'GET' && url.pathname === '/api/auth/methods') return json({ phone: false, wechat: false, passkey: false, password: false })
+    if (method === 'GET' && (url.pathname === '/api/account/identities' || url.pathname === '/api/account/sessions')) return json([])
+    if (SERVER_ONLY.some((prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`))) {
+      return json({ detail: 'Not Found' }, 404)
+    }
+    // 图鉴：各册内容随包带着（codex-data.json，由 tools/data/build-codex-data.mjs 从知识库数据生成）。
+    // 网页后端里它出自 codex_entries 表；这里没有那张表，从前这条请求落到开发用的 Mock 上，
+    // 每一册都只有一条占位的「乾」——首页的今日一签也因此天天是乾。
+    if (method === 'GET' && url.pathname.startsWith('/api/codex/')) {
+      const book = decodeURIComponent(url.pathname.slice('/api/codex/'.length))
+      const books = (await import('./codex-data.json')).default
+      if (!Object.hasOwn(books, book)) return json({ detail: '没有这一册' }, 404)
+      return json({ entries: books[book].map((entry) => ({ img: null, data: {}, ...entry })) })
     }
     try {
-      return await dispatchMockRoute(runtime, url, method, input, init)
+      const response = await dispatchMockRoute(runtime, url, method, input, init)
+      // 本机没有的接口：不把开发工具的「尚未声明」提示交给页面
+      return response.headers.get('x-8tri-mock-unhandled') ? json({ detail: 'Not Found' }, 404) : response
     } finally {
       syncGraph(runtime.db)
       persist()
