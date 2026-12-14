@@ -20,6 +20,11 @@ export async function bootstrap() {
     installMockApi()
   }
 
+  // 网站版：访问统计（只在正式域名上生效）。动态引入，另两个构建的包里没有它。
+  if (import.meta.env.VITE_SITE_MODE === '1') {
+    import('./site/analytics.js').then(({ installSiteAnalytics }) => installSiteAnalytics()).catch(() => {})
+  }
+
   // 简/繁显示开关：赶在首屏渲染前定下模式（默认简体），免得先闪一下再折算
   initHanzi()
 
