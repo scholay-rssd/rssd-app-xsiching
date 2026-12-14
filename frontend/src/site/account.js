@@ -9,6 +9,8 @@
 //   POST /api/account/sign-out
 //   POST /api/account/password         { current, password }    改密码，其他地方的登录全部退出
 //   POST /api/account/password/reset   { code, password }       用站长给的重置码设新密码
+//   POST /api/account/authorize/check  客户端应用请求登录时，问清是哪个应用
+//   POST /api/account/authorize        已登录的用户同意，返回带授权码的回跳地址
 //
 // 登录后会话 cookie（HttpOnly）由浏览器带着，/api/ai 那边据此按账号计每日次数。
 // 现在不发邮件：邮箱不验证，忘记密码要找站长拿一次性的重置码。
@@ -74,7 +76,8 @@ export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(..
     body: JSON.stringify(body || {}),
   })
 
-  async function post(route, body) {
+  // 发一个页面请求，返回应答的内容；不动登录状态
+  async function call(route, body) {
     if (!csrf) await (opening || open())
     if (!csrf) throw Object.assign(new Error('本站暫時無法登入，請稍後再試'), { code: 'account_unavailable' })
     let response
@@ -94,7 +97,11 @@ export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(..
       throw Object.assign(new Error('網路不通，請稍後再試'), { code: 'account_network' })
     }
     if (!response.ok) throw await failure(response)
-    const data = await response.json().catch(() => ({}))
+    return response.json().catch(() => ({}))
+  }
+  // 登录、退出这类请求：应答里带着新的登录状态
+  async function post(route, body) {
+    const data = await call(route, body)
     set({ status: 'ready', signedIn: Boolean(data.signedIn), email: data.account?.email || null })
     return state
   }
@@ -109,6 +116,9 @@ export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(..
     signOut: () => post('sign-out'),
     changePassword: (current, password) => post('password', { current, password }),
     resetPassword: (code, password) => post('password/reset', { code, password }),
+    // 客户端应用（输入法、手机应用）借本站登录：先问清是谁在请求，用户同意后拿到带授权码的回跳地址
+    authorizeCheck: (request) => call('authorize/check', request),
+    authorize: (request) => call('authorize', request),
   }
 }
 

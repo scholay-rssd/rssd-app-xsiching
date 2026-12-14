@@ -173,8 +173,95 @@ function SignedIn({ email }) {
   )
 }
 
+// 客户端应用带来的登录请求，取自地址里的参数。五项齐全才算一个请求。
+export function clientRequest(search) {
+  const query = new URLSearchParams(search)
+  const request = {
+    clientId: query.get('client_id'),
+    redirectUri: query.get('redirect_uri'),
+    codeChallenge: query.get('code_challenge'),
+    codeChallengeMethod: query.get('code_challenge_method'),
+    state: query.get('state'),
+  }
+  return Object.values(request).every((value) => typeof value === 'string' && value) ? request : null
+}
+
+// 一个客户端应用请求用本站账号登录。先向服务端问清是哪个应用（没登记的应用到此为止，不会跳走），
+// 用户同意后才拿授权码，再跳回应用自己的地址。
+function Authorize({ request, account }) {
+  const [client, setClient] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    siteAccount.authorizeCheck(request)
+      .then((data) => { if (alive) setClient(data.client) })
+      .catch((failure) => { if (alive) setError(failure.code === 'account_client_unknown' || failure.code === 'account_invalid_request' ? '這個登入請求無效，請回到應用重新開始。' : failure.message) })
+    return () => { alive = false }
+  }, [request])
+
+  const leave = (address, note) => { setDone(note); window.location.assign(address) }
+  const agree = async () => {
+    if (busy) return
+    setBusy(true); setError('')
+    try {
+      const { callback } = await siteAccount.authorize(request)
+      leave(callback, '已同意，正在回到應用。之後可以關閉這個頁面。')
+    } catch (failure) {
+      setError(failure.message); setBusy(false)
+    }
+  }
+  // 拒绝也告诉应用一声。只有服务端确认过这个应用和它的回跳地址之后才会走到这里。
+  const refuse = () => {
+    const back = new URL(request.redirectUri)
+    back.searchParams.set('error', 'access_denied'); back.searchParams.set('state', request.state)
+    leave(back.toString(), '已取消，正在回到應用。之後可以關閉這個頁面。')
+  }
+
+  if (done) return <section className="st-acct-card"><p className="st-acct-lead" role="status">{done}</p></section>
+  if (error && !client) return <section className="st-acct-card"><p className="st-acct-error" role="alert">{error}</p></section>
+  if (!client) return <p className="st-acct-hint" role="status">正在確認登入請求…</p>
+  if (!account.signedIn) {
+    return (
+      <>
+        <section className="st-acct-card"><p className="st-acct-lead">「{client.name}」想用你在本站的帳號登入。請先登入，再決定是否同意。</p></section>
+        <SignedOut registration={account.registration} />
+      </>
+    )
+  }
+  return (
+    <section className="st-acct-card">
+      <h3 className="st-acct-card-title">「{client.name}」請求登入</h3>
+      <p className="st-acct-lead">同意後，「{client.name}」可以用 <b>{account.email}</b> 這個帳號使用本站的服務（例如問卦的每日次數）。它看不到你的密碼。</p>
+      <p className="st-acct-card-note">如果你沒有在那個應用裡點過登入，請選取消。</p>
+      {error && <p className="st-acct-error" role="alert">{error}</p>}
+      <button type="button" className="st-acct-btn st-acct-btn-primary st-acct-btn-block" onClick={agree} disabled={busy}>{busy ? '請稍候…' : '同意並回到應用'}</button>
+      <button type="button" className="st-acct-btn st-acct-btn-block" onClick={refuse} disabled={busy}>取消</button>
+    </section>
+  )
+}
+
 export default function SiteAccount() {
   const account = useSiteAccount()
+  // 只在 /account/authorize 这个地址上才把参数当成登录请求
+  const [request] = useState(() => (/\/account\/authorize\/?$/.test(window.location.pathname) ? clientRequest(window.location.search) : null))
+  const asked = /\/account\/authorize\/?$/.test(window.location.pathname)
+  if (asked) {
+    return (
+      <section className="st-scene st-account" aria-label="應用登入">
+        <div className="st-account-bg" aria-hidden="true" />
+        <header className="st-acct-head"><h2>應用登入</h2></header>
+        <main className="st-acct-body">
+          {account.status === 'loading' && <p className="st-acct-hint" role="status">正在確認登入狀態…</p>}
+          {(account.status === 'off' || account.status === 'error') && <section className="st-acct-card"><p className="st-acct-lead">本站暫時無法登入，請稍後再試。</p></section>}
+          {account.status === 'ready' && !request && <section className="st-acct-card"><p className="st-acct-error" role="alert">這個登入請求不完整，請回到應用重新開始。</p></section>}
+          {account.status === 'ready' && request && <Authorize request={request} account={account} />}
+        </main>
+      </section>
+    )
+  }
   return (
     <section className="st-scene st-account" aria-label="帳號">
       <div className="st-account-bg" aria-hidden="true" />

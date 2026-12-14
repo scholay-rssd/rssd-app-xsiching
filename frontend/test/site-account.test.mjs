@@ -108,3 +108,23 @@ test('本站没开账号服务、或暂时连不上，各有各的状态，都�
   // 关闭注册的站点照实告诉界面
   assert.equal((await createAccountClient(server({ registration: false }).fetchImpl).load()).registration, false)
 })
+
+test('客户端应用的登录请求：问清是谁、同意后拿回跳地址，都不改动登录状态', async () => {
+  const calls = []
+  const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  const account = createAccountClient(async (url, init = {}) => {
+    const route = String(url).replace('/api/account/', '')
+    calls.push([route, init.body ? JSON.parse(init.body) : null, init.headers?.['x-rssd-csrf']])
+    if (route === 'session') return reply(200, { csrf: 'csrf-1', signedIn: true, account: { email: 'reader@mail.example' }, registration: true })
+    if (route === 'authorize/check') return JSON.parse(init.body).clientId === 'ime' ? reply(201, { client: { id: 'ime', name: '输入法' }, signedIn: true, account: { email: 'reader@mail.example' } }) : reply(400, { error: { code: 'account_client_unknown', message: '这个应用没有在本站登记' } })
+    return reply(201, { callback: 'xsime://sign-in?code=rssd_code_x&state=s' })
+  })
+  await account.load()
+  const request = { clientId: 'ime', redirectUri: 'xsime://sign-in', codeChallenge: 'c'.repeat(43), codeChallengeMethod: 'S256', state: 'state-0123456789' }
+  assert.deepEqual((await account.authorizeCheck(request)).client, { id: 'ime', name: '输入法' })
+  assert.deepEqual(await account.authorize(request), { callback: 'xsime://sign-in?code=rssd_code_x&state=s' })
+  // 拿授权码的应答里没有登录状态，页面仍然是已登录
+  assert.deepEqual(account.getState(), { status: 'ready', signedIn: true, email: 'reader@mail.example', registration: true })
+  assert.deepEqual(calls.at(-1), ['authorize', request, 'csrf-1'])
+  await assert.rejects(account.authorizeCheck({ ...request, clientId: 'other' }), { code: 'account_client_unknown' })
+})
