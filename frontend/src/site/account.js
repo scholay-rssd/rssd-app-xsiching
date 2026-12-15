@@ -4,16 +4,19 @@
 // 页面里只有「是否已登录、是哪个邮箱」。密码只在提交时经过页面，不保存。
 //
 //   GET  /api/account/session          发访客 cookie，返回 CSRF 值、是否已登录、是否开放注册
-//   POST /api/account/register         { email, password }      注册并登录
+//   POST /api/account/email-code       { email, purpose }       寄六位验证码（purpose：register 或 reset）
+//   POST /api/account/register         { email, password, code? }  注册并登录；开了邮箱验证码时要带 code
 //   POST /api/account/sign-in          { email, password }
 //   POST /api/account/sign-out
 //   POST /api/account/password         { current, password }    改密码，其他地方的登录全部退出
 //   POST /api/account/password/reset   { code, password }       用站长给的重置码设新密码
+//                                      { email, code, password }  用邮件里的验证码设新密码
 //   POST /api/account/authorize/check  客户端应用请求登录时，问清是哪个应用
 //   POST /api/account/authorize        已登录的用户同意，返回带授权码的回跳地址
 //
 // 登录后会话 cookie（HttpOnly）由浏览器带着，/api/ai 那边据此按账号计每日次数。
-// 现在不发邮件：邮箱不验证，忘记密码要找站长拿一次性的重置码。
+// 站点开了邮箱验证码（session 里 emailCodes 为真）时，注册和找回密码都先寄验证码到邮箱；
+// 没开时邮箱不验证，忘记密码要找站长拿一次性的重置码（开了也仍可用）。
 import { useSyncExternalStore } from 'react'
 
 const BASE = '/api/account/'
@@ -22,7 +25,7 @@ const OFF_CODES = new Set(['service_unavailable', 'not_found'])
 
 export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(...args)) {
   // status: loading 读取中 / ready 可用 / off 本站未开放 / error 暂时连不上
-  let state = { status: 'loading', signedIn: false, email: null, registration: false }
+  let state = { status: 'loading', signedIn: false, email: null, registration: false, emailCodes: false }
   let csrf = null
   let opening = null
   const listeners = new Set()
@@ -63,7 +66,7 @@ export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(..
         return state
       }
       csrf = data.csrf
-      set({ status: 'ready', signedIn: Boolean(data.signedIn), email: data.account?.email || null, registration: Boolean(data.registration) })
+      set({ status: 'ready', signedIn: Boolean(data.signedIn), email: data.account?.email || null, registration: Boolean(data.registration), emailCodes: Boolean(data.emailCodes) })
       return state
     })()
     return opening
@@ -111,11 +114,14 @@ export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(..
     subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener) },
     load: () => opening || open(),
     reload: open,
-    register: (email, password) => post('register', { email, password }),
+    // 寄验证码；应答是 { sent, expiresIn }。找回密码时不论邮箱有没有注册，应答都一样
+    sendCode: (email, purpose) => call('email-code', { email, purpose }),
+    register: (email, password, code) => post('register', code ? { email, password, code } : { email, password }),
     signIn: (email, password) => post('sign-in', { email, password }),
     signOut: () => post('sign-out'),
     changePassword: (current, password) => post('password', { current, password }),
     resetPassword: (code, password) => post('password/reset', { code, password }),
+    resetPasswordByMail: (email, code, password) => post('password/reset', { email, code, password }),
     // 客户端应用（输入法、手机应用）借本站登录：先问清是谁在请求，用户同意后拿到带授权码的回跳地址
     authorizeCheck: (request) => call('authorize/check', request),
     authorize: (request) => call('authorize', request),
