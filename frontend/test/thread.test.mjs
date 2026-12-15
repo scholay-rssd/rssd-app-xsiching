@@ -10,9 +10,7 @@ import {
   applyEvent,
   askReceipt,
   emptyThread,
-  isNearBottom,
   replayConversation,
-  shouldFollow,
   splitAskAnswer,
   startTurn,
 } from '../src/stage/lib/thread.js'
@@ -297,33 +295,4 @@ test('appendSay：sep 才空行，同段连读', () => {
   assert.equal(appendSay('一', { text: '二' }), '一二')
   assert.equal(appendSay('一', { text: '二', sep: true }), '一\n\n二')
   assert.equal(appendSay('一', { text: '   ' }), '一', '空句不该产生空段')
-})
-
-// ── 跟随滚动 ─────────────────────────────────────────────────
-//
-// 这两个判断是缘主抱怨「流式时一直在跳」之后抽出来的。跳动的来源不是文字本身，
-// 是滚动：打字机 18ms 一次 setState，而跟随挂在 messages 上，于是一秒 55 次
-// scrollTo 跟正在重排的文本抢同一帧。
-
-test('内容没长高就不跟随——逐字追加时绝大多数帧行数不变', () => {
-  assert.equal(shouldFollow(1200, 1200), false, '高度没变还滚，就是在跟文本重排抢帧')
-  assert.equal(shouldFollow(1229, 1200), true, '换行了（+1 行）才该滚')
-  // 内容变短也要跟（撤回一个 round 之后正文会缩），否则会卡在半空
-  assert.equal(shouldFollow(900, 1200), true)
-})
-
-test('贴底判定留 80px 余量——打字机每帧都在顶高，严格贴底会误判成上滑', () => {
-  // 正好贴底
-  assert.equal(isNearBottom({ scrollHeight: 1000, scrollTop: 600, clientHeight: 400 }), true)
-  // 差 29px（刚长出一行还没滚）：仍算贴底，跟随不该断
-  assert.equal(isNearBottom({ scrollHeight: 1029, scrollTop: 600, clientHeight: 400 }), true)
-  // 缘主真的上滑了 300px：停止跟随
-  assert.equal(isNearBottom({ scrollHeight: 1000, scrollTop: 300, clientHeight: 400 }), false)
-  // 阈值边界：差 80 不算贴底，差 79 算
-  assert.equal(isNearBottom({ scrollHeight: 1080, scrollTop: 600, clientHeight: 400 }), false)
-  assert.equal(isNearBottom({ scrollHeight: 1079, scrollTop: 600, clientHeight: 400 }), true)
-})
-
-test('短内容（不满一屏）永远算贴底——否则新一轮的回答一出现就判成「缘主在回看」', () => {
-  assert.equal(isNearBottom({ scrollHeight: 300, scrollTop: 0, clientHeight: 400 }), true)
 })

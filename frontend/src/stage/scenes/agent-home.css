@@ -2226,7 +2226,6 @@
   z-index: 3;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-behavior: smooth;
   -webkit-mask-image: linear-gradient(transparent 0, #000 48px, #000 calc(100% - 18px), transparent);
   mask-image: linear-gradient(transparent 0, #000 48px, #000 calc(100% - 18px), transparent);
 }
@@ -6433,14 +6432,14 @@
   }
 }
 
-/* 缘主上滑回看时出现：流式期间不再无条件把视口拽回底部（见 stickToBottom），
-   但也不能让他找不回最新那句。压在对话区右下、输入区上方。 */
+/* 下面还有没看到的内容时出现（见 lib/useThreadFollow.js）。居中浮在输入区上沿。 */
 .agh-backtolatest {
   position: absolute;
-  right: 18px;
-  bottom: 130px;
+  left: 50%;
+  bottom: 18px;
   z-index: 6;
-  padding: 7px 14px;
+  transform: translateX(-50%);
+  padding: 9px 18px;
   border: 1px solid rgba(198, 168, 106, 0.42);
   border-radius: 999px;
   background: rgba(24, 20, 16, 0.82);
@@ -6451,17 +6450,9 @@
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
+.agh-composer-wrap > .agh-backtolatest { bottom: calc(100% + 10px); }
 .agh-backtolatest:hover { border-color: rgba(198, 168, 106, 0.7); }
 .agh-backtolatest:focus-visible { outline: 2px solid rgba(198, 168, 106, 0.9); outline-offset: 2px; }
-
-/* 流式期间关掉平滑滚动：打字机每帧都在把内容顶高，一帧一次平滑滚动会互相打断，
-   看着像在抖。用 class 而不是 scrollTo 的 behavior:'instant'——后者 Safari 15.4
-   才支持，低于本项目构建目标，不认识它的内核会抛 TypeError 把跟随整个打没。 */
-/* 流式期间曾经挂 .agh-thread--instant 关掉平滑滚动，因为那时是每帧都滚
-   （打字机 18ms 一帧，一秒 55 次平滑滚动互相打断，看着像在抖）。
-   现在跟随只在**行数真的变了**时触发，平滑滚动反而是消除跳动感的那一半：
-   换行带来的 29px 位移滑过去，而不是瞬移。类留着但不再有人加，
-   删掉是为了不让下一个人以为流式还在走瞬时那条路。 */
 
 /* 正在流式的那一段：把重排关在气泡里。
    逐字追加会不断触发布局计算，contain 让浏览器知道这块的尺寸变化
