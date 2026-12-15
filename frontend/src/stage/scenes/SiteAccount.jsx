@@ -17,26 +17,62 @@ function Field({ label, ...input }) {
   )
 }
 
-// 登录、注册、用重置码设新密码：三张表单共用一个壳，各自提交到一处。
-function SignedOut({ registration }) {
-  const [mode, setMode] = useState('signIn') // signIn | register | reset
+// 「寄驗證碼」按鈕：寄出後一分鐘內不能再寄（服務端也這樣限）。
+function SendCode({ email, purpose, onSent, onError }) {
+  const [wait, setWait] = useState(0)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!wait) return undefined
+    const timer = setTimeout(() => setWait((left) => left - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [wait])
+  const send = async () => {
+    if (busy || wait) return
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { onError('請先填寫正確的信箱'); return }
+    setBusy(true); onError('')
+    try {
+      await siteAccount.sendCode(email.trim(), purpose)
+      setWait(60)
+      onSent()
+    } catch (failure) {
+      onError(failure.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <button type="button" className="st-acct-btn st-acct-btn-slim st-acct-code-send" onClick={send} disabled={busy || wait > 0}>
+      {busy ? '寄送中…' : wait ? `${wait} 秒後可重寄` : '寄驗證碼'}
+    </button>
+  )
+}
+
+// 登录、注册、找回密码：几张表单共用一个壳，各自提交到一处。
+// 站点开了邮箱验证码（emailCodes）时，注册和找回密码都要先收信里的六位数；
+// 站长给的重置码始终可用（owner 这一种）。
+function SignedOut({ registration, emailCodes }) {
+  const [mode, setMode] = useState('signIn') // signIn | register | reset | owner
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  // 没开邮箱验证码时，「忘記密碼」就是用站长的重置码
+  const resetMode = emailCodes ? 'reset' : 'owner'
+  const mailed = emailCodes && (mode === 'register' || mode === 'reset')
 
-  const go = (next) => { setMode(next); setError(''); setNotice(''); setPassword('') }
+  const go = (next) => { setMode(next); setError(''); setNotice(''); setPassword(''); setCode('') }
   const submit = async (event) => {
     event.preventDefault()
     if (busy) return
     setBusy(true); setError(''); setNotice('')
     try {
-      if (mode === 'register') await siteAccount.register(email, password)
+      if (mode === 'register') await siteAccount.register(email.trim(), password, emailCodes ? code.trim() : undefined)
       else if (mode === 'signIn') await siteAccount.signIn(email, password)
       else {
-        await siteAccount.resetPassword(code.trim(), password)
+        if (mode === 'reset') await siteAccount.resetPasswordByMail(email.trim(), code.trim(), password)
+        else await siteAccount.resetPassword(code.trim(), password)
         setCode(''); setPassword(''); setMode('signIn')
         setNotice('新密碼已設定，請用它登入。')
       }
@@ -47,27 +83,42 @@ function SignedOut({ registration }) {
     }
   }
 
-  const title = { signIn: '登入', register: '註冊', reset: '用重置碼設定新密碼' }[mode]
-  const action = { signIn: '登入', register: '註冊並登入', reset: '設定新密碼' }[mode]
+  const title = { signIn: '登入', register: '註冊', reset: '找回密碼', owner: '用重置碼設定新密碼' }[mode]
+  const action = { signIn: '登入', register: '註冊並登入', reset: '設定新密碼', owner: '設定新密碼' }[mode]
   return (
     <section className="st-acct-card">
       <h3 className="st-acct-card-title">{title}</h3>
-      {mode === 'register' && (
+      {mode === 'register' && !emailCodes && (
         <p className="st-acct-card-note">信箱只用來登入，本站不會寄信給你，也不會驗證它。請記好密碼。</p>
       )}
+      {mode === 'register' && emailCodes && (
+        <p className="st-acct-card-note">我們會寄一封帶六位驗證碼的信到你的信箱，收到後填在下面。信箱也用來找回密碼。</p>
+      )}
       {mode === 'reset' && (
+        <p className="st-acct-card-note">填寫註冊時用的信箱，我們會寄一封帶六位驗證碼的信過去。驗證碼 15 分鐘內有效。</p>
+      )}
+      {mode === 'owner' && (
         <p className="st-acct-card-note">忘記密碼時，請到<a className="st-acct-link" href="/guestbook/">留言板</a>聯絡站長取得重置碼。重置碼 24 小時內有效，只能用一次。</p>
       )}
       <form className="st-acct-form" onSubmit={submit}>
-        {mode !== 'reset' && (
+        {mode !== 'owner' && (
           <Field label="信箱" type="email" name="email" autoComplete="email" required maxLength={254}
             value={email} onChange={(event) => setEmail(event.target.value)} />
         )}
-        {mode === 'reset' && (
+        {mailed && (
+          <div className="st-acct-code">
+            <Field label="驗證碼" type="text" name="code" inputMode="numeric" autoComplete="one-time-code" required
+              pattern="\d{6}" maxLength={6} spellCheck={false} placeholder="六位數字"
+              value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} />
+            <SendCode email={email} purpose={mode} onError={setError}
+              onSent={() => setNotice(mode === 'reset' ? '如果這個信箱已註冊，驗證碼已寄出。沒收到請看看垃圾郵件。' : '驗證碼已寄出，請查收信箱。沒收到請看看垃圾郵件。')} />
+          </div>
+        )}
+        {mode === 'owner' && (
           <Field label="重置碼" type="text" name="code" autoComplete="off" required spellCheck={false}
             value={code} onChange={(event) => setCode(event.target.value)} />
         )}
-        <Field label={mode === 'signIn' ? '密碼' : '密碼（至少 8 個字元）'} type="password" name="password" required
+        <Field label={mode === 'signIn' ? '密碼' : (mode === 'register' ? '密碼（至少 8 個字元）' : '新密碼（至少 8 個字元）')} type="password" name="password" required
           minLength={mode === 'signIn' ? undefined : 8} maxLength={200}
           autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
           value={password} onChange={(event) => setPassword(event.target.value)} />
@@ -80,7 +131,8 @@ function SignedOut({ registration }) {
       <p className="st-acct-card-note">
         {mode !== 'signIn' && <button type="button" className="st-acct-link" onClick={() => go('signIn')}>已有帳號，去登入</button>}
         {mode === 'signIn' && registration && <button type="button" className="st-acct-link" onClick={() => go('register')}>還沒有帳號，去註冊</button>}
-        {mode === 'signIn' && <>　<button type="button" className="st-acct-link" onClick={() => go('reset')}>忘記密碼</button></>}
+        {mode === 'signIn' && <>　<button type="button" className="st-acct-link" onClick={() => go(resetMode)}>忘記密碼</button></>}
+        {mode === 'reset' && <>　<button type="button" className="st-acct-link" onClick={() => go('owner')}>我有站長給的重置碼</button></>}
       </p>
     </section>
   )
@@ -227,7 +279,7 @@ function Authorize({ request, account }) {
     return (
       <>
         <section className="st-acct-card"><p className="st-acct-lead">「{client.name}」想用你在本站的帳號登入。請先登入，再決定是否同意。</p></section>
-        <SignedOut registration={account.registration} />
+        <SignedOut registration={account.registration} emailCodes={account.emailCodes} />
       </>
     )
   }
@@ -284,7 +336,7 @@ export default function SiteAccount() {
             <button type="button" className="st-acct-btn" onClick={() => siteAccount.reload()}>再試一次</button>
           </section>
         )}
-        {account.status === 'ready' && !account.signedIn && <SignedOut registration={account.registration} />}
+        {account.status === 'ready' && !account.signedIn && <SignedOut registration={account.registration} emailCodes={account.emailCodes} />}
         {account.status === 'ready' && account.signedIn && <SignedIn email={account.email} />}
       </main>
     </section>
