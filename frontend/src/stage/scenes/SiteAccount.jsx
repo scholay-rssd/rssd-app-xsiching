@@ -50,14 +50,16 @@ function SendCode({ email, purpose, onSent, onError }) {
 // 登录、注册、找回密码：几张表单共用一个壳，各自提交到一处。
 // 站点开了邮箱验证码（emailCodes）时，注册和找回密码都要先收信里的六位数；
 // 站长给的重置码始终可用（owner 这一种）。
-function SignedOut({ registration, emailCodes }) {
+function SignedOut({ registration, emailCodes, farewell = '' }) {
   const [mode, setMode] = useState('signIn') // signIn | register | reset | owner
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(farewell)
+  // 注销时账号状态先变成未登录，这句交代随后才到
+  useEffect(() => { if (farewell) setNotice(farewell) }, [farewell])
   // 没开邮箱验证码时，「忘記密碼」就是用站长的重置码
   const resetMode = emailCodes ? 'reset' : 'owner'
   const mailed = emailCodes && (mode === 'register' || mode === 'reset')
@@ -182,7 +184,47 @@ function ChangePassword() {
   )
 }
 
-function SignedIn({ email }) {
+// 注销账号：先说清后果（立即永久删除、共用这个账号的站点和应用都不能再用），再输密码确认。
+// 问卦记录和档案本来就只在这个浏览器里，不受影响。
+function DeleteAccount({ onDeleted }) {
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const submit = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true); setError('')
+    try {
+      await siteAccount.deleteAccount(password)
+      onDeleted('帳號已註銷。')
+    } catch (failure) {
+      setError(failure.message); setBusy(false)
+    }
+  }
+
+  return (
+    <section className="st-acct-card st-acct-danger">
+      <h3 className="st-acct-card-title">註銷帳號</h3>
+      {!open && <button type="button" className="st-acct-btn st-acct-btn-danger st-acct-btn-block" onClick={() => setOpen(true)}>註銷帳號</button>}
+      {open && (
+        <form className="st-acct-form" onSubmit={submit}>
+          <p className="st-acct-card-note">註銷後，這個帳號會立即永久刪除，無法恢復：所有共用這個帳號的網站和應用都不能再用它登入，已登入的裝置和應用也會全部退出。同一個信箱之後可以重新註冊，但那是一個新帳號。這個瀏覽器裡的問卦記錄不受影響。</p>
+          <Field label="輸入密碼確認" type="password" name="password" autoComplete="current-password" required maxLength={200}
+            value={password} onChange={(event) => setPassword(event.target.value)} />
+          {error && <p className="st-acct-error" role="alert">{error}</p>}
+          <button type="submit" className="st-acct-btn st-acct-btn-danger st-acct-btn-block" disabled={busy}>
+            {busy ? '請稍候…' : '永久註銷帳號'}
+          </button>
+          <button type="button" className="st-acct-btn st-acct-btn-block" onClick={() => { setOpen(false); setPassword(''); setError('') }} disabled={busy}>取消</button>
+        </form>
+      )}
+    </section>
+  )
+}
+
+function SignedIn({ email, onDeleted }) {
   const [allowance, setAllowance] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -221,6 +263,7 @@ function SignedIn({ email }) {
       </section>
       {error && <p className="st-acct-error" role="alert">{error}</p>}
       <ChangePassword />
+      <DeleteAccount onDeleted={onDeleted} />
     </>
   )
 }
@@ -297,6 +340,8 @@ function Authorize({ request, account }) {
 
 export default function SiteAccount() {
   const account = useSiteAccount()
+  // 注销之后回到登录表单时，给一句交代
+  const [farewell, setFarewell] = useState('')
   // 只在 /account/authorize 这个地址上才把参数当成登录请求
   const [request] = useState(() => (/\/account\/authorize\/?$/.test(window.location.pathname) ? clientRequest(window.location.search) : null))
   const asked = /\/account\/authorize\/?$/.test(window.location.pathname)
@@ -336,8 +381,8 @@ export default function SiteAccount() {
             <button type="button" className="st-acct-btn" onClick={() => siteAccount.reload()}>再試一次</button>
           </section>
         )}
-        {account.status === 'ready' && !account.signedIn && <SignedOut registration={account.registration} emailCodes={account.emailCodes} />}
-        {account.status === 'ready' && account.signedIn && <SignedIn email={account.email} />}
+        {account.status === 'ready' && !account.signedIn && <SignedOut registration={account.registration} emailCodes={account.emailCodes} farewell={farewell} />}
+        {account.status === 'ready' && account.signedIn && <SignedIn email={account.email} onDeleted={setFarewell} />}
       </main>
     </section>
   )

@@ -39,6 +39,12 @@ function server({ off = false, registration = true, emailCodes = false } = {}) {
       state.accounts.set(state.signedIn, body.password)
       return reply(201, { signedIn: true, account: { email: state.signedIn } })
     }
+    if (route === 'delete') {
+      if (!state.signedIn) return refuse(401, 'account_sign_in_required', '请先登录')
+      if (state.accounts.get(state.signedIn) !== body.password) return refuse(403, 'account_wrong_password', '密码不正确')
+      state.accounts.delete(state.signedIn); state.signedIn = null
+      return reply(201, { deleted: true, signedIn: false, account: null })
+    }
     if (route === 'password/reset' && body.email) {
       if (state.codes.get('reset:' + body.email) !== body.code) return refuse(403, 'account_email_code_invalid', '验证码不正确或已过期')
       state.accounts.set(body.email, body.password); state.signedIn = null
@@ -162,4 +168,15 @@ test('没开邮箱验证码：注册不带 code 字段，寄码会被拒绝', as
   await account.register('reader@mail.example', 'long enough', undefined)
   assert.deepEqual(calls.at(-1)[2], { email: 'reader@mail.example', password: 'long enough' })
   await assert.rejects(account.sendCode('x@mail.example', 'register'), { code: 'account_email_codes_off' })
+})
+
+test('注销账号要再输密码；成功后即为未登录，这个邮箱也登不进了', async () => {
+  const { fetchImpl, calls } = server(), account = createAccountClient(fetchImpl)
+  await account.register('reader@mail.example', 'long enough')
+  await assert.rejects(account.deleteAccount('wrong'), (error) => error.code === 'account_wrong_password')
+  assert.equal(account.getState().signedIn, true)
+  await account.deleteAccount('long enough')
+  assert.deepEqual(calls.at(-1), ['POST', 'delete', { password: 'long enough' }, 'csrf-1'])
+  assert.deepEqual(account.getState(), { status: 'ready', signedIn: false, email: null, registration: true, emailCodes: false })
+  await assert.rejects(account.signIn('reader@mail.example', 'long enough'), (error) => error.code === 'account_sign_in_failed')
 })

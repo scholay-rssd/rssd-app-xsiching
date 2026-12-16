@@ -11,6 +11,7 @@
 //   POST /api/account/password         { current, password }    改密码，其他地方的登录全部退出
 //   POST /api/account/password/reset   { code, password }       用站长给的重置码设新密码
 //                                      { email, code, password }  用邮件里的验证码设新密码
+//   POST /api/account/delete           { password }             注销账号：账号池里共用它的站点和应用都不能再用
 //   POST /api/account/authorize/check  客户端应用请求登录时，问清是哪个应用
 //   POST /api/account/authorize        已登录的用户同意，返回带授权码的回跳地址
 //
@@ -122,6 +123,8 @@ export function createAccountClient(fetchImpl = (...args) => globalThis.fetch(..
     changePassword: (current, password) => post('password', { current, password }),
     resetPassword: (code, password) => post('password/reset', { code, password }),
     resetPasswordByMail: (email, code, password) => post('password/reset', { email, code, password }),
+    // 注销账号，要再输一次密码。账号属于账号池，共用这个池的站点和应用都随之失去它；应答后即为未登录
+    deleteAccount: (password) => post('delete', { password }),
     // 客户端应用（输入法、手机应用）借本站登录：先问清是谁在请求，用户同意后拿到带授权码的回跳地址
     authorizeCheck: (request) => call('authorize/check', request),
     authorize: (request) => call('authorize', request),
