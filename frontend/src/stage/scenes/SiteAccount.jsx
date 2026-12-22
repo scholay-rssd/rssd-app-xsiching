@@ -3,7 +3,7 @@
 // 另两个构建用的是 Account.jsx，那一页管的是手机号、微信、指纹和已登录设备，
 // 都是原后端的东西；网站版没有那个后端，所以这里是单独的一页，只做本站真有的事。
 import { useEffect, useState } from 'react'
-import { siteAccount, useSiteAccount } from '../../site/account.js'
+import { PLATFORMS, accountName, platformStart, siteAccount, takeSignInError, useSiteAccount } from '../../site/account.js'
 import './account.css'
 
 const AI_SESSION = '/api/ai/session'
@@ -50,13 +50,20 @@ function SendCode({ email, purpose, onSent, onError }) {
 // 登录、注册、找回密码：几张表单共用一个壳，各自提交到一处。
 // 站点开了邮箱验证码（emailCodes）时，注册和找回密码都要先收信里的六位数；
 // 站长给的重置码始终可用（owner 这一种）。
-function SignedOut({ registration, emailCodes, farewell = '' }) {
+// 去第三方平台登录（或绑定）的入口：一个普通链接，指向本站自己的地址，页面不加载那个平台的任何东西。
+function PlatformLinks({ providers, verb }) {
+  return providers.map((id) => (
+    <a key={id} className="st-acct-btn st-acct-btn-block st-acct-btn-link" href={platformStart(id, window.location)}>{verb} {PLATFORMS[id]}{verb === '用' ? ' 登入' : ''}</a>
+  ))
+}
+
+function SignedOut({ registration, emailCodes, providers = [], failed = '', farewell = '' }) {
   const [mode, setMode] = useState('signIn') // signIn | register | reset | owner
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(failed)
   const [notice, setNotice] = useState(farewell)
   // 注销时账号状态先变成未登录，这句交代随后才到
   useEffect(() => { if (farewell) setNotice(farewell) }, [farewell])
@@ -130,6 +137,12 @@ function SignedOut({ registration, emailCodes, farewell = '' }) {
           {busy ? '請稍候…' : action}
         </button>
       </form>
+      {providers.length > 0 && (mode === 'signIn' || mode === 'register') && (
+        <div className="st-acct-others">
+          <PlatformLinks providers={providers} verb="用" />
+          <p className="st-acct-card-note">{registration ? '第一次這樣登入會為你建立一個本站帳號，不用另設密碼。' : '本站暫未開放註冊，只有已經綁定過的帳號能這樣登入。'}</p>
+        </div>
+      )}
       <p className="st-acct-card-note">
         {mode !== 'signIn' && <button type="button" className="st-acct-link" onClick={() => go('signIn')}>已有帳號，去登入</button>}
         {mode === 'signIn' && registration && <button type="button" className="st-acct-link" onClick={() => go('register')}>還沒有帳號，去註冊</button>}
@@ -184,23 +197,92 @@ function ChangePassword() {
   )
 }
 
+// 第三方登录建的账号没有邮箱和密码：那边的账号用不了时，这个账号也进不来。补上之后两种方式都能登录。
+function SetCredentials({ emailCodes, platforms }) {
+  const [open, setOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const submit = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      // 成功后账号有了邮箱，这张卡片随之换成「密碼」
+      await siteAccount.setCredentials(email.trim(), password, emailCodes ? code.trim() : undefined)
+    } catch (failure) {
+      setError(failure.message); setBusy(false)
+    }
+  }
+
+  return (
+    <section className="st-acct-card">
+      <h3 className="st-acct-card-title">信箱和密碼</h3>
+      <p className="st-acct-card-note">這個帳號現在只能用 {platforms} 登入。那邊的帳號用不了的時候，這個帳號也進不來，站長也沒有辦法幫你找回。設定信箱和密碼後，兩種方式都能登入。</p>
+      {!open && <button type="button" className="st-acct-btn st-acct-btn-block" onClick={() => setOpen(true)}>設定信箱和密碼</button>}
+      {open && (
+        <form className="st-acct-form" onSubmit={submit}>
+          <Field label="信箱" type="email" name="email" autoComplete="email" required maxLength={254}
+            value={email} onChange={(event) => setEmail(event.target.value)} />
+          {emailCodes && (
+            <div className="st-acct-code">
+              <Field label="驗證碼" type="text" name="code" inputMode="numeric" autoComplete="one-time-code" required
+                pattern="\d{6}" maxLength={6} spellCheck={false} placeholder="六位數字"
+                value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} />
+              <SendCode email={email} purpose="register" onError={setError} onSent={() => setNotice('驗證碼已寄出，請查收信箱。沒收到請看看垃圾郵件。')} />
+            </div>
+          )}
+          <Field label="密碼（至少 8 個字元）" type="password" name="password" autoComplete="new-password" required minLength={8} maxLength={200}
+            value={password} onChange={(event) => setPassword(event.target.value)} />
+          {notice && <p className="st-acct-hint" role="status">{notice}</p>}
+          {error && <p className="st-acct-error" role="alert">{error}</p>}
+          <button type="submit" className="st-acct-btn st-acct-btn-primary st-acct-btn-block" disabled={busy}>{busy ? '請稍候…' : '設定'}</button>
+          <button type="button" className="st-acct-btn st-acct-btn-block" onClick={() => { setOpen(false); setPassword(''); setCode(''); setError(''); setNotice('') }} disabled={busy}>取消</button>
+        </form>
+      )}
+    </section>
+  )
+}
+
+// 已绑定的第三方账号，以及还能绑的。解绑这一版没有。
+function Identities({ identities, providers }) {
+  const open = providers.filter((id) => !identities.some((item) => item.platform === id))
+  if (!identities.length && !open.length) return null
+  return (
+    <section className="st-acct-card">
+      <h3 className="st-acct-card-title">第三方登入</h3>
+      {identities.map((item) => <p key={item.platform} className="st-acct-lead">已綁定 {PLATFORMS[item.platform]}：{item.label}</p>)}
+      {open.length > 0 && <p className="st-acct-card-note">綁定後，用它也能登入這個帳號。綁定後暫時不能解除。</p>}
+      <PlatformLinks providers={open} verb="綁定" />
+    </section>
+  )
+}
+
 // 注销账号：先说清后果（立即永久删除、共用这个账号的站点和应用都不能再用），再输密码确认。
 // 问卦记录和档案本来就只在这个浏览器里，不受影响。
-function DeleteAccount({ onDeleted }) {
+// 没有密码的账号（passwordless）不问密码：服务端只在它刚用第三方登录过的 10 分钟内放行，过了就请它再登录一次。
+function DeleteAccount({ onDeleted, passwordless = false, identities = [] }) {
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [again, setAgain] = useState(false)
 
   const submit = async (event) => {
     event.preventDefault()
     if (busy) return
     setBusy(true); setError('')
     try {
-      await siteAccount.deleteAccount(password)
+      await siteAccount.deleteAccount(passwordless ? undefined : password)
       onDeleted('帳號已註銷。')
     } catch (failure) {
-      setError(failure.message); setBusy(false)
+      if (failure.code === 'account_reauth_required') { setAgain(true); setError('為了確認是你本人，請先重新登入一次，10 分鐘內回到這裡再註銷。') }
+      else setError(failure.message)
+      setBusy(false)
     }
   }
 
@@ -211,20 +293,27 @@ function DeleteAccount({ onDeleted }) {
       {open && (
         <form className="st-acct-form" onSubmit={submit}>
           <p className="st-acct-card-note">註銷後，這個帳號會立即永久刪除，無法恢復：所有共用這個帳號的網站和應用都不能再用它登入，已登入的裝置和應用也會全部退出。同一個信箱之後可以重新註冊，但那是一個新帳號。這個瀏覽器裡的問卦記錄不受影響。</p>
-          <Field label="輸入密碼確認" type="password" name="password" autoComplete="current-password" required maxLength={200}
-            value={password} onChange={(event) => setPassword(event.target.value)} />
+          {passwordless && <p className="st-acct-card-note">之後再用同一個第三方帳號登入，得到的是一個新帳號。</p>}
+          {!passwordless && (
+            <Field label="輸入密碼確認" type="password" name="password" autoComplete="current-password" required maxLength={200}
+              value={password} onChange={(event) => setPassword(event.target.value)} />
+          )}
           {error && <p className="st-acct-error" role="alert">{error}</p>}
+          {again && identities.map((item) => (
+            <a key={item.platform} className="st-acct-btn st-acct-btn-block st-acct-btn-link" href={platformStart(item.platform, window.location)}>重新用 {PLATFORMS[item.platform]} 登入</a>
+          ))}
           <button type="submit" className="st-acct-btn st-acct-btn-danger st-acct-btn-block" disabled={busy}>
             {busy ? '請稍候…' : '永久註銷帳號'}
           </button>
-          <button type="button" className="st-acct-btn st-acct-btn-block" onClick={() => { setOpen(false); setPassword(''); setError('') }} disabled={busy}>取消</button>
+          <button type="button" className="st-acct-btn st-acct-btn-block" onClick={() => { setOpen(false); setPassword(''); setError(''); setAgain(false) }} disabled={busy}>取消</button>
         </form>
       )}
     </section>
   )
 }
 
-function SignedIn({ email, onDeleted }) {
+function SignedIn({ account, failed = '', onDeleted }) {
+  const { email, identities, providers, emailCodes } = account
   const [allowance, setAllowance] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -254,16 +343,17 @@ function SignedIn({ email, onDeleted }) {
       <section className="st-acct-card st-acct-me">
         <span className="st-acct-face" aria-hidden="true">緣</span>
         <span className="st-acct-me-text">
-          <b>{email}</b>
+          <b>{accountName(account)}</b>
           <small>{allowance ? `今日可問 ${allowance.limit} 次，還剩 ${allowance.remaining} 次` : '已登入'}</small>
         </span>
         <button type="button" className="st-acct-btn st-acct-btn-slim" onClick={signOut} disabled={busy}>
           {busy ? '請稍候…' : '退出'}
         </button>
       </section>
-      {error && <p className="st-acct-error" role="alert">{error}</p>}
-      <ChangePassword />
-      <DeleteAccount onDeleted={onDeleted} />
+      {(error || failed) && <p className="st-acct-error" role="alert">{error || failed}</p>}
+      {email ? <ChangePassword /> : <SetCredentials emailCodes={emailCodes} platforms={identities.map((item) => PLATFORMS[item.platform]).join('、') || '第三方帳號'} />}
+      <Identities identities={identities} providers={providers} />
+      <DeleteAccount onDeleted={onDeleted} passwordless={!email} identities={identities} />
     </>
   )
 }
@@ -283,7 +373,7 @@ export function clientRequest(search) {
 
 // 一个客户端应用请求用本站账号登录。先向服务端问清是哪个应用（没登记的应用到此为止，不会跳走），
 // 用户同意后才拿授权码，再跳回应用自己的地址。
-function Authorize({ request, account }) {
+function Authorize({ request, account, failed = '' }) {
   const [client, setClient] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -322,14 +412,14 @@ function Authorize({ request, account }) {
     return (
       <>
         <section className="st-acct-card"><p className="st-acct-lead">「{client.name}」想用你在本站的帳號登入。請先登入，再決定是否同意。</p></section>
-        <SignedOut registration={account.registration} emailCodes={account.emailCodes} />
+        <SignedOut registration={account.registration} emailCodes={account.emailCodes} providers={account.providers} failed={failed} />
       </>
     )
   }
   return (
     <section className="st-acct-card">
       <h3 className="st-acct-card-title">「{client.name}」請求登入</h3>
-      <p className="st-acct-lead">同意後，「{client.name}」可以用 <b>{account.email}</b> 這個帳號使用本站的服務（例如問卦的每日次數）。它看不到你的密碼。</p>
+      <p className="st-acct-lead">同意後，「{client.name}」可以用 <b>{accountName(account)}</b> 這個帳號使用本站的服務（例如問卦的每日次數）。它看不到你的密碼。</p>
       <p className="st-acct-card-note">如果你沒有在那個應用裡點過登入，請選取消。</p>
       {error && <p className="st-acct-error" role="alert">{error}</p>}
       <button type="button" className="st-acct-btn st-acct-btn-primary st-acct-btn-block" onClick={agree} disabled={busy}>{busy ? '請稍候…' : '同意並回到應用'}</button>
@@ -342,6 +432,8 @@ export default function SiteAccount() {
   const account = useSiteAccount()
   // 注销之后回到登录表单时，给一句交代
   const [farewell, setFarewell] = useState('')
+  // 第三方登录没成时被送回这一页：说一次原因，并把错误码从地址里去掉
+  const [failed] = useState(() => takeSignInError(window.location, window.history))
   // 只在 /account/authorize 这个地址上才把参数当成登录请求
   const [request] = useState(() => (/\/account\/authorize\/?$/.test(window.location.pathname) ? clientRequest(window.location.search) : null))
   const asked = /\/account\/authorize\/?$/.test(window.location.pathname)
@@ -354,7 +446,7 @@ export default function SiteAccount() {
           {account.status === 'loading' && <p className="st-acct-hint" role="status">正在確認登入狀態…</p>}
           {(account.status === 'off' || account.status === 'error') && <section className="st-acct-card"><p className="st-acct-lead">本站暫時無法登入，請稍後再試。</p></section>}
           {account.status === 'ready' && !request && <section className="st-acct-card"><p className="st-acct-error" role="alert">這個登入請求不完整，請回到應用重新開始。</p></section>}
-          {account.status === 'ready' && request && <Authorize request={request} account={account} />}
+          {account.status === 'ready' && request && <Authorize request={request} account={account} failed={failed} />}
         </main>
       </section>
     )
@@ -381,8 +473,8 @@ export default function SiteAccount() {
             <button type="button" className="st-acct-btn" onClick={() => siteAccount.reload()}>再試一次</button>
           </section>
         )}
-        {account.status === 'ready' && !account.signedIn && <SignedOut registration={account.registration} emailCodes={account.emailCodes} farewell={farewell} />}
-        {account.status === 'ready' && account.signedIn && <SignedIn email={account.email} onDeleted={setFarewell} />}
+        {account.status === 'ready' && !account.signedIn && <SignedOut registration={account.registration} emailCodes={account.emailCodes} providers={account.providers} failed={failed} farewell={farewell} />}
+        {account.status === 'ready' && account.signedIn && <SignedIn account={account} failed={failed} onDeleted={setFarewell} />}
       </main>
     </section>
   )
