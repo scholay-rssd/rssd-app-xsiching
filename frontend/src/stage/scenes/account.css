@@ -252,6 +252,9 @@
   box-shadow: 0 6px 16px var(--st-shadow);
 }
 .st-acct-btn:active:not(:disabled) { transform: scale(0.97); }
+/* 去第三方平台登录的入口是链接，长得和按钮一样 */
+.st-acct-btn-link { box-sizing: border-box; text-decoration: none; }
+.st-acct-others { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--st-line); }
 .st-acct-btn:disabled { cursor: not-allowed; opacity: 0.45; }
 .st-acct-btn-slim {
   min-height: 36px;
