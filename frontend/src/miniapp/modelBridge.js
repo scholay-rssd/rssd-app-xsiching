@@ -5,13 +5,15 @@
 //
 //   fetch(`${baseUrl}/chat/completions`, { headers: { authorization: `Bearer ${key}` }, body })
 //
-// 改成 sdk.http.stream('chat', { json: { payload, api_key?, base_url? } })，发给我们自己的
-// 转发端点（backend/app/routers/miniapp.py）。用户自己填了密钥就连同 base_url 一起带上；
-// 没填（密钥位是 PLATFORM_KEY 占位）就不带，由服务器用代付额度。响应的字节流原样
-// 包回一个 Response，适配器的 SSE 解析、重试、错误处理一行不用改。
+// 改成 sdk.http.stream('chat', { json })，发给本站的转发接口 /api/ai/platform/linuxdo/chat
+// （站点转给 RSSD Center，由 Center 核对论坛签名的身份、按论坛用户计每日次数）。请求体和网站版
+// /api/ai/chat 相同，见 relayRequest.js：用户自己填了密钥就连同 base_url 一起带上；没填
+// （密钥位是 PLATFORM_KEY 占位）就不带，由道观代付。响应的字节流原样包回一个 Response，
+// 适配器的 SSE 解析、重试、错误处理一行不用改。
 import { PLATFORM_KEY } from '../local/config.js'
 import { noteModelResponse, noteTransportFailure } from '../local/modelFailure.js'
 import { getPlatform } from './platform.js'
+import { FINAL_LIMITS, relayRequest } from './relayRequest.js'
 
 export const CHAT_ENDPOINT = 'chat'
 const NULL_BODY_STATUS = new Set([101, 204, 205, 304])
@@ -31,11 +33,8 @@ export async function platformModelFetch(input, init = {}) {
     throw new TypeError('模型请求格式不对')
   }
 
-  const body = { payload }
-  if (key && key !== PLATFORM_KEY) {
-    body.api_key = key
-    body.base_url = match[1]
-  }
+  const own = Boolean(key) && key !== PLATFORM_KEY
+  const body = relayRequest(payload, own ? key : null, match[1])
 
   let res
   try {
@@ -57,5 +56,12 @@ export async function platformModelFetch(input, init = {}) {
     return new Response(null, { status, headers: out })
   }
   // 失败时记下错误码，回合失败时由 localApi 翻译给缘主（见 local/modelFailure.js）
-  return noteModelResponse(new Response(res.body, { status, headers: out }))
+  const noted = await noteModelResponse(new Response(res.body, { status, headers: out }))
+  if (noted.status === 429) {
+    const text = await noted.text()
+    let code = null
+    try { code = JSON.parse(text)?.error?.code ?? null } catch { /* 非 JSON：按普通的 429 处理 */ }
+    return new Response(text, { status: FINAL_LIMITS.has(code) ? 403 : 429, headers: noted.headers })
+  }
+  return noted
 }

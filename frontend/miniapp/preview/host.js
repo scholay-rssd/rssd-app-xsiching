@@ -19,9 +19,10 @@
 // 地址栏参数：
 //   ?user=guest            以访客身份打开（默认是已登录的「预览缘主」）
 //   ?chat=ok               模型返回一句固定的话（默认）
-//   ?chat=quota            转发端点答 402 miniapp_quota_exhausted
-//   ?chat=key              转发端点答 402 miniapp_key_required
-//   ?chat=badkey           转发端点答 401 invalid_api_key
+//   ?chat=quota            转发接口答 429 ai_daily_limit（今天的次数用完，或本站不代付）
+//   ?chat=auth             转发接口答 401 platform_auth_failed（论坛的授权没通过）
+//   ?chat=nokey            转发接口答 403 ai_own_key_disabled（本站没开放自带密钥）
+//   ?chat=badkey           转发接口答 401 ai_own_key_rejected（厂商拒绝了用户的密钥）
 //
 // 用法见 miniapp/README.md 的「本地预览」。
 ;(() => {
@@ -93,12 +94,13 @@
 
   function chatResponse(json) {
     const mode = params.get('chat') || 'ok'
-    if (mode === 'quota') return jsonError(402, 'miniapp_quota_exhausted', 'daily free quota used up')
-    if (mode === 'key') return jsonError(402, 'miniapp_key_required', 'no platform quota')
-    if (mode === 'badkey') return jsonError(401, 'invalid_api_key', 'bad key')
+    if (mode === 'quota') return jsonError(429, 'ai_daily_limit', '今天的次数已用完，请明天再来')
+    if (mode === 'auth') return jsonError(401, 'platform_auth_failed', '授权校验没有通过，请刷新页面后再试')
+    if (mode === 'nokey') return jsonError(403, 'ai_own_key_disabled', '本站未开放自带密钥')
+    if (mode === 'badkey') return jsonError(401, 'ai_own_key_rejected', 'Incorrect API key')
     const text = '贫道在此。这是本地预览里假平台给的固定回复，不是真模型。'
     const delta = (d, finish = null) => `data: ${JSON.stringify({
-      id: 'preview', object: 'chat.completion.chunk', model: json?.payload?.model || 'preview',
+      id: 'preview', object: 'chat.completion.chunk', model: json?.model || 'preview',
       choices: [{ index: 0, delta: d, finish_reason: finish }],
     })}\n\n`
     const pieces = [delta({ role: 'assistant', content: '' })]
@@ -200,8 +202,8 @@
           endpoint,
           hasKey: typeof json.api_key === 'string' && json.api_key.length > 0,
           baseUrl: json.base_url || null,
-          model: json.payload?.model,
-          messages: json.payload?.messages?.length,
+          model: json.model,
+          messages: json.messages?.length,
         })
         await delay(60)
         return chatResponse(json)

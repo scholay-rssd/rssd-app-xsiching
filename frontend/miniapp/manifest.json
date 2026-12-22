@@ -15,7 +15,7 @@
   ],
   "endpoints": {
     "chat": {
-      "url": "${MINI_APP_API_ORIGIN}/api/miniapp/v1/chat",
+      "url": "${MINI_APP_API_ORIGIN}/api/ai/platform/linuxdo/chat",
       "method": "POST",
       "auth": "platform"
     }

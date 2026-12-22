@@ -54,17 +54,27 @@ export function trackModelFetch(baseFetch) {
   })
 }
 
-// 微应用转发端点自己的错误码（backend/app/routers/miniapp.py）
+// 微应用：本站转发接口的错误码（RSSD Center 的站点 AI 服务，论坛用户走 /api/ai/platform/linuxdo/chat）。
+// 和网站版是同一套错误码，说法不同：微应用里的人多半有自己的密钥，给得出「填自己的密钥」这条出路
+// （本站没开放自带密钥时，填了会得到 ai_own_key_disabled）。
+const OWN_KEY_HINT = '点右上角的钥匙，填上你自己的千问或 DeepSeek 密钥就能接着问'
 const MINIAPP_TEXT = {
-  miniapp_quota_exhausted: '今天的免费次数用完了。点右上角的钥匙，填上你自己的千问或 DeepSeek 密钥就能接着问，或者明天再来。',
-  miniapp_key_required: '这里没有开放免费次数。点右上角的钥匙，填上你自己的千问或 DeepSeek 密钥，就能开始问了。',
-  miniapp_platform_unavailable: '道观的模型暂时开不了口。可以先点右上角的钥匙，填上你自己的模型密钥。',
-  miniapp_auth_failed: 'linux.do 的授权没有通过，刷新一下页面再试。',
-  miniapp_auth_unavailable: 'linux.do 的授权暂时验不了，稍后再试。',
-  miniapp_rate_limited: '问得太快了，歇一口气再问。',
-  miniapp_bad_endpoint: '这个模型地址不支持。只能用阿里云百炼（compatible-mode）或 DeepSeek 官方地址。',
-  miniapp_bad_key: '密钥格式不对，请点右上角的钥匙检查后重新填写。',
-  miniapp_body_too_large: '这一问附带的内容太大了，换一张小一点的图再试。',
+  ai_daily_limit: `今天的免费次数用完了。${OWN_KEY_HINT}，或者明天再来。`,
+  ai_site_budget: `道观今天的额度用完了。${OWN_KEY_HINT}，或者晚些时候再来。`,
+  ai_rate_limited: '问得太快了，歇一口气再问。',
+  ai_busy: '现在问的人比较多，稍等片刻再问。',
+  platform_auth_failed: 'linux.do 的授权没有通过，刷新一下页面再试。',
+  platform_auth_unavailable: 'linux.do 的授权暂时验不了，稍后再试。',
+  service_unavailable: '道观的转发服务还没开张，请稍后再来。',
+  ai_own_key_disabled: '这里暂时不能用自己的密钥。点右上角的钥匙清除它，改用道观的每日次数。',
+  ai_own_key_endpoint: '这个模型地址道观不支持。点右上角的钥匙换成阿里云百炼（compatible-mode）或 DeepSeek 的官方地址，或清除密钥改用道观的每日次数。',
+  ai_invalid_own_key: '密钥格式不对，请点右上角的钥匙检查后重新填写。',
+  ai_own_key_rejected: '你填的模型密钥被拒绝了。点右上角的钥匙检查一下，或清除它改用道观的每日次数。',
+  ai_request_too_large: '这一问附带的内容太大了，换一张小一点的图，或者新开一卦再问。',
+  ai_request_rejected: '这一问模型没有接。内容太长的话，新开一卦再问。',
+  ai_upstream_unreachable: `道观的模型暂时连不上。可以稍后再试，或者${OWN_KEY_HINT}。`,
+  ai_upstream_error: `道观的模型暂时开不了口。可以稍后再试，或者${OWN_KEY_HINT}。`,
+  ai_upstream_rejected: `道观的模型暂时开不了口。可以稍后再试，或者${OWN_KEY_HINT}。`,
 }
 
 // 网站版：本站 /api/ai 的错误码（RSSD Center 的站点 AI 服务）
@@ -102,7 +112,7 @@ export function describeModelFailure(failure, { miniapp = false, site = false } 
   if (code === 'transport' || status === 0) {
     return miniapp ? '连不上道观的转发服务，请稍后再试。' : '连不上模型服务，请检查网络后再试。'
   }
-  // 转发端点没开张（后端未配置）时是一个不带错误码的 404，别说成「模型名不对」
+  // 站点还没有放行这条路径时是一个不带错误码的 404，别说成「模型名不对」
   if (miniapp && status === 404 && !code) return '道观的转发服务还没开张，请稍后再试。'
   if (BAD_KEY_CODES.has(code) || status === 401 || status === 403) {
     return miniapp

@@ -54,11 +54,19 @@ test('APP：密钥错、欠费、模型不对、限流各有说法，认不出�
 
 test('微应用：转发端点的错误码优先，自带密钥被拒给出改用代付的出路', () => {
   const opts = { miniapp: true }
-  assert.match(describeModelFailure({ status: 402, code: 'miniapp_quota_exhausted' }, opts), /免费次数用完/)
-  assert.match(describeModelFailure({ status: 402, code: 'miniapp_key_required' }, opts), /没有开放免费次数/)
+  assert.match(describeModelFailure({ status: 403, code: 'ai_daily_limit' }, opts), /免费次数用完.*自己的千问或 DeepSeek 密钥/)
+  assert.match(describeModelFailure({ status: 403, code: 'ai_site_budget' }, opts), /额度用完/)
+  assert.match(describeModelFailure({ status: 401, code: 'platform_auth_failed' }, opts), /linux\.do 的授权没有通过/)
+  assert.match(describeModelFailure({ status: 503, code: 'platform_auth_unavailable' }, opts), /暂时验不了/)
+  assert.match(describeModelFailure({ status: 403, code: 'service_unavailable' }, opts), /还没开张/)
+  assert.match(describeModelFailure({ status: 403, code: 'ai_own_key_disabled' }, opts), /暂时不能用自己的密钥/)
+  assert.match(describeModelFailure({ status: 403, code: 'ai_own_key_endpoint' }, opts), /模型地址道观不支持/)
+  assert.match(describeModelFailure({ status: 401, code: 'ai_own_key_rejected' }, opts), /改用道观的每日次数/)
+  assert.match(describeModelFailure({ status: 502, code: 'ai_upstream_error' }, opts), /开不了口/)
+  // 厂商自己的错误码（自带密钥时原样回来）仍然认得
   assert.match(describeModelFailure({ status: 401, code: 'invalid_api_key' }, opts), /改用道观的每日次数/)
   assert.match(describeModelFailure({ status: 404, code: null }, opts), /还没开张/)
   assert.match(describeModelFailure({ status: 0, code: 'transport' }, opts), /转发服务/)
   // 微应用的错误码在 APP 里不会出现，也不该被当成别的说法
-  assert.doesNotMatch(describeModelFailure({ status: 402, code: 'miniapp_quota_exhausted' }) || '', /免费次数/)
+  assert.doesNotMatch(describeModelFailure({ status: 403, code: 'ai_daily_limit' }) || '', /免费次数/)
 })

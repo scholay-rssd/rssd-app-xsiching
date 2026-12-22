@@ -25,7 +25,7 @@
 // 环境变量：
 //   MINI_APP_ID            必填（正式包）。缺省时用占位 ID 并告警，只能用来看包能不能打出来。
 //   MINI_APP_VERSION       x.y.z，缺省取 miniapp/manifest.json 的 version。
-//   MINI_APP_API_ORIGIN    转发端点所在的 HTTPS origin（= 后端 MINIAPP_AUDIENCE）。必填（正式包）。
+//   MINI_APP_API_ORIGIN    转发接口所在的 HTTPS origin（= 本站在 Center 登记的首页地址的 origin）。必填（正式包）。
 //   MINI_APP_FONTS         critical（缺省）| all
 //   MINI_APP_IMAGE_QUALITY WebP 重压的质量，缺省 70；0 = 不重压，用原图
 //   MINI_APP_IMAGE_MAX     图片长边上限（像素），缺省 1440；0 = 不缩
