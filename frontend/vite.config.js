@@ -127,9 +127,33 @@ export default defineConfig({
         order: 'post',
         handler(html, { bundle }) {
           if (!bundle) return html
-          const boot = Object.values(bundle).find((item) => item.moduleIds?.some((id) => id.endsWith('/src/local/boot.jsx')))
-          if (!boot) throw new Error('找不到 src/local/boot.jsx 的产物，预加载写不进入口页')
-          return [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: BASE + boot.fileName }, injectTo: 'head' }]
+          const chunkOf = (path) => {
+            const chunk = Object.values(bundle).find((item) => item.moduleIds?.some((id) => id.endsWith(path)))
+            if (!chunk) throw new Error(`找不到 ${path} 的产物，预加载写不进入口页`)
+            return chunk
+          }
+          // 直接打开黄历：第一屏就要排盘引擎。引擎是一份引出下一份的，逐级去取在慢网上要多等几秒，
+          // 所以这一页让它们和入口脚本一起取。别的页面不取，等首屏之后再说（local/agentLoader.js）
+          const boot = chunkOf('/src/local/boot.jsx').fileName
+          const almanac = new Set()
+          const collect = (file, dynamic) => {
+            const chunk = bundle[file]
+            if (!chunk || chunk.isEntry || file === boot || almanac.has(file)) return
+            almanac.add(file)
+            chunk.imports.forEach((name) => collect(name, dynamic))
+            if (dynamic) chunk.dynamicImports.forEach((name) => collect(name, dynamic))
+          }
+          collect(chunkOf('/src/stage/scenes/Almanac.jsx').fileName, false)
+          collect(chunkOf('/src/local/agentRuntime.js').fileName, true)
+          const files = JSON.stringify([...almanac].map((file) => BASE + file))
+          return [
+            { tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: BASE + boot }, injectTo: 'head' },
+            {
+              tag: 'script',
+              children: `if(/^\\/almanac\\/?$/.test(location.pathname))${files}.forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.fetchPriority='high';l.href=u;document.head.appendChild(l)})`,
+              injectTo: 'head',
+            },
+          ]
         },
       },
     },

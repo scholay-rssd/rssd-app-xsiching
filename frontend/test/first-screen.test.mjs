@@ -53,3 +53,9 @@ test('留白函数写进入口页后仍能独立运行', () => {
 test('React 接手静态首屏时不重播入场动画', () => {
   assert.match(source('stage/scenes/agent-home.css'), /html\[data-shell\] #root > :not\(\[data-shell-root\]\) \.agh-home-hero__line > span \{\s*opacity: 1;\s*animation: none;/)
 })
+
+test('直接打开黄历时，引擎与入口脚本一起取', () => {
+  const config = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8')
+  assert.match(config, /collect\(chunkOf\('\/src\/local\/agentRuntime\.js'\)\.fileName, true\)/)
+  assert.match(config, /almanac[^\n]*location\.pathname/)
+})
