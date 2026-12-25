@@ -7,8 +7,7 @@
 // 走的是和对话同一个模型通道（网站版是本站的 /api/ai，APP 是缘主自己填的密钥）。
 //
 // 图片不落任何服务器：本机没有对象存储，看完就丢，所以也没有「已保存的照片」。
-import { SKILLS_ROOT } from './shims/vfs.js'
-import { initLocalAgent, applyModelConfig } from './agentRuntime.js'
+import { initLocalAgent, applyModelConfig, skillsRoot } from './agentLoader.js'
 import { readModelConfig, hasUsableConfig } from './config.js'
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -16,7 +15,11 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   headers: { 'content-type': 'application/json; charset=utf-8' },
 })
 
-const observe = () => import('../../../agent/src/agent/vision/observe.ts')
+// Agent 的模块都要晚于它的浏览器垫片求值（见 agentRuntime.js），所以先等它
+const observe = async () => {
+  await initLocalAgent()
+  return import('../../../agent/src/agent/vision/observe.ts')
+}
 
 /** 模型通道是否就绪。就绪才谈得上看图。 */
 async function ready() {
@@ -88,7 +91,7 @@ export async function visionAnalyze(form, signal) {
   const mime = sniffMime(bytes)
   if (!mime) return json({ detail: FAILURE[415] }, 415)
   try {
-    const result = await analyzeVision({ purpose, imageBase64: toBase64(bytes), mime }, [SKILLS_ROOT], {}, signal)
+    const result = await analyzeVision({ purpose, imageBase64: toBase64(bytes), mime }, [await skillsRoot()], {}, signal)
     return json({ ...result, data_handling: { ...DATA_HANDLING, agent: result.data_handling } })
   } catch (error) {
     if (signal?.aborted || error?.name === 'AbortError') throw error

@@ -12,6 +12,9 @@ import { initEngines } from '../../../agent/src/data.mjs'
 import { isTrustedDeepSeekEndpoint } from './providerCompat.js'
 import { DEFAULT_BASE_URL, DEFAULT_MODEL, effectiveApiKey } from './config.js'
 
+// 看图（localVision.js）也要用这个目录，经 agentLoader.js 取
+export { SKILLS_ROOT }
+
 const dataFiles = import.meta.glob('../../../docs/knowledge-base/data/*.json', {
   import: 'default',
   eager: true,
