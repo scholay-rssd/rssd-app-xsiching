@@ -27,6 +27,10 @@
 挂到站点上的包用 `npm run build:site` 构建（产物在 `dist-site/`）：入口页由站点在 `/` 和下面这些路径上给出，
 其余文件放在站点的 `/apps/divination/` 下，图片、字体的地址在构建和渲染时补上这个前缀（`src/site/assets.js`）。
 
+`build:site` 最后一步（`site/prerender.mjs`）把首页组件画成 HTML 写进入口页，访客不必等脚本就能看到首页；
+只在直接打开 `/`、没有要接续的对话、显示简体时才显示它。道长智能体和排盘引擎由 `src/local/agentLoader.js`
+在首屏之后取，不要从别处静态引入 `agentRuntime.js`。
+
 网站版占用的路径：`/`、`/codex`、`/almanac`、`/dossier`、`/account`。`/archive` 是站上文章的地址，
 应用不占用，导航里的"文庫"指向它。
 

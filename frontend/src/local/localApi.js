@@ -8,7 +8,7 @@
 //     数据存在本机 localStorage。
 //
 // 前端代码一行不用改：它照常 fetch('/api/...')，只是这次应答的是手机自己。
-import { initLocalAgent, applyModelConfig, runLocalTurn, traceLabel, callEngine } from './agentRuntime.js'
+import { initLocalAgent, applyModelConfig, runLocalTurn, traceLabel, callEngine } from './agentLoader.js'
 import { readModelConfig, hasUsableConfig } from './config.js'
 import { Rhythm, splitDone, stripTags } from './sayStream.js'
 import { compatFetch } from './providerCompat.js'
@@ -490,6 +490,13 @@ function installFetch(handler) {
   }
 }
 
+// 首屏的资源取完、页面空下来再做。Safari 没有 requestIdleCallback，用计时器代替
+function afterFirstScreen(task) {
+  const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(task, { timeout: 2000 }) : setTimeout(task, 300))
+  if (document.readyState === 'complete') idle()
+  else window.addEventListener('load', idle, { once: true })
+}
+
 export function installLocalApi() {
   if (runtime) return runtime
   // 微应用沙箱里原生 fetch 可能被拿掉；那里也用不到它（模型走平台通道），给个会报错的替身
@@ -578,8 +585,10 @@ export function installLocalApi() {
     }
   })
 
-  // 提前加载 Agent，首轮不必再等模块求值
-  initLocalAgent().catch((error) => console.error('[local] Agent 加载失败', error))
+  // 提前加载 Agent，首轮不必再等。网站版要从网上取，让首屏的图片和字体先走
+  const warm = () => initLocalAgent().catch((error) => console.error('[local] Agent 加载失败', error))
+  if (SITE) afterFirstScreen(warm)
+  else warm()
   return runtime
 }
 

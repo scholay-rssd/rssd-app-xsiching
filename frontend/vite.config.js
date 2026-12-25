@@ -120,6 +120,19 @@ export default defineConfig({
     react(MINIAPP ? { jsxImportSource: MINIAPP_JSX } : REBASED ? { jsxImportSource: SITE_JSX } : {}),
     MINIAPP && miniappCssAssets(),
     REBASED && rebasePublicFontCss(),
+    // 网站版：入口脚本要先跑起来才知道还需要 local/boot 那一份，提前写进入口页，省一个来回
+    SITE && {
+      name: 'site-preload-boot',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, { bundle }) {
+          if (!bundle) return html
+          const boot = Object.values(bundle).find((item) => item.moduleIds?.some((id) => id.endsWith('/src/local/boot.jsx')))
+          if (!boot) throw new Error('找不到 src/local/boot.jsx 的产物，预加载写不进入口页')
+          return [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: BASE + boot.fileName }, injectTo: 'head' }]
+        },
+      },
+    },
     {
       name: 'brand-html-slots',
       // 未知占位原样留下：真漏了一个能在产物里一眼看见，好过悄悄变成空串

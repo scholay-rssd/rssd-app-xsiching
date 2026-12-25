@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Camera,
@@ -35,6 +35,7 @@ import {
   sayGlue,
   startTurn,
 } from '../lib/thread.js'
+import { settleHeroRise } from '../lib/heroRise.js'
 import { compressImageFile } from '../lib/compressImage.js'
 import {
   presentationRecord as visionPresentation,
@@ -62,7 +63,6 @@ import {
   prepHistoryMethod,
   prepHistoryTitle,
 } from './home/catalog.js'
-import { ChartSheet } from './home/ChartSheet.jsx'
 import { Message } from './home/Message.jsx'
 import {
   VisionConsentControl,
@@ -72,6 +72,10 @@ import {
   visionReceipt,
 } from './home/VisionComposeSheet.jsx'
 import './agent-home.css'
+
+// 完整盘面（十一种盘的画法）点开才用得到，不进首屏的包
+const loadChartSheet = () => import('./home/ChartSheet.jsx')
+const ChartSheet = lazy(() => loadChartSheet().then((module) => ({ default: module.ChartSheet })))
 
 export default function AgentHome() {
   const { user, ready: authReady, isGuest } = useAuth()
@@ -92,7 +96,8 @@ export default function AgentHome() {
   const { messages, choices, pendingAsk } = thread
   const [draft, setDraft] = useState(linkedPrompt)
   const [streaming, setStreaming] = useState(false)
-  const [loadingHistory, setLoadingHistory] = useState(true)
+  // 没有要接续的对话就直接画首页，不先闪一帧空的对话页
+  const [loadingHistory, setLoadingHistory] = useState(() => Boolean(resumeConvId()))
   const [emotion, setEmotion] = useState('smile')
   const [networkNote, setNetworkNote] = useState('')
   const [visionPurpose, setVisionPurpose] = useState(null)
@@ -1070,6 +1075,10 @@ export default function AgentHome() {
     setDailyGuaAutoReveal(true)
     dailyGuaModal.open()
   }, [dailyGuaModal.open])
+  // 进了对话就先把盘面那份取来，点开时不用等
+  useEffect(() => {
+    if (engaged) loadChartSheet().catch(() => {})
+  }, [engaged])
   const isComposePrep = composerRevealed && !hasUserMessage && !isAwaitingReply
   // 入场动画播完摘掉标记，避免在预备态内切换入口时整屏重演
   useEffect(() => {
@@ -1093,13 +1102,7 @@ export default function AgentHome() {
     const portrait = homeHeroPortraitRef.current
     if (!hero || !portrait) return undefined
 
-    const GAP = 10
-    const measure = () => {
-      const hr = hero.getBoundingClientRect()
-      const pr = portrait.getBoundingClientRect()
-      const rise = Math.max(0, Math.ceil(hr.top - pr.top))
-      hero.style.setProperty('--agh-hero-rise', `${rise + GAP}px`)
-    }
+    const measure = () => settleHeroRise(hero, portrait)
 
     measure()
     const onLoad = () => measure()
@@ -1771,7 +1774,9 @@ export default function AgentHome() {
       )}
 
       {openChart && (
-        <ChartSheet chart={openChart} onClose={() => setOpenChart(null)} />
+        <Suspense fallback={null}>
+          <ChartSheet chart={openChart} onClose={() => setOpenChart(null)} />
+        </Suspense>
       )}
 
       <JadeModal modal={dailyGuaModal} className="agh-daily-gua-dialog" plain>

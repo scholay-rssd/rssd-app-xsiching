@@ -1278,6 +1278,14 @@
   }
 }
 
+/* 网站版的入口页已经画好了首页（site/prerender.mjs），入场动画在那上面播过了；
+   React 接手时直接是终态，不然标题会消失再浮现一遍。 */
+html[data-shell] #root > :not([data-shell-root]) .agh-home,
+html[data-shell] #root > :not([data-shell-root]) .agh-home-hero__line > span {
+  opacity: 1;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .agh-home-hero__line > span {
     opacity: 1;

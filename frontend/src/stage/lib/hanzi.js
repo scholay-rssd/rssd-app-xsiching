@@ -45,7 +45,7 @@ function ensureSimplifiedFont() {
   document.head.appendChild(link)
 }
 
-function toSimplified(text) {
+export function toSimplified(text) {
   let out = ''
   let touched = false
   for (const ch of text) {
