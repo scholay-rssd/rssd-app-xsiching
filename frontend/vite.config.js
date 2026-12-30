@@ -261,7 +261,12 @@ export default defineConfig({
   // 用 VITE_SITE_API 指向 rssd 的本地假服务（scripts/rssd-site-services-mock.mjs）。
   // 本地模式会从仓库根引入 agent/、backend/skills/、docs/ 下的文件，dev 服务器要放行。
   server: {
-    proxy: { '/api': process.env.VITE_SITE_API || 'http://localhost:8000' },
+    proxy: {
+      '/api': process.env.VITE_SITE_API || 'http://localhost:8000',
+      // 手机应用在电脑浏览器里调试登录：本站的登录页也由假服务给（它要加 --account-pages），
+      // 这样登录页和它调的 /api/account 同源。应用自己不占 /account/authorize 这个地址。
+      ...(LOCAL && !SITE && !MINIAPP && process.env.VITE_SITE_API ? { '/account/': process.env.VITE_SITE_API } : {}),
+    },
     fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
   },
 })

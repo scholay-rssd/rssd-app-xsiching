@@ -7,6 +7,7 @@ import {
   BookOpenText,
   CalendarDays,
   KeyRound,
+  UserRound,
   LibraryBig,
   MessageSquareText,
 } from 'lucide-react'
@@ -116,11 +117,14 @@ export default function StageNav({ onWarm }) {
             <button
               type="button"
               className="st-nav-hanzi"
-              aria-label="模型密钥设置"
-              title="模型密钥设置"
+              aria-label={import.meta.env.VITE_MINIAPP === '1' ? '模型密钥设置' : '账号与模型'}
+              title={import.meta.env.VITE_MINIAPP === '1' ? '模型密钥设置' : '账号与模型'}
               onClick={() => window.dispatchEvent(new CustomEvent('xj:open-local-settings'))}
             >
-              <KeyRound size={13} strokeWidth={1.8} aria-hidden="true" />
+              {/* 微应用里这里只管密钥；手机应用里还管登录 */}
+              {import.meta.env.VITE_MINIAPP === '1'
+                ? <KeyRound size={13} strokeWidth={1.8} aria-hidden="true" />
+                : <UserRound size={13} strokeWidth={1.8} aria-hidden="true" />}
             </button>
           </div>
         </header>

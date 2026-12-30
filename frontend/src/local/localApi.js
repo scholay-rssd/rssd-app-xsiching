@@ -9,7 +9,7 @@
 //
 // 前端代码一行不用改：它照常 fetch('/api/...')，只是这次应答的是手机自己。
 import { initLocalAgent, applyModelConfig, runLocalTurn, traceLabel, callEngine } from './agentLoader.js'
-import { readModelConfig, hasUsableConfig } from './config.js'
+import { readModelConfig, hasUsableConfig, getHouse, PLATFORM_KEY } from './config.js'
 import { Rhythm, splitDone, stripTags } from './sayStream.js'
 import { compatFetch } from './providerCompat.js'
 import { platformModelFetch } from '../miniapp/modelBridge.js'
@@ -32,6 +32,8 @@ const ASK_MISMATCH_MSG = '缘主，这一步与贫道案上的仪式对不上号
 const HISTORY_LIMIT = 16
 const MINIAPP = import.meta.env.VITE_MINIAPP === '1'
 const SITE = import.meta.env.VITE_SITE_MODE === '1'
+// 手机应用：登录本站后对话走本站的 /api/ai，也可以填自己的密钥直连（见 config.js 的 setHouse）
+const APP = !MINIAPP && !SITE
 // 微应用 iframe 是不透明源，location.origin 为 "null"，不能拿来当相对地址的基准
 const URL_BASE = 'https://app.invalid'
 const nowIso = () => new Date().toISOString()
@@ -149,7 +151,12 @@ function streamTurn(id, body) {
   if (!detail) return json({ detail: '這筆問卦記錄不存在或已被刪除。' }, 404)
 
   const cfg = readModelConfig()
-  if (!hasUsableConfig(cfg)) return json({ detail: '还没有配置模型密钥。请先点顶栏的钥匙图标填写 API Key。' }, 503)
+  if (!hasUsableConfig(cfg)) {
+    if (!APP) return json({ detail: '还没有配置模型密钥。请先点顶栏的钥匙图标填写 API Key。' }, 503)
+    // 手机应用：没登录也没填密钥。把账号面板打开，免得缘主还要自己去找
+    window.dispatchEvent(new CustomEvent('xj:open-local-settings'))
+    return json({ detail: '与道长对话要先登录。登录后每天有免费的次数；排盘、图鉴和黄历不登录也能用。' }, 503)
+  }
 
   const pending = db.pendingAsks[id] || null
   if (body.ask_id && (!pending || pending.ask_id !== body.ask_id)) {
@@ -202,6 +209,12 @@ function streamTurn(id, body) {
     status: 200,
     headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache' },
   })
+}
+
+// Agent 交来的密钥是不是那枚占位串：是，就说明这位缘主没填自己的密钥
+function usesPlaceholderKey(input, init) {
+  const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined))
+  return (headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim() === PLATFORM_KEY
 }
 
 function isModelChatUrl(url) {
@@ -372,10 +385,12 @@ async function runTurn({ id, body, cfg, pending, detail, emit }) {
   if (failure) {
     const msg = String(failure?.message || failure)
     // Agent 只会说「回答服务暂时异常」；真正的原因（密钥错、欠费、额度…）由发请求那层记下
-    const friendly = describeModelFailure(takeModelFailure(), { miniapp: MINIAPP, site: SITE })
+    // 手机应用没填自己的密钥时走的是本站的 AI，失败的说法也用本站那一套
+    const viaHouse = APP && !cfg.apiKey
+    const friendly = describeModelFailure(takeModelFailure(), { miniapp: MINIAPP, site: SITE || viaHouse, app: viaHouse })
       || (/401|invalid.?api.?key|Incorrect API key|unauthori|Authentication/i.test(msg)
         ? '模型服务拒绝了这把 API Key（401）。请到设置里检查密钥是否正确、是否已开通该模型。'
-        : SITE ? '道长这一卦没能算完，请稍后再试。' : `道长这一卦没能算完：${msg.slice(0, 200)}`)
+        : SITE || viaHouse ? '道长这一卦没能算完，请稍后再试。' : `道长这一卦没能算完：${msg.slice(0, 200)}`)
     emit('error', { message: friendly })
   }
 
@@ -530,6 +545,11 @@ export function installLocalApi() {
         return isModelChatUrl(url)
           ? compatFetch(platformModelFetch, input, init)
           : runtime.originalFetch(input, init)
+      }
+      // 手机应用：没填自己的密钥时，对话带着登录令牌走本站的 /api/ai（见 site/modelBridge.js）
+      if (APP && isModelChatUrl(url) && usesPlaceholderKey(input, init)) {
+        const { modelFetch } = getHouse()
+        if (modelFetch) return modelFetch(input, init)
       }
       // 发往模型厂商的请求过一道兼容层（DeepSeek 需要回传思考内容，见 providerCompat.js）；
       // 对话请求另记下成败，失败时好告诉缘主是密钥错了还是欠费了

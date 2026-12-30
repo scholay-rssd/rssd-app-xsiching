@@ -21,7 +21,7 @@
 | 构建 | 命令 | 模型请求 |
 | --- | --- | --- |
 | 网站版（xsiching.com 的首页） | `npm run build` | 走本站的 `/api/ai`，由 RSSD Center 中转。访客不填密钥，按每日次数使用 |
-| iOS 应用 | `npm run build:app` | 用户自己填模型密钥，从手机直连模型服务 |
+| iOS 应用 | `npm run build:app` | 登录本站的账号后走本站的 `/api/ai`，带登录令牌，按账号的每日次数使用；也可以自己填模型密钥，从手机直连模型服务 |
 | 微应用 | `npm run build:miniapp` | 经所在平台的通道转发 |
 
 挂到站点上的包用 `npm run build:site` 构建（产物在 `dist-site/`）：入口页由站点在 `/` 和下面这些路径上给出，
@@ -55,6 +55,28 @@ VITE_SITE_API=http://127.0.0.1:8791 npm run dev
 
 假服务的回答是一段固定的文字；问题以 `/fail <错误码>` 开头时按那个错误码拒绝，用来看界面对各种拒绝的提示。
 
+### iOS 应用的登录
+
+iOS 应用不是本站的页面，它用「客户端登录」：用系统浏览器打开本站的 `/account/authorize/`，登录后跳回
+`xsiching://sign-in`，再用授权码换令牌（`src/app/client.js`，约定见 rssd 的 `docs/app-sites.md`）。
+令牌存在系统钥匙串里。上线前站点一侧要做两件事：
+
+- 在 Center「站点服务」页给本站登记客户端：标识 `xsiching-app`，回调地址 `xsiching://sign-in`。
+- 应用的页面来自 `capacitor://localhost`，对本站的请求是跨域的。站点服务器要对
+  `/api/ai/session`、`/api/ai/chat`、`/api/account/token`、`/api/account/token/revoke`、`/api/account/me`、
+  `/api/account/delete`、`/api/account/improve` 应答 `OPTIONS` 预检，并给这个来源加上
+  `Access-Control-Allow-Origin`（允许 `Authorization` 和 `Content-Type` 请求头，不带 `Allow-Credentials`）。
+
+在电脑的浏览器里调试登录：假服务登记一个回跳到本机的客户端并提供登录页，开发服务器把 `/api` 和 `/account/` 都转给它。
+
+```bash
+node scripts/rssd-site-services-mock.mjs --port 8791 --client xsiching-app=http://127.0.0.1:5188/sign-in --account-pages
+```
+
+```bash
+VITE_LOCAL_MODE=1 VITE_SITE_API=http://127.0.0.1:8791 VITE_APP_SITE_ORIGIN=http://127.0.0.1:5188 npx vite --port 5188 --host 127.0.0.1
+```
+
 引擎的测试用 Node 运行：
 
 ```bash
@@ -66,7 +88,7 @@ npm run test:engine
 
 ## 还没做的
 
-- 账号和案卷还只存在访客自己的浏览器里。接入 RSSD Center 的通行证和存储之后才能跨设备。
+- 案卷还只存在访客自己的浏览器或手机里。接入 RSSD Center 的存储之后才能跨设备。
 - `src/dev/` 里仍有原后端管理接口的模拟数据，页面已经不用。
 
 设计见 rssd 仓库的 `docs/app-sites.md`。
