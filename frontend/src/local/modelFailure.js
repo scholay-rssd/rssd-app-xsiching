@@ -90,6 +90,14 @@ const SITE_TEXT = {
   service_unavailable: '道观的 AI 服务还没有开张，请稍后再来。',
 }
 
+// 手机应用：走的是同一个 /api/ai，只是凭登录令牌，没有「页面」可刷新
+const APP_TEXT = {
+  account_sign_in_required: '登录已经失效了。点右上角的头像重新登录，再接着问。',
+  account_token_invalid: '登录已经失效了。点右上角的头像重新登录，再接着问。',
+  ai_sign_in_required: '与道长对话要先登录。点右上角的头像登录。',
+  ai_daily_limit: '今天的次数用完了，明天再来。也可以点右上角的头像，填上你自己的模型密钥接着问。',
+}
+
 // 厂商的错误码：阿里云百炼 compatible-mode 与 DeepSeek 都是 OpenAI 风格的 { error: { code | type } }
 const BAD_KEY_CODES = new Set(['invalid_api_key', 'InvalidApiKey', 'authentication_error'])
 const NO_BALANCE_CODES = new Set(['Arrearage', 'insufficient_quota', 'insufficient_balance'])
@@ -99,9 +107,10 @@ const NO_MODEL_CODES = new Set(['model_not_found', 'ModelNotFound', 'invalid_mod
  * 把失败记录翻译成对缘主说的话；认不出返回 null（由调用方给通用说法）。
  * miniapp：微应用里没填密钥是走道观代付，说法里要给「清除密钥」的出路。
  */
-export function describeModelFailure(failure, { miniapp = false, site = false } = {}) {
+export function describeModelFailure(failure, { miniapp = false, site = false, app = false } = {}) {
   if (!failure) return null
   const { status, code } = failure
+  if (app && code && APP_TEXT[code]) return APP_TEXT[code]
   if (site) {
     // 访客没有密钥可查，不能落到下面那些「检查你的密钥」的说法上
     if (code && SITE_TEXT[code]) return SITE_TEXT[code]
@@ -117,13 +126,13 @@ export function describeModelFailure(failure, { miniapp = false, site = false } 
   if (BAD_KEY_CODES.has(code) || status === 401 || status === 403) {
     return miniapp
       ? '你填的模型密钥被拒绝了。点右上角的钥匙检查一下，或清除它改用道观的每日次数。'
-      : '模型服务拒绝了这把 API Key。请点右上角的钥匙，检查密钥是否正确、是否已开通该模型。'
+      : '模型服务拒绝了这把 API Key。请点右上角的头像，检查密钥是否正确、是否已开通该模型。'
   }
   if (NO_BALANCE_CODES.has(code) || status === 402) {
     return '模型账户欠费或余额不足，请到模型服务商的控制台充值后再试。'
   }
   if (NO_MODEL_CODES.has(code) || status === 404) {
-    return '模型名不对，或这把密钥没有开通该模型。请点右上角的钥匙检查模型名。'
+    return (miniapp ? '模型名不对，或这把密钥没有开通该模型。请点右上角的钥匙检查模型名。' : '模型名不对，或这把密钥没有开通该模型。请点右上角的头像检查模型名。')
   }
   if (status === 429) return '模型服务说请求太频繁了，稍等片刻再问。'
   return null

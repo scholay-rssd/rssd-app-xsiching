@@ -132,3 +132,40 @@ export function createSiteModelFetch(baseFetch) {
   }
   return siteModelFetch
 }
+
+/**
+ * 手机应用里的「调模型」：同一个 /api/ai/chat，只是应用不是本站的页面，
+ * 不带 cookie 和 CSRF，带的是这位用户登录后拿到的访问令牌（见 app/client.js）。
+ * client.authFetch 负责带令牌、令牌过期时刷新；没登录时它应答 401。
+ */
+export function createClientModelFetch(client) {
+  return async function clientModelFetch(input, init = {}) {
+    let payload
+    try {
+      payload = portableRequest(JSON.parse(typeof init.body === 'string' ? init.body : ''))
+    } catch {
+      throw new TypeError('模型请求格式不对')
+    }
+    const signal = init.signal || undefined
+    try {
+      const response = await client.authFetch(CHAT_PATH, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: payload.stream ? 'text/event-stream' : 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal,
+      })
+      const noted = await noteModelResponse(response)
+      if (noted.status === 429 && FINAL_LIMITS.has(await errorCode(noted))) {
+        return new Response(await noted.text(), { status: 403, headers: noted.headers })
+      }
+      return noted
+    } catch (error) {
+      if (signal?.aborted || error?.name === 'AbortError') throw error
+      noteTransportFailure()
+      throw error instanceof TypeError ? error : new TypeError(String(error?.message || error))
+    }
+  }
+}

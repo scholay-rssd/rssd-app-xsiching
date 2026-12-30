@@ -1,5 +1,5 @@
 // 本地模式的模型密钥设置。首次打开（还没有密钥）时全屏引导；之后从顶栏钥匙图标进入。
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import {
   DEFAULT_BASE_URL,
   DEFAULT_MODEL,
@@ -19,6 +19,9 @@ import './local-settings.css'
 // 微应用（linux.do 应用广场）：可以不填密钥，走道观代付的每日次数（服务器开放时）；
 // 填了自己的密钥则经我们的转发端点交给模型厂商。说明文字与按钮随之不同。
 const MINIAPP = import.meta.env.VITE_MINIAPP === '1'
+// 手机应用：登录本站的账号就能问，自己的密钥是可选的。账号那一栏只有它有；
+// 写成编译期的三元，微应用的单文件包里不会带上它和 Capacitor。
+const AccountPanel = MINIAPP ? null : lazy(() => import('../app/AccountPanel.jsx'))
 
 async function probe({ baseUrl, model, apiKey }) {
   const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`
@@ -49,8 +52,9 @@ async function probe({ baseUrl, model, apiKey }) {
 
 export default function LocalSettings() {
   const initial = readModelConfig()
-  const [open, setOpen] = useState(() => !hasUsableConfig(initial))
-  const [firstRun, setFirstRun] = useState(() => !hasUsableConfig(initial))
+  // 手机应用不在首次打开时拦着：不登录也能排盘、翻图鉴，要对话时再请缘主登录
+  const [open, setOpen] = useState(() => MINIAPP && !hasUsableConfig(initial))
+  const [firstRun, setFirstRun] = useState(() => MINIAPP && !hasUsableConfig(initial))
   const [baseUrl, setBaseUrl] = useState(initial?.baseUrl || DEFAULT_BASE_URL)
   const [model, setModel] = useState(initial?.model || DEFAULT_MODEL)
   const [apiKey, setApiKey] = useState('')
@@ -70,8 +74,6 @@ export default function LocalSettings() {
     window.addEventListener('xj:open-local-settings', onOpen)
     return () => window.removeEventListener('xj:open-local-settings', onOpen)
   }, [])
-
-  if (!open) return null
 
   const effectiveKey = apiKey.trim() || savedKey
   const canSave = Boolean(effectiveKey && baseUrl.trim() && model.trim())
@@ -107,8 +109,18 @@ export default function LocalSettings() {
     setApiKey('')
     setBaseUrl(DEFAULT_BASE_URL)
     setModel(DEFAULT_MODEL)
-    setStatus({ kind: 'ok', text: '已清除你的密钥，之后的对话使用道观提供的每日次数（若已开放）。' })
+    setStatus({ kind: 'ok', text: MINIAPP
+      ? '已清除你的密钥，之后的对话使用道观提供的每日次数（若已开放）。'
+      : '已清除你的密钥，之后的对话使用登录后的每日次数。' })
   }
+
+  // 登录回来就把面板收起：人是为了接着问才登录的。失败时留着，让他看到那句话
+  useEffect(() => {
+    if (MINIAPP) return undefined
+    const onSignIn = () => { if (hasUsableConfig()) setOpen(false) }
+    window.addEventListener('xj:app-sign-in', onSignIn)
+    return () => window.removeEventListener('xj:app-sign-in', onSignIn)
+  }, [])
 
   const wipe = async () => {
     // 微应用沙箱里原生 confirm 不弹、直接返回 false，所以走 confirmAction（见 stage/lib/embed.js）
@@ -126,66 +138,71 @@ export default function LocalSettings() {
     window.location.replace('/')
   }
 
+  if (!open) return null
+
+  const form = (
+    <>
+      <label className="xj-local__field">
+        <span>API Key</span>
+        <input
+          type="password"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          placeholder={savedKey ? `已保存 ${maskKey(savedKey)}，留空则不改` : (MINIAPP ? '可不填：使用道观每日次数' : 'sk-…')}
+          value={apiKey}
+          onChange={(e) => setApiKey(e.target.value)}
+        />
+      </label>
+      <label className="xj-local__field">
+        <span>模型</span>
+        <input autoCapitalize="off" spellCheck={false} value={model} onChange={(e) => setModel(e.target.value)} />
+      </label>
+      <label className="xj-local__field">
+        <span>Base URL</span>
+        <input type="url" autoCapitalize="off" spellCheck={false} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
+      </label>
+
+      {status && <p className={`xj-local__status xj-local__status--${status.kind}`}>{status.text}</p>}
+
+      <div className="xj-local__actions">
+        <button type="button" className="xj-local__btn" disabled={!canTest || status?.kind === 'busy'} onClick={test}>
+          测试连接
+        </button>
+        <button type="button" className="xj-local__btn xj-local__btn--primary" disabled={!canSave} onClick={save}>
+          保存
+        </button>
+      </div>
+    </>
+  )
+
   return (
     <div className="xj-local" role="dialog" aria-modal="true" aria-labelledby="xj-local-title">
       <div className="xj-local__panel">
-        <h2 id="xj-local-title" className="xj-local__title">{firstRun ? '先为道长接上灵台' : '模型密钥'}</h2>
+        <h2 id="xj-local-title" className="xj-local__title">{MINIAPP ? (firstRun ? '先为道长接上灵台' : '模型密钥') : '账号与模型'}</h2>
         {MINIAPP ? (
-          <p className="xj-local__lead">
-            道长与排盘引擎都在你的浏览器里运行，问卦记录只存在这个浏览器里。
-            对话需要调用模型：不填密钥时使用道观提供的每日次数（若已开放）；
-            填上你自己的阿里云百炼千问或 DeepSeek 密钥则不限次数。
-            密钥只保存在本机，每次对话时经本应用的转发服务交给模型厂商，转发时不保存、不记录。
-          </p>
+          <>
+            <p className="xj-local__lead">
+              道长与排盘引擎都在你的浏览器里运行，问卦记录只存在这个浏览器里。
+              对话需要调用模型：不填密钥时使用道观提供的每日次数（若已开放）；
+              填上你自己的阿里云百炼千问或 DeepSeek 密钥则不限次数。
+              密钥只保存在本机，每次对话时经本应用的转发服务交给模型厂商，转发时不保存、不记录。
+            </p>
+            {form}
+          </>
         ) : (
-          <p className="xj-local__lead">
-            这一版 APP 不连我们的服务器：道长与排盘引擎都在你手机里运行，
-            只有对话会用你自己的模型密钥直连模型服务（支持阿里云百炼千问与 DeepSeek）。密钥只保存在本机。
-          </p>
+          <>
+            <Suspense fallback={null}><AccountPanel /></Suspense>
+            <details className="xj-local__own" open={Boolean(savedKey)}>
+              <summary>用自己的模型密钥（可选）</summary>
+              <p className="xj-local__lead">
+                填了自己的密钥，对话就从手机直连模型服务（支持阿里云百炼千问与 DeepSeek），不占每日次数，也不经过本站。
+                密钥只保存在这台手机上。
+              </p>
+              {form}
+            </details>
+          </>
         )}
-
-        <label className="xj-local__field">
-          <span>API Key</span>
-          <input
-            type="password"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            placeholder={savedKey ? `已保存 ${maskKey(savedKey)}，留空则不改` : (MINIAPP ? '可不填：使用道观每日次数' : 'sk-…')}
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-          />
-        </label>
-        <label className="xj-local__field">
-          <span>模型</span>
-          <input
-            autoCapitalize="off"
-            spellCheck={false}
-            value={model}
-            onChange={(e) => setModel(e.target.value)}
-          />
-        </label>
-        <label className="xj-local__field">
-          <span>Base URL</span>
-          <input
-            type="url"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={baseUrl}
-            onChange={(e) => setBaseUrl(e.target.value)}
-          />
-        </label>
-
-        {status && <p className={`xj-local__status xj-local__status--${status.kind}`}>{status.text}</p>}
-
-        <div className="xj-local__actions">
-          <button type="button" className="xj-local__btn" disabled={!canTest || status?.kind === 'busy'} onClick={test}>
-            测试连接
-          </button>
-          <button type="button" className="xj-local__btn xj-local__btn--primary" disabled={!canSave} onClick={save}>
-            保存
-          </button>
-        </div>
 
         <div className="xj-local__foot">
           {firstRun ? (
@@ -193,7 +210,7 @@ export default function LocalSettings() {
           ) : (
             <>
               <button type="button" className="xj-local__link" onClick={() => setOpen(false)}>关闭</button>
-              {MINIAPP && savedKey && (
+              {savedKey && (
                 <button type="button" className="xj-local__link" onClick={useHouseQuota}>不用自己的密钥</button>
               )}
               <button type="button" className="xj-local__link xj-local__link--danger" onClick={wipe}>清空本机记录</button>

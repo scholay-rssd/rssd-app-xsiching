@@ -123,3 +123,82 @@
 .xj-local__link--danger {
   color: var(--bad, #cc6a54);
 }
+
+/* —— 手机应用：账号一栏与「自己的密钥」折叠块 —— */
+.xj-local__section {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line, rgba(198, 164, 94, 0.28));
+}
+
+.xj-local__btn--block {
+  width: 100%;
+}
+
+.xj-local__btn--danger {
+  border-color: var(--bad, #cc6a54);
+  color: var(--bad, #cc6a54);
+}
+
+.xj-local__facts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.xj-local__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-label, 15px);
+}
+
+.xj-local__facts dt {
+  color: var(--text-muted, #8e887a);
+}
+
+.xj-local__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.xj-local__check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  color: var(--text-secondary, #b8ad94);
+  font-size: var(--fs-cap, 13px);
+  line-height: 1.6;
+}
+
+.xj-local__legal {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0 0;
+  font-size: var(--fs-cap, 13px);
+}
+
+.xj-local__legal:empty {
+  display: none;
+}
+
+.xj-local__legal a {
+  color: var(--text-muted, #8e887a);
+}
+
+.xj-local__danger {
+  flex-basis: 100%;
+}
+
+.xj-local__own {
+  margin-bottom: 4px;
+}
+
+.xj-local__own > summary {
+  margin-bottom: 12px;
+  color: var(--text-secondary, #b8ad94);
+  font-size: var(--fs-label, 15px);
+  cursor: pointer;
+}

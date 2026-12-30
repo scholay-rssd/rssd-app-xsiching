@@ -14,7 +14,7 @@ export async function bootstrap() {
   // VITE_LOCAL_MODE 是编译期常量，网页版构建里这一支连同 Agent 代码整个被裁掉。
   if (import.meta.env.VITE_LOCAL_MODE === '1') {
     const { bootLocalMode } = await import('./local/boot.jsx')
-    bootLocalMode()
+    await bootLocalMode()
   } else if (import.meta.env.DEV) {
     const { installMockApi } = await import('./dev/mockApi.js')
     installMockApi()
