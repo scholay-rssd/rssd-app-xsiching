@@ -86,6 +86,19 @@ npm run test:engine
 
 智能体的测试需要 [Bun](https://bun.sh)：`bun test src/agent`。
 
+### iOS 应用的会员订阅
+
+应用里的会员走 App Store 的自动续期订阅：App Store 管扣款和续期，本站（RSSD Center）管谁是会员。
+应用把苹果签过名的交易原文交给本站，由服务端验证后把会员记到账号上，应用自己不判断谁是会员。
+
+- 原生一侧是 `frontend/ios/App/App/Subscriptions.swift`（StoreKit 2），页面一侧是 `frontend/src/app/subscription.js`。
+- **本站这一头还没有做。** 卖哪些商品由本站说了算：本站没有列出商品时，应用里不出现任何购买入口，所以这一版装到手机上是看不到订阅的。
+  接口先照 rssd-center 的 `rssd/SITE-SERVICES.md`「Apple subscriptions」一节写了，那一节的路由还是占位，定稿后要对一遍
+  （两处路径都在 `subscription.js` 的开头）。
+- 上线前还要：在 App Store Connect 签《付费 App 协议》、建订阅群组和商品；站点配好用户协议和隐私说明的地址（订阅页上必须有）。
+- 在电脑的浏览器里调试时，开发服务器带一个假商店（`frontend/src/app/devStore.js`），正式构建里没有它。
+- 真正的购买流程（StoreKit 弹窗、续订通知）还没有在模拟器或真机上跑过，要等本站一头做好、Xcode 里配了 StoreKit 测试配置之后再验。
+
 ## 还没做的
 
 - 案卷还只存在访客自己的浏览器或手机里。接入 RSSD Center 的存储之后才能跨设备。
