@@ -202,3 +202,47 @@
   font-size: var(--fs-label, 15px);
   cursor: pointer;
 }
+
+/* —— 手机应用：会员与订阅 —— */
+.xj-local__member {
+  margin-bottom: 12px;
+}
+
+.xj-local__plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong, rgba(198, 164, 94, 0.54));
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(6, 16, 23, 0.5);
+  color: var(--text-primary, #f1e7d2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-label, 15px);
+  text-align: left;
+}
+
+.xj-local__plan:disabled {
+  opacity: 0.5;
+}
+
+.xj-local__plan-price {
+  display: grid;
+  justify-items: end;
+  color: var(--gold-bright, #eed38a);
+}
+
+.xj-local__plan-price small {
+  color: var(--text-secondary, #b8ad94);
+  font-size: var(--fs-cap, 13px);
+}
+
+.xj-local__fine {
+  margin: 4px 0 0;
+  color: var(--text-muted, #8e887a);
+  font-size: 12px;
+  line-height: 1.6;
+}
